@@ -1,0 +1,31 @@
+{
+	// Free-tier variant: static site embedded in the script (see scripts/embed-assets.mjs).
+	// Run `node scripts/embed-assets.mjs` after building web/ first.
+	// ── Reelo deployment (Cloudflare free tier, workers.dev) ──
+	// D1 database "reelo-share-db" already exists in the Reelo account. The R2 bucket
+	// "reelo-videos" must be created once R2 is enabled in the dashboard. The worker
+	// creates its own schema at runtime, so no migrations need to run.
+	//
+	// npm run deploy uses this wrangler.jsonc configuration.
+	// Supply a separate explicit --config path for any deployment-specific configuration.
+	//
+	"name": "reelo",
+	"main": "deploy/entry.js",
+	"compatibility_date": "2024-11-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "reelo-share-db",
+			"database_id": "427d33c3-f4e3-431d-bdae-16fe20be2de1"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "VIDEOS_BUCKET",
+			"bucket_name": "reelo-videos"
+		}
+	],
+	"triggers": {
+		"crons": ["0 3 * * *"]
+	}
+}

@@ -7,3 +7,4 @@ videos/
 
 # Wrangler builds the viewer from source before deployment.
 web/dist/
+deploy/assets.generated.js

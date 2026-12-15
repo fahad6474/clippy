@@ -1,0 +1,20 @@
+{
+	"actions": {
+		"addZoom": "Добавить зум",
+		"addTrim": "Обрезать",
+		"addSpeed": "Увеличить скорость",
+		"addAnnotation": "Добавить аннотацию",
+		"addKeyframe": "Добавить ключ",
+		"deleteSelected": "Удалить выбранное",
+		"duplicateSelected": "Дублировать выбранное",
+		"copySelected": "Копировать выбранное",
+		"paste": "Вставить",
+		"playPause": "Воспроизведение / Пауза",
+		"cycleForward": "Следующая аннотация",
+		"cycleBackward": "Предыдущая аннотация",
+		"deleteSelectedAlt": "Удалить выбранное (alt)",
+		"panTimeline": "Прокрутка таймлайна",
+		"zoomTimeline": "Масштабирование таймлайна",
+		"openExportMenu": "Открыть меню экспорта"
+	}
+}

@@ -1,0 +1,169 @@
+// @see - https://www.electron.build/configuration/configuration
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "dev.recordly.app",
+  "electronUpdaterCompatibility": ">=2.16",
+  "asar": true,
+  "electronFuses": {
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true
+  },
+  "asarUnpack": [
+    "node_modules/ffmpeg-static/**",
+    "node_modules/ffprobe-static/**",
+    "node_modules/uiohook-napi/**",
+    "node_modules/sherpa-onnx-*/**",
+    "electron/native/bin/**"
+  ],
+  "productName": "Recordly",
+  "protocols": [
+    {
+      "name": "Recordly authentication",
+      "schemes": ["recordly"]
+    }
+  ],
+  "npmRebuild": true,
+  "buildDependenciesFromSource": true,
+  "compression": "normal",
+  "toolsets": {
+    "appimage": "1.0.3"
+  },
+  "beforePack": "./scripts/prepare-distribution-notices.mjs",
+  "artifactBuildCompleted": "./scripts/prepare-appimage-delta.mjs",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist",
+    "!dist/wallpapers/**",
+    "dist-electron",
+    "electron/native/bin",
+    // Speech model weights belong in userData after an explicit model download.
+    "!**/ggml-*.bin",
+    "!**/*.onnx",
+    "!**/recordly-model.json",
+    "!node_modules/ffmpeg-static/ffmpeg.sources/**",
+    "!node_modules/ffmpeg-static/ffmpeg.exe.sources/**",
+    "!windows-ffmpeg/**",
+    "!node_modules/ffmpeg-static/ffmpeg.ffprobe",
+    "!electron/native/bin/**/whisper-bench*",
+    "!electron/native/bin/**/whisper-quantize*",
+    "!electron/native/bin/**/whisper-server*",
+    "!electron/native/bin/**/whisper-vad-speech-segments*",
+    "!node_modules/ffprobe-static/bin/darwin/**",
+    "!node_modules/ffprobe-static/bin/linux/**",
+    "!node_modules/ffprobe-static/bin/win32/ia32/**",
+    "!electron/native/**/build/**",
+    "!*.png",
+    "!preview*.png",
+    "!*.md",
+    "!README.md",
+    "!CONTRIBUTING.md",
+    "!LICENSE"
+  ],
+  "extraResources": [
+    {
+      "from": ".tmp/distribution-notices/${os}-${arch}",
+      "to": "licenses",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "public/wallpapers",
+      "to": "assets/wallpapers"
+    }
+  ],
+  "publish": null,
+
+  "mac": {
+    "hardenedRuntime": true,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["x64", "arm64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "icon": "icons/icons/mac/Recordly.icon",
+    "artifactName": "${productName}-${arch}.${ext}",
+    "extendInfo": {
+      "NSAudioCaptureUsageDescription": "Recordly needs audio capture permission to record system audio.",
+      "NSCameraUsageDescription": "Recordly needs camera access to record webcam video.",
+      "NSMicrophoneUsageDescription": "Recordly needs microphone access to record voice audio.",
+      "NSCameraUseContinuityCameraDeviceType": true,
+      "CFBundleDocumentTypes": [
+        {
+          "CFBundleTypeName": "Recordly Project",
+          "CFBundleTypeRole": "Editor",
+          "CFBundleTypeExtensions": ["recordly"],
+          "CFBundleTypeIconFile": "icon.icns",
+          "LSHandlerRank": "Owner",
+          "LSItemContentTypes": ["dev.recordly.app.project"]
+        }
+      ],
+      "UTExportedTypeDeclarations": [
+        {
+          "UTTypeIdentifier": "dev.recordly.app.project",
+          "UTTypeDescription": "Recordly Project",
+          "UTTypeConformsTo": ["public.json"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["recordly"],
+            "public.mime-type": "application/x-recordly-project"
+          }
+        }
+      ]
+    }
+  },
+  "dmg": {
+    "icon": "icons/icons/mac/icon.icns",
+    // dmg-builder pairs dmg-background@2x.png into a Retina TIFF automatically.
+    "background": "build/dmg-background.png",
+    "iconSize": 100,
+    "iconTextSize": 13,
+    "contents": [
+      { "x": 180, "y": 200, "type": "file" },
+      { "x": 480, "y": 200, "type": "link", "path": "/Applications" }
+    ]
+  },
+  "linux": {
+    "target": [
+      {
+        "target": "AppImage",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icons/icons/png",
+    // AppImage expands ${arch} to x86_64, while published updates use x64.
+    "artifactName": "${productName}-linux-x64.${ext}",
+    "category": "AudioVideo"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icons/icons/win/icon.ico",
+    "executableName": "Recordly",
+    "artifactName": "${productName}-windows-${arch}.${ext}"
+  },
+  "nsis": {
+    "include": "build/installer.nsh",
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Recordly"
+  }
+}

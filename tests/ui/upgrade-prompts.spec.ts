@@ -1,0 +1,138 @@
+import { expect, type Page, test } from "@playwright/test";
+import { installDesktopBridge, installDesktopBridgeOverrides } from "./bridge";
+
+// The local-export prompt is covered per plan in gif-optimization.spec.ts.
+
+/** Opens the editor with Cloud billing reporting the given plan and share count. */
+async function openEditor(
+	page: Page,
+	plan: "free" | "pro",
+	recordings: number,
+	{ signedIn = true, classic = false }: { signedIn?: boolean; classic?: boolean } = {},
+) {
+	await installDesktopBridge(page, "preview.mp4", { signedIn, onboarded: true });
+	await installDesktopBridgeOverrides(
+		page,
+		({ plan, recordings }) => {
+			const getAppSetting = window.electronAPI.getAppSetting;
+			window.electronAPI.getAppSetting = (key) =>
+				key === "recordly.dev.onboardingDismissed" ? true : getAppSetting(key);
+			const prices = [{ interval: "monthly" as const, unitAmount: 900, currency: "usd" }];
+			window.electronAPI.cloudBilling = async ({ action }) => {
+				if (action === "catalog")
+					return {
+						success: true,
+						prices,
+						limits: {
+							freeRecordingLimit: 5,
+							freeMaxRecordingBytes: 1e9,
+							plusMaxRecordingBytes: 1e10,
+							plusWeeklyUploadLimit: 200,
+							storageLimitBytes: 1e11,
+						},
+					};
+				if (action !== "status") {
+					if (action === "checkout") document.documentElement.dataset.checkout = "true";
+					return { success: true };
+				}
+				return {
+					success: true,
+					billing: {
+						plan,
+						subscriptionStatus: plan === "pro" ? "active" : null,
+						currentPeriodEnd: null,
+						cancelAtPeriodEnd: false,
+						checkoutAvailable: true,
+						checkoutIntervals: ["monthly"],
+						portalAvailable: plan === "pro",
+						prices,
+					},
+					usage: {
+						recordings,
+						recordingLimit: plan === "pro" ? null : 5,
+						maxRecordingBytes: 1e9,
+						storageBytes: 0,
+						storageLimitBytes: 1e11,
+					},
+				};
+			};
+		},
+		{ plan, recordings },
+	);
+	await page.goto(classic ? "/?windowType=editor&upgradeModal=classic" : "/?windowType=editor");
+	await expect(page.locator("video").first()).toBeAttached({ timeout: 20000 });
+}
+
+async function openShareLink(page: Page) {
+	await page.getByRole("button", { name: "Publish", exact: true }).click();
+	const publish = page.getByRole("dialog", { name: "Publish", exact: true });
+	await publish.getByRole("row", { name: "Create share link", exact: true }).click();
+	return publish;
+}
+
+const pricing = (page: Page) => page.getByRole("dialog", { name: "Recordly Plus", exact: true });
+
+test("opening the editor does not show the upgrade modal", async ({ page }) => {
+	await openEditor(page, "free", 0);
+	await page.waitForTimeout(2500);
+	await expect(pricing(page)).toHaveCount(0);
+});
+
+test("signed-out users can sign in to share without going through pricing", async ({ page }) => {
+	await openEditor(page, "free", 0, { signedIn: false });
+	const publish = await openShareLink(page);
+	await publish.getByRole("button", { name: "Sign in to share", exact: true }).click();
+	await expect(
+		page.getByRole("dialog", { name: "Sign in to Recordly", exact: true }),
+	).toBeVisible();
+	await expect(pricing(page)).toHaveCount(0);
+});
+
+test("Free accounts can open the share form with a slot remaining", async ({ page }) => {
+	await openEditor(page, "free", 4);
+	const publish = await openShareLink(page);
+	await expect(publish.getByRole("button", { name: "Share", exact: true })).toBeEnabled();
+	await expect(pricing(page)).toHaveCount(0);
+});
+
+async function openShareUpgrade(page: Page) {
+	const publish = await openShareLink(page);
+	await expect(publish.getByText(/You have 5 cloud recordings/)).toBeVisible();
+	await publish.getByRole("button", { name: "Upgrade", exact: true }).click();
+	const modal = pricing(page);
+	await expect(
+		modal.getByRole("heading", { name: "Get Plus to share", exact: true }),
+	).toBeVisible();
+	return modal;
+}
+
+test("Free accounts can choose to upgrade after using all five slots", async ({ page }) => {
+	await openEditor(page, "free", 5);
+	const modal = await openShareUpgrade(page);
+	await expect(modal.getByRole("listitem").first()).toHaveText(
+		"Unlimited links with 1080p playback",
+	);
+	await expect(page.locator("html")).not.toHaveAttribute("data-checkout");
+});
+
+test("a general upgrade clears the previous share heading", async ({ page }) => {
+	await openEditor(page, "free", 5);
+	const modal = await openShareUpgrade(page);
+	await modal.getByRole("button", { name: "Close", exact: true }).click();
+	await page.getByRole("button", { name: "Upgrade", exact: true }).click();
+	await expect(
+		modal.getByRole("heading", { name: "Upgrade to Plus", exact: true }),
+	).toBeVisible();
+});
+
+test("the classic modal uses the share heading", async ({ page }) => {
+	await openEditor(page, "free", 5, { classic: true });
+	await openShareUpgrade(page);
+});
+
+test("Pro users see a plain Share button", async ({ page }) => {
+	await openEditor(page, "pro", 12);
+	const publish = await openShareLink(page);
+	await expect(publish.getByRole("button", { name: "Share", exact: true })).toBeVisible();
+	await expect(publish.getByRole("button", { name: /^Share \(/ })).toHaveCount(0);
+});

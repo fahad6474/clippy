@@ -1,35 +1,32 @@
-/* Reelo brand: violet to coral, deep-violet darks. Overrides HeroUI's default tokens. */
+/* Reelo brand: a single calm indigo accent. Overrides HeroUI default tokens. */
 :root,
 [data-theme="light"] {
-	--reelo-violet: #7b5cff;
-	--reelo-coral: #ff6a8b;
-	--reelo-ink: #17132b;
-	--accent: oklch(0.57 0.23 289);
+	--reelo-brand: #5b67d6;
+	--reelo-ink: #1b1e33;
+	--accent: oklch(0.58 0.14 275);
 	--accent-foreground: #fff;
 	--focus: var(--accent);
-	--background: oklch(0.975 0.008 295);
+	--background: oklch(0.975 0.005 270);
 	--foreground: var(--reelo-ink);
 	--surface: #fff;
-	--muted: oklch(0.52 0.03 290);
-	--border: oklch(0.9 0.015 295);
-	--separator: oklch(0.925 0.012 295);
+	--muted: oklch(0.52 0.018 270);
+	--border: oklch(0.9 0.009 270);
+	--separator: oklch(0.925 0.007 270);
 }
 .dark,
 [data-theme="dark"] {
-	--accent: oklch(0.7 0.19 289);
-	--accent-foreground: #120d26;
-	--background: oklch(0.15 0.035 290);
-	--foreground: oklch(0.96 0.01 295);
-	--surface: oklch(0.2 0.045 290);
-	--muted: oklch(0.72 0.03 292);
-	--border: oklch(0.3 0.045 290);
-	--separator: oklch(0.26 0.04 290);
+	--accent: oklch(0.72 0.11 275);
+	--accent-foreground: #101326;
+	--reelo-brand: #8e98f0;
+	--background: oklch(0.15 0.021 270);
+	--foreground: oklch(0.96 0.006 270);
+	--surface: oklch(0.2 0.027 270);
+	--muted: oklch(0.72 0.018 270);
+	--border: oklch(0.3 0.027 270);
+	--separator: oklch(0.26 0.024 270);
 }
 .reelo-gradient-text {
-	background: linear-gradient(100deg, var(--reelo-violet), var(--reelo-coral));
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
+	color: var(--reelo-brand);
 }
 .reelo-logo {
 	display: inline-flex;
@@ -67,11 +64,11 @@
 }
 .rbtn-primary {
 	color: #fff;
-	background: linear-gradient(100deg, var(--reelo-violet), var(--reelo-coral));
-	box-shadow: 0 8px 24px -10px rgb(123 92 255 / 0.7);
+	background: var(--reelo-brand);
+	box-shadow: 0 8px 24px -10px rgb(91 103 214 / 0.7);
 }
 .rbtn-primary:hover {
-	box-shadow: 0 12px 30px -10px rgb(255 106 139 / 0.7);
+	box-shadow: 0 12px 30px -10px rgb(91 103 214 / 0.55);
 }
 .rbtn-ghost {
 	color: var(--foreground);
@@ -79,7 +76,7 @@
 	border-color: var(--border);
 }
 .rbtn-ghost:hover {
-	background: var(--accent-soft, rgb(123 92 255 / 0.1));
+	background: var(--accent-soft, rgb(91 103 214 / 0.1));
 }
 .rbtn-sm {
 	padding: 7px 14px;
@@ -136,8 +133,8 @@
 	inset: 0 0 auto 0;
 	height: 640px;
 	background:
-		radial-gradient(520px 260px at 25% 30%, rgb(123 92 255 / 0.28), transparent 70%),
-		radial-gradient(480px 260px at 78% 20%, rgb(255 106 139 / 0.24), transparent 70%);
+		radial-gradient(520px 260px at 25% 30%, rgb(91 103 214 / 0.18), transparent 70%),
+		radial-gradient(480px 260px at 78% 20%, rgb(91 103 214 / 0.14), transparent 70%);
 	pointer-events: none;
 	z-index: 0;
 }
@@ -225,7 +222,7 @@
 	position: relative;
 	aspect-ratio: 16 / 8.4;
 	background:
-		linear-gradient(135deg, rgb(123 92 255 / 0.16), rgb(255 106 139 / 0.14)),
+		linear-gradient(rgb(91 103 214 / 0.12), rgb(91 103 214 / 0.12)),
 		var(--surface);
 	display: grid;
 	grid-template-columns: 1.05fr 1.6fr;
@@ -254,7 +251,7 @@
 	width: 80%;
 }
 .mock-line.accent {
-	background: linear-gradient(90deg, var(--reelo-violet), var(--reelo-coral));
+	background: var(--reelo-brand);
 	height: 14px;
 	width: 45%;
 }
@@ -264,10 +261,10 @@
 	top: 22%;
 	width: 36%;
 	height: 42%;
-	border: 2px solid var(--reelo-coral);
+	border: 2px solid var(--reelo-brand);
 	border-radius: 12px;
-	background: rgb(255 106 139 / 0.1);
-	box-shadow: 0 10px 30px -12px rgb(255 106 139 / 0.55);
+	background: rgb(91 103 214 / 0.1);
+	box-shadow: 0 10px 30px -12px rgb(91 103 214 / 0.5);
 	animation: zoomPulse 3.2s ease-in-out infinite;
 }
 .mock-zoom::after {
@@ -279,7 +276,7 @@
 	font-size: 11px;
 	font-weight: 700;
 	color: #fff;
-	background: var(--reelo-coral);
+	background: var(--reelo-brand);
 	border-radius: 999px;
 }
 .mock-cursor {
@@ -345,7 +342,7 @@
 	display: grid;
 	place-items: center;
 	font-size: 20px;
-	background: linear-gradient(135deg, rgb(123 92 255 / 0.18), rgb(255 106 139 / 0.18));
+	background: rgb(91 103 214 / 0.14);
 	margin-bottom: 14px;
 }
 .card h3 {
@@ -363,7 +360,7 @@
 .steps .card .num {
 	font-size: 13px;
 	font-weight: 800;
-	color: var(--reelo-violet);
+	color: var(--reelo-brand);
 	margin-bottom: 8px;
 }
 .plan {
@@ -371,10 +368,8 @@
 	margin: 44px auto 0;
 	padding: 32px;
 	border-radius: 22px;
-	border: 1px solid transparent;
-	background:
-		linear-gradient(var(--surface), var(--surface)) padding-box,
-		linear-gradient(120deg, var(--reelo-violet), var(--reelo-coral)) border-box;
+	border: 1px solid rgb(91 103 214 / 0.45);
+	background: var(--surface);
 }
 .plan h3 {
 	margin: 0;
@@ -396,7 +391,7 @@
 }
 .plan li::before {
 	content: "✓";
-	color: var(--reelo-violet);
+	color: var(--reelo-brand);
 	font-weight: 800;
 	margin-right: 10px;
 }
@@ -407,7 +402,7 @@
 	border-radius: 26px;
 	text-align: center;
 	color: #fff;
-	background: linear-gradient(120deg, #6d4cf5, #ff6a8b);
+	background: #5b67d6;
 }
 .cta h2 {
 	color: #fff;
@@ -418,7 +413,7 @@
 }
 .cta .rbtn {
 	background: #fff;
-	color: #3a1fb8;
+	color: #3b46a8;
 	box-shadow: none;
 }
 .footer {
@@ -497,7 +492,7 @@
 .bar > span {
 	display: block;
 	height: 100%;
-	background: linear-gradient(90deg, var(--reelo-violet), var(--reelo-coral));
+	background: var(--reelo-brand);
 }
 .bar.warn > span {
 	background: #e8a33d;

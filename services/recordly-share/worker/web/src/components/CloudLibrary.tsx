@@ -317,7 +317,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 								<ThemeToggle />
 							</div>
 							<div className="relative h-32 shrink-0 overflow-hidden rounded-2xl sm:h-36">
-								<div className="absolute inset-0" style={{ background: "linear-gradient(120deg,#6d4cf5,#ff6a8b)" }} />
+								<div className="absolute inset-0" style={{ background: "#5b67d6" }} />
 							</div>
 							<div className="flex flex-1 flex-col justify-center px-5 py-6 sm:px-8">
 								<div className="w-full max-w-[420px] self-center space-y-4">

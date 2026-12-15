@@ -21,7 +21,7 @@ hook as deployment. Before using that command, copy `web/.env.legal.example` to
 `web/.env.production.local` and complete the operator review described below.
 Do not mark unreviewed details as approved just to start local development.
 
-Set `OWNER_USER_ID` to the deployment owner’s Supabase user ID. Only that user may administer this single-owner library. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.dev.vars` to the same public project configuration used by the desktop app. Recordly sends the signed-in user's access token when it publishes to:
+Set `ALLOWED_EMAILS` to a comma-separated list of the people who may sign in (their Supabase email must be verified, e.g. Google sign-in). Each person gets a private library: they can only list, upload to, renew, or delete their own recordings. `OWNER_USER_ID` still works as an always-allowed user. `USER_QUOTA_MB` (default 2048, `0` = unlimited) caps each person's stored video; the real stored size is checked, not the size the client declares. `GET /api/usage` reports used and allowed bytes. `API_SECRET` and the library password remain admin credentials that see every recording. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.dev.vars` to the same public project configuration used by the desktop app. Recordly sends the signed-in user's access token when it publishes to:
 
 - Endpoint: `http://localhost:8787/api/upload`
 

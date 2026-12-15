@@ -4,11 +4,13 @@
 import { errorResponse, jsonResponse } from "./http.js";
 import { EXPIRY_DAYS } from "./video.js";
 
-export async function handleRenew(env, shareCode) {
+export async function handleRenew(env, shareCode, ownerId = null) {
 	const newExpiry = new Date(Date.now() + EXPIRY_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
-	const result = await env.DB.prepare("UPDATE videos SET expires_at = ? WHERE share_code = ?")
-		.bind(newExpiry, shareCode)
+	const result = await env.DB.prepare(
+		"UPDATE videos SET expires_at = ? WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+	)
+		.bind(newExpiry, shareCode, ownerId, ownerId)
 		.run();
 
 	if (result.meta.changes === 0) return errorResponse("Video not found", 404);
@@ -16,9 +18,11 @@ export async function handleRenew(env, shareCode) {
 	return jsonResponse({ expiresAt: newExpiry });
 }
 
-export async function handleDelete(env, shareCode) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
+export async function handleDelete(env, shareCode, ownerId = null) {
+	const video = await env.DB.prepare(
+		"SELECT id FROM videos WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+	)
+		.bind(shareCode, ownerId, ownerId)
 		.first();
 	if (!video) return errorResponse("Video not found", 404);
 

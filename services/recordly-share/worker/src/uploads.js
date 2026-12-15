@@ -12,7 +12,62 @@ export function generateShareCode() {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function handleUpload(request, env) {
+const DEFAULT_USER_QUOTA_MB = 2048;
+
+// Per-user storage allowance in bytes. USER_QUOTA_MB=0 disables the limit.
+export function userQuotaBytes(env) {
+	const raw = env.USER_QUOTA_MB;
+	const mb = raw === undefined || raw === "" ? DEFAULT_USER_QUOTA_MB : Number(raw);
+	if (!Number.isFinite(mb) || mb < 0) return DEFAULT_USER_QUOTA_MB * 1024 * 1024;
+	return Math.floor(mb * 1024 * 1024);
+}
+
+export async function ownerUsageBytes(env, ownerId) {
+	const row = await env.DB.prepare(
+		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE owner_id = ?",
+	)
+		.bind(ownerId)
+		.first();
+	return Number(row?.used || 0);
+}
+
+function quotaExceeded(usedBytes, quotaBytes) {
+	return jsonResponse(
+		{ error: "Storage quota exceeded", code: "QUOTA_EXCEEDED", usedBytes, quotaBytes },
+		413,
+	);
+}
+
+// Ownership gate: admins (ownerId === null) may touch any recording; a user may
+// only touch their own. Missing and foreign recordings look identical (404).
+async function findVideo(env, shareCode, ownerId) {
+	return env.DB.prepare(
+		"SELECT id FROM videos WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+	)
+		.bind(shareCode, ownerId, ownerId)
+		.first();
+}
+
+// Record the real stored size (a client-declared size cannot be trusted) and
+// enforce the quota against it. On overflow the object and its row are removed.
+async function settleStoredSize(env, shareCode, ownerId, size) {
+	if (typeof size !== "number" || !Number.isFinite(size)) return null;
+	await env.DB.prepare("UPDATE videos SET file_size = ? WHERE share_code = ?")
+		.bind(size, shareCode)
+		.run();
+	if (ownerId === null) return null;
+	const quota = userQuotaBytes(env);
+	if (quota === 0) return null;
+	const used = await ownerUsageBytes(env, ownerId);
+	if (used <= quota) return null;
+	await env.VIDEOS_BUCKET.delete(`videos/${shareCode}.mp4`);
+	await env.DB.prepare("UPDATE videos SET file_size = 0 WHERE share_code = ?")
+		.bind(shareCode)
+		.run();
+	return quotaExceeded(used - size, quota);
+}
+
+export async function handleUpload(request, env, ownerId = null) {
 	const body = await limitedJson(request, 16384);
 	const {
 		title,
@@ -31,14 +86,21 @@ export async function handleUpload(request, env) {
 		return errorResponse("Password protection is not configured", 503);
 	if (cta_url && !/^https?:\/\//i.test(cta_url))
 		return errorResponse("cta_url must be an http(s) URL");
+	if (ownerId !== null) {
+		const quota = userQuotaBytes(env);
+		if (quota > 0) {
+			const used = await ownerUsageBytes(env, ownerId);
+			if (used + finiteNonnegative(fileSize) > quota) return quotaExceeded(used, quota);
+		}
+	}
 	const shareCode = generateShareCode();
 	const expiresAt = new Date(Date.now() + EXPIRY_DAYS * 86400000).toISOString();
 	const salt = password_hash ? generateSalt() : null;
 	const storedHash = password_hash ? await hashRecordingPassword(password_hash, salt) : null;
 	await env.DB.prepare(
 		`INSERT INTO videos (share_code, title, duration, width, height, has_webcam,
-		 file_size, expires_at, password_hash, password_salt, cta_url, cta_text)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 file_size, expires_at, password_hash, password_salt, cta_url, cta_text, owner_id)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 	)
 		.bind(
 			shareCode,
@@ -53,6 +115,7 @@ export async function handleUpload(request, env) {
 			salt,
 			cta_url || null,
 			cta_text || null,
+			ownerId,
 		)
 		.run();
 	const baseUrl = new URL(request.url).origin;
@@ -67,25 +130,23 @@ export async function handleUpload(request, env) {
 	});
 }
 
-export async function handleUploadData(request, env, shareCode) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleUploadData(request, env, shareCode, ownerId = null) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 
 	const contentType = request.headers.get("Content-Type") || "video/mp4";
 
-	await env.VIDEOS_BUCKET.put(`videos/${shareCode}.mp4`, request.body, {
+	const stored = await env.VIDEOS_BUCKET.put(`videos/${shareCode}.mp4`, request.body, {
 		httpMetadata: { contentType },
 	});
+	const overQuota = await settleStoredSize(env, shareCode, ownerId, stored?.size);
+	if (overQuota) return overQuota;
 
 	return jsonResponse({ ok: true });
 }
 
-export async function handleUploadThumbnail(request, env, shareCode) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleUploadThumbnail(request, env, shareCode, ownerId = null) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 
 	const contentType = request.headers.get("Content-Type") || "image/jpeg";
@@ -97,10 +158,8 @@ export async function handleUploadThumbnail(request, env, shareCode) {
 	return jsonResponse({ ok: true });
 }
 
-export async function handleMultipartStart(request, env, shareCode) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleMultipartStart(request, env, shareCode, ownerId = null) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 
 	const key = `videos/${shareCode}.mp4`;
@@ -120,10 +179,15 @@ export function decodeUploadId(value) {
 	}
 }
 
-export async function handleMultipartPart(request, env, shareCode, uploadId, partNumber) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleMultipartPart(
+	request,
+	env,
+	shareCode,
+	uploadId,
+	partNumber,
+	ownerId = null,
+) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 	if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > 10000) {
 		return errorResponse("Invalid multipart part number");
@@ -137,7 +201,8 @@ export async function handleMultipartPart(request, env, shareCode, uploadId, par
 	return jsonResponse({ partNumber: part.partNumber, etag: part.etag });
 }
 
-export async function handleMultipartAbort(request, env, shareCode, uploadId) {
+export async function handleMultipartAbort(request, env, shareCode, uploadId, ownerId = null) {
+	if (!(await findVideo(env, shareCode, ownerId))) return errorResponse("Video not found", 404);
 	const key = `videos/${shareCode}.mp4`;
 	try {
 		const multipartUpload = env.VIDEOS_BUCKET.resumeMultipartUpload(key, uploadId);
@@ -148,10 +213,8 @@ export async function handleMultipartAbort(request, env, shareCode, uploadId) {
 	return jsonResponse({ ok: true });
 }
 
-export async function handleMultipartComplete(request, env, shareCode, uploadId) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleMultipartComplete(request, env, shareCode, uploadId, ownerId = null) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 
 	const key = `videos/${shareCode}.mp4`;
@@ -176,15 +239,15 @@ export async function handleMultipartComplete(request, env, shareCode, uploadId)
 		return errorResponse("Invalid multipart parts");
 	}
 
-	await multipartUpload.complete(parts);
+	const stored = await multipartUpload.complete(parts);
+	const overQuota = await settleStoredSize(env, shareCode, ownerId, stored?.size);
+	if (overQuota) return overQuota;
 
 	return jsonResponse({ ok: true });
 }
 
-export async function handleMetadata(request, env, shareCode) {
-	const video = await env.DB.prepare("SELECT id FROM videos WHERE share_code = ?")
-		.bind(shareCode)
-		.first();
+export async function handleMetadata(request, env, shareCode, ownerId = null) {
+	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);
 
 	const body = await request.json();

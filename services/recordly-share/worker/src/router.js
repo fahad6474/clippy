@@ -16,8 +16,8 @@ import {
 	dashboardPassword,
 	expectedSessionToken,
 	handleVerifyPassword,
-	isAuthorized,
 	isDashboardAuthed,
+	resolveApiPrincipal,
 	verifyPasswordAuth,
 } from "./auth.js";
 import { timingSafeEqual } from "./crypto.js";
@@ -49,6 +49,8 @@ import {
 	handleUpload,
 	handleUploadData,
 	handleUploadThumbnail,
+	ownerUsageBytes,
+	userQuotaBytes,
 } from "./uploads.js";
 
 export async function handleRequest(request, env) {
@@ -150,13 +152,22 @@ export async function handleRequest(request, env) {
 			});
 		}
 
-		const ownerId = null;
-		if (!(await isAuthorized(request, env)) && !(await dashboardCookieAuthed(request, env)))
-			return errorResponse("Unauthorized", 401);
+		// Signed-in users act only on their own recordings (ownerId); the API
+		// secret / library password act as admin (ownerId === null, no filter).
+		const principal = await resolveApiPrincipal(request, env);
+		if (!principal) return errorResponse("Unauthorized", 401);
+		const ownerId = principal.ownerId;
 
 		// Connection check used by the desktop app to validate a worker URL + secret.
 		if (path === "/api/health" && request.method === "GET") {
 			return jsonResponse({ ok: true, app: "recordly" });
+		}
+
+		// Storage used vs. allowance, for the app and library UI.
+		if (path === "/api/usage" && request.method === "GET") {
+			const quotaBytes = userQuotaBytes(env);
+			const usedBytes = ownerId === null ? null : await ownerUsageBytes(env, ownerId);
+			return jsonResponse({ usedBytes, quotaBytes, unlimited: quotaBytes === 0 });
 		}
 
 		if (path === "/api/videos" && request.method === "GET") {
@@ -169,17 +180,17 @@ export async function handleRequest(request, env) {
 
 		const uploadDataMatch = path.match(/^\/api\/upload-data\/([a-z0-9]+)$/);
 		if (uploadDataMatch && request.method === "PUT") {
-			return handleUploadData(request, env, uploadDataMatch[1]);
+			return handleUploadData(request, env, uploadDataMatch[1], ownerId);
 		}
 
 		const thumbnailMatch = path.match(/^\/api\/upload-thumbnail\/([a-z0-9]+)$/);
 		if (thumbnailMatch && request.method === "PUT") {
-			return handleUploadThumbnail(request, env, thumbnailMatch[1]);
+			return handleUploadThumbnail(request, env, thumbnailMatch[1], ownerId);
 		}
 
 		const multipartStartMatch = path.match(/^\/api\/upload-multipart\/([a-z0-9]+)$/);
 		if (multipartStartMatch && request.method === "POST") {
-			return handleMultipartStart(request, env, multipartStartMatch[1]);
+			return handleMultipartStart(request, env, multipartStartMatch[1], ownerId);
 		}
 
 		const multipartPartMatch = path.match(/^\/api\/upload-part\/([a-z0-9]+)\/(.+?)\/(\d+)$/);
@@ -192,6 +203,7 @@ export async function handleRequest(request, env) {
 				multipartPartMatch[1],
 				multipartUploadId,
 				parseInt(multipartPartMatch[3], 10),
+				ownerId,
 			);
 		}
 
@@ -204,6 +216,7 @@ export async function handleRequest(request, env) {
 				env,
 				multipartCompleteMatch[1],
 				multipartUploadId,
+				ownerId,
 			);
 		}
 
@@ -211,22 +224,28 @@ export async function handleRequest(request, env) {
 		if (multipartAbortMatch && request.method === "POST") {
 			const multipartUploadId = decodeUploadId(multipartAbortMatch[2]);
 			if (!multipartUploadId) return errorResponse("Invalid multipart upload ID");
-			return handleMultipartAbort(request, env, multipartAbortMatch[1], multipartUploadId);
+			return handleMultipartAbort(
+				request,
+				env,
+				multipartAbortMatch[1],
+				multipartUploadId,
+				ownerId,
+			);
 		}
 
 		const metadataMatch = path.match(/^\/api\/metadata\/([a-z0-9]+)$/);
 		if (metadataMatch && request.method === "POST") {
-			return handleMetadata(request, env, metadataMatch[1]);
+			return handleMetadata(request, env, metadataMatch[1], ownerId);
 		}
 
 		const renewMatch = path.match(/^\/api\/renew\/([a-z0-9]+)$/);
 		if (renewMatch && request.method === "POST") {
-			return handleRenew(env, renewMatch[1]);
+			return handleRenew(env, renewMatch[1], ownerId);
 		}
 
 		const deleteMatch = path.match(/^\/api\/delete\/([a-z0-9]+)$/);
 		if (deleteMatch && request.method === "DELETE") {
-			return handleDelete(env, deleteMatch[1]);
+			return handleDelete(env, deleteMatch[1], ownerId);
 		}
 
 		if (path === "/api/check-views" && request.method === "POST") {

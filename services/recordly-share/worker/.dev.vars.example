@@ -13,5 +13,10 @@ ALLOW_API_SECRET_UPLOADS=false
 SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 
-# Only this Supabase user may administer this single-owner deployment.
+# Who may sign in. Friends listed here (comma-separated, matched case-insensitively
+# against a *verified* Supabase email) each get their own private library.
+ALLOWED_EMAILS=
+# Optional: a single Supabase user ID that is always allowed (legacy single-owner mode).
 OWNER_USER_ID=
+# Per-user storage allowance in MB (default 2048). 0 = unlimited.
+USER_QUOTA_MB=2048

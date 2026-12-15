@@ -6,38 +6,99 @@ import { generateSalt, hashRecordingPassword, sha256Hex, timingSafeEqual } from 
 import { errorResponse, jsonResponse, parseCookies } from "./http.js";
 import { limitedJson } from "./requestBody.js";
 
-export async function isAuthorized(request, env) {
+// Only users who passed the allow-list check are cached, for a short time, so
+// chunked uploads do not call Supabase for every chunk. Rejections are never
+// cached: a changed allow-list or a new sign-in takes effect immediately.
+const PRINCIPAL_CACHE_TTL_MS = 60_000;
+const principalCache = new Map();
+
+function bearerToken(request) {
 	const auth = request.headers.get("Authorization");
-	if (!auth) return false;
+	if (!auth) return null;
 	const match = /^Bearer ([^\s]+)$/.exec(auth);
-	if (!match) return false;
-	const token = match[1];
-	if (token.length > 8192) return false;
-	if (
+	if (!match || match[1].length > 8192) return null;
+	return match[1];
+}
+
+function isApiSecret(token, env) {
+	return (
 		env.ALLOW_API_SECRET_UPLOADS === "true" &&
-		env.API_SECRET &&
+		Boolean(env.API_SECRET) &&
 		timingSafeEqual(token, env.API_SECRET)
-	)
-		return true;
-	if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY || !env.OWNER_USER_ID) return false;
+	);
+}
+
+// Validates a Supabase access token and returns the user, or null.
+async function supabaseUser(token, env) {
+	if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
 	try {
 		const authBase = new URL(env.SUPABASE_URL);
 		const isLocal = authBase.hostname === "localhost" || authBase.hostname === "127.0.0.1";
 		if (authBase.protocol !== "https:" && !(authBase.protocol === "http:" && isLocal))
-			return false;
-		const userUrl = new URL("/auth/v1/user", authBase);
-		const response = await fetch(userUrl, {
+			return null;
+		const response = await fetch(new URL("/auth/v1/user", authBase), {
 			headers: {
 				Authorization: `Bearer ${token}`,
 				apikey: env.SUPABASE_PUBLISHABLE_KEY,
 			},
 		});
-		if (!response.ok) return false;
+		if (!response.ok) return null;
 		const user = await response.json();
-		return typeof user.id === "string" && timingSafeEqual(user.id, env.OWNER_USER_ID);
+		if (typeof user?.id !== "string" || !user.id) return null;
+		return user;
 	} catch {
-		return false;
+		return null;
 	}
+}
+
+function allowedEmails(env) {
+	return new Set(
+		String(env.ALLOWED_EMAILS || "")
+			.split(",")
+			.map((value) => value.trim().toLowerCase())
+			.filter(Boolean),
+	);
+}
+
+// True when this signed-in Supabase user may use the service: the configured
+// owner, or a friend whose *verified* email is on the ALLOWED_EMAILS list.
+export function isAllowedUser(user, env) {
+	if (env.OWNER_USER_ID && timingSafeEqual(user.id, env.OWNER_USER_ID)) return true;
+	const email = typeof user.email === "string" ? user.email.trim().toLowerCase() : "";
+	const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
+	return Boolean(email) && verified && allowedEmails(env).has(email);
+}
+
+// Who is calling /api/*? Returns null (unauthenticated), or
+//   { admin: true,  ownerId: null }  API secret / library password: sees everything
+//   { admin: false, ownerId, email } a signed-in user: sees only their own videos
+export async function resolveApiPrincipal(request, env) {
+	const token = bearerToken(request);
+	if (token) {
+		if (isApiSecret(token, env)) return { admin: true, ownerId: null };
+		// Nobody is permitted until an owner or an allow-list is configured.
+		if (env.OWNER_USER_ID || allowedEmails(env).size > 0) {
+			const cached = principalCache.get(token);
+			if (cached && cached.expires > Date.now()) return cached.principal;
+			const user = await supabaseUser(token, env);
+			if (user && isAllowedUser(user, env)) {
+				const principal = { admin: false, ownerId: user.id, email: user.email || null };
+				if (principalCache.size > 500) principalCache.clear();
+				principalCache.set(token, {
+					principal,
+					expires: Date.now() + PRINCIPAL_CACHE_TTL_MS,
+				});
+				return principal;
+			}
+		}
+	}
+	if (await dashboardCookieAuthed(request, env)) return { admin: true, ownerId: null };
+	return null;
+}
+
+// Back-compat boolean used by the library dashboard gate.
+export async function isAuthorized(request, env) {
+	return (await resolveApiPrincipal(request, env)) !== null;
 }
 
 async function generateAuthToken(shareCode, expiresAt, apiSecret) {

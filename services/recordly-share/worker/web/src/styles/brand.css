@@ -326,7 +326,7 @@
 	color: var(--muted);
 	line-height: 1.55;
 }
-.grid {
+.feature-grid {
 	margin-top: 44px;
 	display: grid;
 	gap: 16px;

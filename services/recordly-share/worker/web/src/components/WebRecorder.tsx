@@ -1,5 +1,7 @@
 import { Button } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { savePendingRecording } from "../../../../../../src/web/webBridge";
+import { fixWebmDuration } from "../../../../../../src/web/webmDuration";
 
 // Browser screen recorder. Records the screen (and optionally the microphone) with
 // MediaRecorder, then uploads through the same /api/upload flow as the desktop app.
@@ -121,11 +123,19 @@ export default function WebRecorder({
 			rec.ondataavailable = (event) => {
 				if (event.data.size) chunks.current.push(event.data);
 			};
-			rec.onstop = () => {
+			rec.onstop = async () => {
 				const seconds = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000));
 				meta.current.duration = seconds;
 				cleanup();
-				const blob = new Blob(chunks.current, { type: rec.mimeType || "video/webm" });
+				let blob = new Blob(chunks.current, { type: rec.mimeType || "video/webm" });
+				// MediaRecorder writes WebM without a duration, which breaks seeking and editing.
+				if (blob.type.includes("webm")) {
+					try {
+						blob = await fixWebmDuration(blob, Date.now() - startedAt.current);
+					} catch (cause) {
+						console.warn("[reelo] could not patch WebM duration", cause);
+					}
+				}
 				blobRef.current = blob;
 				setPreviewUrl(URL.createObjectURL(blob));
 				setTitle(`Recording ${new Date().toLocaleString()}`);
@@ -222,6 +232,13 @@ export default function WebRecorder({
 		}
 	}
 
+	async function editInStudio() {
+		const blob = blobRef.current;
+		if (!blob) return;
+		await savePendingRecording({ blob, title: title.trim() });
+		window.location.href = "/studio/";
+	}
+
 	function discard() {
 		blobRef.current = null;
 		setPreviewUrl("");
@@ -303,14 +320,22 @@ export default function WebRecorder({
 								className="w-full rounded-xl border border-border bg-background px-3 py-2"
 							/>
 						</label>
-						<div className="flex gap-2">
+						<div className="flex flex-wrap gap-2">
 							<Button
 								className="flex-1"
 								variant="primary"
+								isDisabled={phase === "uploading"}
+								onPress={() => void editInStudio()}
+							>
+								Edit in Studio
+							</Button>
+							<Button
+								className="flex-1"
+								variant="secondary"
 								isDisabled={phase === "uploading" || !accessToken}
 								onPress={() => void upload()}
 							>
-								{phase === "uploading" ? "Uploading…" : "Upload and get link"}
+								{phase === "uploading" ? "Uploading…" : "Upload as is"}
 							</Button>
 							<Button variant="ghost" isDisabled={phase === "uploading"} onPress={discard}>
 								Discard

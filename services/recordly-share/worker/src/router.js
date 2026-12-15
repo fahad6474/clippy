@@ -457,6 +457,31 @@ export async function handleRequest(request, env) {
 		return new Response("Not found", { status: 404 });
 	}
 
+	// Reelo Studio (the Recordly editor built for the web) is published to R2 under studio/.
+	if (path === "/studio") return Response.redirect(`${url.origin}/studio/`, 301);
+	// The editor also asks for its bundled media at the site root (/wallpapers/..., /wasm/...).
+	const studioRoot = /^\/(wallpapers|wasm|app-icons)\//.test(path) || path === "/rec-button.png";
+	if (
+		(path.startsWith("/studio/") || studioRoot) &&
+		(request.method === "GET" || request.method === "HEAD")
+	) {
+		const rest = studioRoot
+			? decodeURIComponent(path.slice(1))
+			: decodeURIComponent(path.slice("/studio/".length)) || "index.html";
+		if (rest.includes("..")) return new Response("Not found", { status: 404 });
+		const obj = await env.VIDEOS_BUCKET.get(`studio/${rest}`);
+		if (!obj) return new Response("Not found", { status: 404 });
+		const headers = new Headers();
+		obj.writeHttpMetadata(headers);
+		headers.set(
+			"Cache-Control",
+			rest.startsWith("assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+		);
+		// The editor decodes video with WebCodecs and WASM; keep it same-origin only.
+		headers.set("X-Content-Type-Options", "nosniff");
+		return new Response(request.method === "HEAD" ? null : obj.body, { headers });
+	}
+
 	// Static assets from R2
 	if (path === "/icon-64.png" && request.method === "GET") {
 		const obj = await env.VIDEOS_BUCKET.get("static/icon-64.png");

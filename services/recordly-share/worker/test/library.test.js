@@ -215,3 +215,19 @@ it("rejects expired and tampered dashboard sessions", async () => {
 		expect(res.status).toBe(401);
 	}
 });
+
+describe("Reelo Studio static files", () => {
+	it("serves studio files from R2 and 404s for missing ones", async () => {
+		await env.VIDEOS_BUCKET.put("studio/index.html", "<html>studio</html>", {
+			httpMetadata: { contentType: "text/html; charset=utf-8" },
+		});
+		const ok = await worker.fetch(new Request("https://example.com/studio/"), env);
+		expect(ok.status).toBe(200);
+		expect(await ok.text()).toContain("studio");
+		expect(ok.headers.get("content-type")).toContain("text/html");
+		const missing = await worker.fetch(new Request("https://example.com/studio/nope.js"), env);
+		expect(missing.status).toBe(404);
+		const redirect = await worker.fetch(new Request("https://example.com/studio"), env);
+		expect(redirect.status).toBe(301);
+	});
+});

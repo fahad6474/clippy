@@ -1,13 +1,13 @@
 {
-	// ── For the "Deploy to Cloudflare" button / fresh self-hosters ONLY ──
-	// Bindings are intentionally ID-less so Cloudflare auto-provisions a fresh D1
-	// database and R2 bucket in the DEPLOYER's account. The worker creates its own
-	// schema at runtime, so no migrations need to run.
+	// ── Reelo deployment (Cloudflare free tier, workers.dev) ──
+	// D1 database "reelo-share-db" already exists in the Reelo account. The R2 bucket
+	// "reelo-videos" must be created once R2 is enabled in the dashboard. The worker
+	// creates its own schema at runtime, so no migrations need to run.
 	//
 	// npm run deploy uses this wrangler.jsonc configuration.
 	// Supply a separate explicit --config path for any deployment-specific configuration.
 	//
-	"name": "recordly-share",
+	"name": "reelo",
 	"main": "src/index.js",
 	"compatibility_date": "2024-11-01",
 	"compatibility_flags": ["service_binding_extra_handlers"],
@@ -23,13 +23,14 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "recordly-share-db"
+			"database_name": "reelo-share-db",
+			"database_id": "427d33c3-f4e3-431d-bdae-16fe20be2de1"
 		}
 	],
 	"r2_buckets": [
 		{
 			"binding": "VIDEOS_BUCKET",
-			"bucket_name": "recordly-videos"
+			"bucket_name": "reelo-videos"
 		}
 	],
 	"triggers": {

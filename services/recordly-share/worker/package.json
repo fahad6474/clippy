@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "wrangler dev --config wrangler.jsonc",
 		"deploy": "wrangler deploy --config wrangler.jsonc",
-		"db:init": "wrangler d1 execute recordly-share-db --file=./schema.sql",
+		"db:init": "wrangler d1 execute reelo-share-db --file=./schema.sql",
 		"test": "vitest run",
 		"build:web": "npm --prefix web ci && npm --prefix web run build:release"
 	},

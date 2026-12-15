@@ -55,6 +55,51 @@ function downloadBlob(blob: Blob, name: string) {
 	window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+function probeVideo(blob: Blob): Promise<{ duration: number; width: number; height: number }> {
+	return new Promise((resolve) => {
+		const video = document.createElement("video");
+		const url = URL.createObjectURL(blob);
+		const finish = (value: { duration: number; width: number; height: number }) => {
+			URL.revokeObjectURL(url);
+			resolve(value);
+		};
+		video.preload = "metadata";
+		video.onloadedmetadata = () =>
+			finish({
+				duration: Number.isFinite(video.duration) ? video.duration : 0,
+				width: video.videoWidth,
+				height: video.videoHeight,
+			});
+		video.onerror = () => finish({ duration: 0, width: 0, height: 0 });
+		video.src = url;
+	});
+}
+
+function videoThumbnail(blob: Blob): Promise<Blob | null> {
+	return new Promise((resolve) => {
+		const video = document.createElement("video");
+		const url = URL.createObjectURL(blob);
+		const done = (value: Blob | null) => {
+			URL.revokeObjectURL(url);
+			resolve(value);
+		};
+		video.muted = true;
+		video.onloadeddata = () => {
+			video.currentTime = Math.min(0.5, (video.duration || 1) / 2);
+		};
+		video.onseeked = () => {
+			const canvas = document.createElement("canvas");
+			canvas.width = 640;
+			canvas.height = Math.round(640 * ((video.videoHeight || 9) / (video.videoWidth || 16)));
+			canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+			canvas.toBlob((jpeg) => done(jpeg), "image/jpeg", 0.8);
+		};
+		video.onerror = () => done(null);
+		window.setTimeout(() => done(null), 5000);
+		video.src = url;
+	});
+}
+
 export async function installWebBridge() {
 	// Share the dashboard's sign-in with the editor (same origin, same Supabase project).
 	try {
@@ -62,7 +107,7 @@ export async function installWebBridge() {
 		if (supabaseUrl) {
 			const key = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
 			const dashboardSession = localStorage.getItem("recordly-cloud-auth");
-			if (dashboardSession) localStorage.setItem(key, dashboardSession);
+			if (dashboardSession) localStorage.setItem(`reelo-native:${key}`, dashboardSession);
 		}
 	} catch {
 		// Signed-out editing still works.
@@ -70,7 +115,14 @@ export async function installWebBridge() {
 
 	const pending = await loadPendingRecording();
 	const videoUrl = pending ? URL.createObjectURL(pending.blob) : null;
-	const exportChunks: Uint8Array[] = [];
+	// Exports live in memory under virtual paths, standing in for the desktop temp folder.
+	const streams = new Map<
+		string,
+		{ chunks: { position: number; data: Uint8Array }[]; ext: string }
+	>();
+	const exportsByPath = new Map<string, Blob>();
+	const progressListeners = new Set<(progress: unknown) => void>();
+	const uploads = new Map<string, AbortController>();
 	const ok = async () => ({ success: true });
 	const unsubscribe = () => () => undefined;
 
@@ -89,7 +141,11 @@ export async function installWebBridge() {
 		},
 		getAppSettingWithStatus: (key: string) => {
 			const raw = localStorage.getItem(SETTINGS_PREFIX + key);
-			return { success: true, found: raw !== null, value: raw === null ? null : JSON.parse(raw) };
+			return {
+				success: true,
+				found: raw !== null,
+				value: raw === null ? null : JSON.parse(raw),
+			};
 		},
 		setAppSetting: (key: string, value: unknown) => {
 			localStorage.setItem(SETTINGS_PREFIX + key, JSON.stringify(value));
@@ -126,7 +182,11 @@ export async function installWebBridge() {
 		}),
 		getExperimentalUpdatesEnabled: async () => false,
 		getAutomaticUpdateDownloadsEnabled: async () => false,
-		getHudOverlayCaptureProtection: async () => ({ success: true, enabled: false, supported: false }),
+		getHudOverlayCaptureProtection: async () => ({
+			success: true,
+			enabled: false,
+			supported: false,
+		}),
 		createProjectFile: async () => ({ success: true, path: "web-project", projectId: "web" }),
 		saveProjectFile: async (_data: unknown, _name: string, projectPath: string) => ({
 			success: true,
@@ -141,19 +201,204 @@ export async function installWebBridge() {
 			window.open(url, "_blank", "noopener");
 			return { success: true };
 		},
-		// Exports are produced in the browser and handed to the user as a download.
+		nativeVideoExportStart: async () => ({ success: false, error: "Not available on the web" }),
+		probeNativeVideoMetadata: async () => ({ success: false }),
+		openExportStream: async (options?: { extension?: string }) => {
+			const id = crypto.randomUUID();
+			const ext = options?.extension || "mp4";
+			streams.set(id, { chunks: [], ext });
+			return { success: true, streamId: id, tempPath: `virtual:/exports/${id}.${ext}` };
+		},
+		writeExportStreamChunk: async (streamId: string, position: number, chunk: Uint8Array) => {
+			const stream = streams.get(streamId);
+			if (!stream) return { success: false, error: "Export stream closed" };
+			stream.chunks.push({ position, data: chunk });
+			return { success: true };
+		},
+		closeExportStream: async (streamId: string, options?: { abort?: boolean }) => {
+			const stream = streams.get(streamId);
+			streams.delete(streamId);
+			if (!stream || options?.abort) return { success: true };
+			const parts = stream.chunks
+				.sort((a, b) => a.position - b.position)
+				.map((c) => c.data as BlobPart);
+			const tempPath = `virtual:/exports/${streamId}.${stream.ext}`;
+			exportsByPath.set(
+				tempPath,
+				new Blob(parts, { type: stream.ext === "gif" ? "image/gif" : "video/mp4" }),
+			);
+			return { success: true, tempPath };
+		},
+		finalizeExportedVideo: async (payload: { tempPath: string; fileName: string }) => {
+			const blob = exportsByPath.get(payload.tempPath);
+			if (!blob) return { success: false, error: "The exported file is gone. Export again." };
+			downloadBlob(blob, payload.fileName || "reelo-export.mp4");
+			return { success: true, path: payload.fileName };
+		},
 		saveExportedVideo: async (data: ArrayBuffer, name: string) => {
 			downloadBlob(new Blob([data], { type: "video/mp4" }), name || "reelo-export.mp4");
 			return { success: true, path: name };
 		},
-		writeExportStreamChunk: async (_id: string, chunk: Uint8Array) => {
-			exportChunks.push(chunk);
+		writeExportedVideoToPath: async (data: ArrayBuffer, name: string) => {
+			downloadBlob(new Blob([data], { type: "video/mp4" }), name || "reelo-export.mp4");
+			return { success: true, path: name };
+		},
+		// No ffmpeg in the browser yet: hand the video back as-is (audio is not mixed in).
+		muxExportedVideoAudioFromPath: async (tempPath: string) => ({ success: true, tempPath }),
+		muxExportedVideoAudio: async (data: ArrayBuffer) => {
+			const tempPath = `virtual:/exports/mux-${crypto.randomUUID()}.mp4`;
+			exportsByPath.set(tempPath, new Blob([data], { type: "video/mp4" }));
+			return { success: true, tempPath };
+		},
+		discardExportedTemp: async (path: string) => {
+			exportsByPath.delete(path);
 			return { success: true };
 		},
-		closeExportStream: async () => ({ success: true }),
-		discardExportedTemp: ok,
-		nativeVideoExportStart: async () => ({ success: false, error: "Not available on the web" }),
-		probeNativeVideoMetadata: async () => ({ success: false }),
+		// Sharing talks to the Reelo worker directly from the browser.
+		cloudBilling: async () => ({ success: false, httpStatus: 404 }),
+		cloudBillingCancel: ok,
+		cloudShareBeginExport: ok,
+		cloudShareUpdateToken: ok,
+		cloudShareCancel: async (uploadId: string) => {
+			uploads.get(uploadId)?.abort();
+			return { success: true };
+		},
+		onCloudShareProgress: (callback: (progress: unknown) => void) => {
+			progressListeners.add(callback);
+			return () => progressListeners.delete(callback);
+		},
+		cloudShareManage: async (input: {
+			endpoint: string;
+			token: string;
+			action: "list" | "delete";
+			shareCode?: string;
+		}) => {
+			try {
+				const base = new URL(input.endpoint);
+				const url =
+					input.action === "list"
+						? new URL("/api/videos", base)
+						: new URL(`/api/delete/${input.shareCode}`, base);
+				const response = await fetch(url, {
+					method: input.action === "list" ? "GET" : "DELETE",
+					headers: { Authorization: `Bearer ${input.token}` },
+				});
+				if (!response.ok)
+					return {
+						success: false,
+						httpStatus: response.status,
+						error: "Could not manage recordings",
+					};
+				if (input.action === "delete") return { success: true };
+				const data = (await response.json()) as unknown;
+				const list = Array.isArray(data)
+					? data
+					: ((data as { videos?: unknown[] }).videos ?? []);
+				return {
+					success: true,
+					videos: (
+						list as { share_code: string; title: string; created_at?: string }[]
+					).map((video) => ({
+						...video,
+						shareCode: video.share_code,
+						url: new URL(`/s/${video.share_code}`, base).href,
+					})),
+				};
+			} catch (cause) {
+				return {
+					success: false,
+					error: cause instanceof Error ? cause.message : String(cause),
+				};
+			}
+		},
+		cloudShareUpload: async (input: {
+			filePath: string;
+			endpoint: string;
+			token?: string;
+			title?: string;
+			uploadId?: string;
+		}) => {
+			const blob = exportsByPath.get(input.filePath);
+			if (!blob)
+				return { success: false, error: "The exported video is gone. Export again." };
+			const controller = new AbortController();
+			if (input.uploadId) uploads.set(input.uploadId, controller);
+			const headers = { Authorization: `Bearer ${input.token}` };
+			try {
+				const info = await probeVideo(blob);
+				const create = await fetch(input.endpoint, {
+					method: "POST",
+					headers: { ...headers, "Content-Type": "application/json" },
+					body: JSON.stringify({
+						title: (input.title || "Untitled recording").slice(0, 200),
+						duration: info.duration,
+						width: info.width,
+						height: info.height,
+						hasWebcam: false,
+						fileSize: blob.size,
+					}),
+					signal: controller.signal,
+				});
+				const ticket = await create.json().catch(() => ({}));
+				if (!create.ok) throw new Error(ticket.error || "Could not start the upload");
+				await new Promise<void>((resolve, reject) => {
+					const xhr = new XMLHttpRequest();
+					xhr.open("PUT", ticket.uploadURL);
+					xhr.setRequestHeader("Authorization", headers.Authorization);
+					xhr.setRequestHeader("Content-Type", blob.type || "video/mp4");
+					xhr.upload.onprogress = (event) => {
+						for (const listener of progressListeners)
+							listener({
+								uploadId: input.uploadId,
+								uploadedBytes: event.loaded,
+								totalBytes: blob.size,
+							});
+					};
+					xhr.onload = () =>
+						xhr.status >= 200 && xhr.status < 300
+							? resolve()
+							: reject(
+									new Error(
+										JSON.parse(xhr.responseText || "{}").error ||
+											"Upload failed",
+									),
+								);
+					xhr.onerror = () => reject(new Error("Upload failed. Check your connection."));
+					xhr.onabort = () => reject(new DOMException("Canceled", "AbortError"));
+					controller.signal.addEventListener("abort", () => xhr.abort());
+					xhr.send(blob);
+				});
+				const thumb = await videoThumbnail(blob);
+				if (thumb)
+					await fetch(
+						`${new URL(input.endpoint).origin}/api/upload-thumbnail/${ticket.shareCode}`,
+						{
+							method: "PUT",
+							headers: { ...headers, "Content-Type": "image/jpeg" },
+							body: thumb,
+						},
+					).catch(() => undefined);
+				const done = await fetch(
+					`${new URL(input.endpoint).origin}/api/metadata/${ticket.shareCode}`,
+					{
+						method: "POST",
+						headers: { ...headers, "Content-Type": "application/json" },
+						body: JSON.stringify({ title: input.title || undefined }),
+					},
+				);
+				if (!done.ok) throw new Error("Could not finish the upload");
+				return { success: true, shareUrl: ticket.shareURL };
+			} catch (cause) {
+				if (cause instanceof DOMException && cause.name === "AbortError")
+					return { success: false, canceled: true };
+				return {
+					success: false,
+					error: cause instanceof Error ? cause.message : String(cause),
+				};
+			} finally {
+				if (input.uploadId) uploads.delete(input.uploadId);
+			}
+		},
 		getAssetBasePath: async () => null,
 		listAssetDirectory: async (dir: string) => {
 			try {
@@ -164,7 +409,25 @@ export async function installWebBridge() {
 				return { success: false, files: [] };
 			}
 		},
-		authStorageAvailable: async () => false,
+		// Share one browser session between the dashboard and the editor (same origin).
+		authStorageAvailable: async () => true,
+		// Editor code deletes plain sb-* keys after "migrating", so keep ours under a prefix.
+		authStorageMigrate: async (snapshot: Record<string, string>) => {
+			for (const [k, v] of Object.entries(snapshot ?? {}))
+				if (localStorage.getItem(`reelo-native:${k}`) === null)
+					localStorage.setItem(`reelo-native:${k}`, v);
+			return { success: true };
+		},
+		authStorageGetItem: async (key: string) => localStorage.getItem(`reelo-native:${key}`),
+		authStorageSetItem: async (key: string, value: string) => {
+			localStorage.setItem(`reelo-native:${key}`, value);
+			if (/^sb-.+-auth-token$/.test(key)) localStorage.setItem("recordly-cloud-auth", value);
+			return true;
+		},
+		authStorageRemoveItem: async (key: string) => {
+			localStorage.removeItem(`reelo-native:${key}`);
+			if (/^sb-.+-auth-token$/.test(key)) localStorage.removeItem("recordly-cloud-auth");
+		},
 		appendAppDiagnostics: ok,
 		recordOperationDiagnostic: ok,
 		getPendingAuthCallbackUrl: async () => null,

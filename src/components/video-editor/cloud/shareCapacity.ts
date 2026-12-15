@@ -74,6 +74,8 @@ async function readShareCapacity(
 	token: string,
 	fresh: boolean,
 ): Promise<ShareCapacity> {
+	// Reelo's worker enforces each account's storage quota when the upload starts.
+	if (import.meta.env.VITE_REELO_WEB === "1") return { available: true };
 	const selfHosted = isSelfHostedShareEndpoint(endpoint);
 	let result: CloudBillingResult;
 	try {

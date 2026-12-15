@@ -11,7 +11,10 @@ function vintLength(first: number): number {
 	return 0;
 }
 
-function readVint(bytes: Uint8Array, offset: number): { length: number; value: number; unknown: boolean } {
+function readVint(
+	bytes: Uint8Array,
+	offset: number,
+): { length: number; value: number; unknown: boolean } {
 	const length = vintLength(bytes[offset]);
 	if (!length) throw new Error("Invalid EBML size");
 	let value = bytes[offset] & (0xff >> length);
@@ -40,7 +43,10 @@ function matches(bytes: Uint8Array, offset: number, id: number[]) {
 }
 
 /** Returns a copy of `header` (the start of the file) with Duration set, or null if not applicable. */
-export function patchWebmHeaderDuration(header: Uint8Array, durationMs: number): { patched: Uint8Array; consumed: number } | null {
+export function patchWebmHeaderDuration(
+	header: Uint8Array,
+	durationMs: number,
+): { patched: Uint8Array; consumed: number } | null {
 	if (!(durationMs > 0)) return null;
 	// EBML header
 	if (!matches(header, 0, [0x1a, 0x45, 0xdf, 0xa3])) return null;
@@ -92,5 +98,5 @@ export async function fixWebmDuration(blob: Blob, durationMs: number): Promise<B
 	const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
 	const result = patchWebmHeaderDuration(head, durationMs);
 	if (!result) return blob;
-	return new Blob([result.patched, blob.slice(result.consumed)], { type: blob.type });
+	return new Blob([result.patched as BlobPart, blob.slice(result.consumed)], { type: blob.type });
 }

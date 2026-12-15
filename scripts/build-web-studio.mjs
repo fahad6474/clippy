@@ -7,6 +7,7 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const env = {
 	...process.env,
+	VITE_REELO_WEB: "1",
 	VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL ?? "https://nbnaqgiaxbbxpchbycyk.supabase.co",
 	VITE_SUPABASE_PUBLISHABLE_KEY:
 		process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_Ww7oxnAYOXg_jL3JEiIWuA_nnoq4C5f",

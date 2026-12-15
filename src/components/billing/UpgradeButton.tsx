@@ -23,7 +23,8 @@ export function UpgradeButton({
 	const percent = getDiscountPercent(getPlusPrice(catalog));
 	const discount =
 		!showDiscount || percent === null ? null : t("discount", "{{percent}}% off", { percent });
-	if (status?.billing.plan === "pro") return null;
+	// Reelo has no paid plans.
+	if (status?.billing.plan === "pro" || import.meta.env.VITE_REELO_WEB === "1") return null;
 	const text = label ?? t("upgradeButtonLabel", "Upgrade");
 
 	return (

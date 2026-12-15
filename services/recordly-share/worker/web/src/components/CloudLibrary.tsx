@@ -66,7 +66,8 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 					auth: {
 						flowType: "pkce",
 						storageKey: "recordly-cloud-auth",
-						detectSessionInUrl: false,
+						// Supports the emailed sign-in link as well as the 6-digit code.
+						detectSessionInUrl: true,
 					},
 				});
 				const { data } = auth.auth.onAuthStateChange((_event, next) => {
@@ -353,6 +354,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 													email: email.trim(),
 													options: {
 														shouldCreateUser: true,
+														emailRedirectTo: `${window.location.origin}/library`,
 														data: cloudSignupMetadata(),
 														captchaToken,
 													},

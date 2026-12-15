@@ -11,7 +11,6 @@ const { title, description } = Astro.props;
 const links = [
 	["/privacy", "Privacy"],
 	["/terms", "Terms"],
-	["/billing", "Billing & refunds"],
 	["/contact", "Contact"],
 ];
 ---
@@ -21,7 +20,7 @@ const links = [
     {!legalReady && <meta name="robots" content="noindex, nofollow" />}
   </Fragment>
   <header class="legal-header">
-    <a href="https://recordly.dev" class="legal-brand">Reelo</a>
+    <a href="/" class="legal-brand">Reelo</a>
     <ThemeToggle client:load />
   </header>
   <div class="legal-layout">

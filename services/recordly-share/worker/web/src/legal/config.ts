@@ -1,9 +1,9 @@
-export const LEGAL_VERSION = "2026-10-21";
+export const LEGAL_VERSION = "2026-12-15";
 export const legalDetails = {
-	email: import.meta.env.PUBLIC_LEGAL_SUPPORT_EMAIL?.trim() || "support@recordly.dev",
+	email: import.meta.env.PUBLIC_LEGAL_SUPPORT_EMAIL?.trim() || "",
 	locations:
 		import.meta.env.PUBLIC_LEGAL_PROCESSING_LOCATIONS?.trim() ||
-		"The Supabase project used for accounts and feedback is hosted in US East (Northern Virginia, United States). Cloudflare media storage and sharing metadata are configured with Oceania placement hints; these hints do not guarantee Australia-only storage. Cloudflare delivers content through its global network. Stripe, Google and other service providers may process information in additional countries under their service arrangements.",
+		"Accounts are handled by Supabase in Asia Pacific (Mumbai, India). Recording files and sharing metadata are stored with Cloudflare, with storage placed in Eastern North America, and delivered through Cloudflare's global network. Google and other sign-in or email providers may process information in additional countries.",
 	effectiveDate: import.meta.env.PUBLIC_LEGAL_EFFECTIVE_DATE?.trim() || "",
 	approved: import.meta.env.PUBLIC_LEGAL_APPROVED === "true",
 };

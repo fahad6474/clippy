@@ -1,4 +1,5 @@
 import { env, SELF } from "cloudflare:test";
+import worker from "../src/index.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { expectedSessionToken } from "../src/index.js";
 
@@ -170,10 +171,25 @@ describe("Dashboard login/logout", () => {
 });
 
 describe("GET /library (dashboard gate)", () => {
-	it("redirects to /library/login with no cookie", async () => {
+	it("serves the account sign-in app (not the password dashboard) with no cookie", async () => {
 		const res = await SELF.fetch(`${BASE}/library`, { redirect: "manual" });
-		expect(res.status).toBe(302);
-		expect(res.headers.get("Location")).toBe("/library/login");
+		expect(res.status).toBe(200);
+		expect(await res.text()).toContain("Cloud library");
+	});
+
+	it("serves the public Supabase config for web sign-in, or 503 when unset", async () => {
+		const res = await SELF.fetch(`${BASE}/cloud/config`);
+		expect(res.status).toBe(503);
+		const configured = await worker.fetch(
+			new Request(`${BASE}/cloud/config`),
+			{ ...env, SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x" },
+			{},
+		);
+		expect(await configured.json()).toEqual({
+			url: "https://x.supabase.co",
+			publishableKey: "sb_publishable_x",
+			authCaptcha: { enabled: false },
+		});
 	});
 
 	it("serves the dashboard page with a valid session cookie", async () => {

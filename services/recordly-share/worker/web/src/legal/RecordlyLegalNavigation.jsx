@@ -3,7 +3,6 @@ import recordlyMark from "./assets/recordly-mark.svg?url";
 const links = [
 	["/privacy", "Privacy"],
 	["/terms", "Terms"],
-	["/billing", "Billing & refunds"],
 	["/contact", "Contact"],
 ];
 

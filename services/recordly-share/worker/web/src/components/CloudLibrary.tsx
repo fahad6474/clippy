@@ -7,7 +7,6 @@ import {
 	SIGN_IN_PROVIDER_CHECK_TIMEOUT_MS,
 	type SignInProvider,
 } from "../../../../../../src/components/auth/RecordlySignInFields";
-import { RecordlyDemoVideo } from "../../../../../../src/components/ui/RecordlyDemoVideo";
 import copy from "../../../../../../src/i18n/locales/en/onboarding.json";
 import settingsCopy from "../../../../../../src/i18n/locales/en/settings.json";
 import { type CommentAccountState, commentAccessTokenForAccount } from "../scripts/api";
@@ -317,14 +316,14 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 								<ThemeToggle />
 							</div>
 							<div className="relative h-32 shrink-0 overflow-hidden rounded-2xl sm:h-36">
-								<RecordlyDemoVideo className="absolute inset-0" />
+								<div className="absolute inset-0" style={{ background: "linear-gradient(120deg,#6d4cf5,#ff6a8b)" }} />
 							</div>
 							<div className="flex flex-1 flex-col justify-center px-5 py-6 sm:px-8">
 								<div className="w-full max-w-[420px] self-center space-y-4">
 									<Modal.Header className="items-center gap-3 text-center">
 										<div className="flex items-center gap-3">
 											<img
-												src="/auth/recordly-128.png"
+												src="/reelo-mark.svg"
 												alt=""
 												className="size-12 rounded-xl"
 											/>

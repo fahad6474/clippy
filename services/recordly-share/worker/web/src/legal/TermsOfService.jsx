@@ -1,188 +1,124 @@
 import { RecordlyLegalDocument as Legal } from "./RecordlyLegalDocument";
 
 export const termsTitle = "Terms of service";
-export const termsDescription =
-	"The terms for Reelo accounts, cloud sharing and Plus subscriptions.";
+export const termsDescription = "The terms for Reelo accounts and cloud sharing.";
 
 export default function TermsOfService() {
 	return (
 		<Legal title={termsTitle} description={termsDescription}>
 			<h2>1. Scope and agreement</h2>
 			<p>
-				These terms govern the hosted Reelo services provided by Reelo. Read them
-				together with the <a href="/privacy">privacy policy</a> and{" "}
-				<a href="/billing">billing and refund policy</a> before using a hosted account or
-				purchasing Cloud. The open-source desktop software remains governed by its
-				applicable software licences; these terms do not remove rights granted by those
-				licences.
+				These terms govern the hosted Reelo service: accounts, cloud storage of the
+				recordings you publish and the share pages that display them. Read them together
+				with the <a href="/privacy">privacy policy</a>. The open-source software Reelo is
+				built on remains governed by its own licences, and these terms do not remove rights
+				those licences give you.
 			</p>
 			<p>
 				You must have the authority and legal capacity to agree to these terms. If you need
-				a parent’s or guardian’s permission under applicable law, involve them before using
-				a hosted account. A paid subscription must be purchased by someone authorised to
-				enter the payment agreement. If you use Reelo for an organisation, you must be
-				authorised to act for it.
+				a parent’s or guardian’s permission under applicable law, involve them before
+				creating an account. If you use Reelo for an organisation, you must be authorised to
+				act for it.
 			</p>
 			<h2>2. Your account</h2>
 			<p>
 				Provide accurate account information, protect your sign-in methods and tell us if
-				your account appears compromised. Account features and paid access are linked to
-				your verified Reelo account, not a particular installation or a matching checkout
-				email address. Do not share another person’s credentials, impersonate someone or try
-				to access another account’s private library.
+				your account appears compromised. Do not share another person’s credentials,
+				impersonate someone or try to access another account’s private library.
 			</p>
 			<h2>3. Your recordings and permissions</h2>
 			<p>
-				You retain ownership of the content you create or upload. You give the operator and
+				You keep ownership of the content you create or upload. You give the operator and
 				its service providers the limited permission needed to store, process, display and
-				deliver content through the features you use, including generating thumbnails,
-				serving sharing links and maintaining permitted recovery copies. We do not acquire
-				ownership of your recordings.
+				deliver that content through the features you use, including generating thumbnails
+				and serving your share links. We do not acquire ownership of your recordings.
 			</p>
 			<p>
-				You are responsible for having the rights and permissions required to record
-				screens, people, voices, meetings, copyrighted works and personal or confidential
-				information. Recording consent requirements vary by location. Upload only content
-				you are authorised to share.
+				You are responsible for having the rights and permissions needed to record screens,
+				people, voices, meetings, copyrighted works and personal or confidential
+				information. Recording consent rules vary by location. Upload only content you are
+				allowed to share.
 			</p>
-			<h2>4. Sharing and local copies</h2>
+			<h2>4. Sharing and your own copies</h2>
 			<p>
-				Anyone who obtains an unprotected sharing link may be able to watch and redistribute
-				it. Password protection adds an access check but cannot prevent an authorised viewer
-				from copying content. Do not treat a public link as confidential storage. The
-				service hosts published media; it is not a backup service for editable Reelo
-				projects. Keep your own copies of important work.
+				Anyone who has an unprotected share link can watch and redistribute that recording.
+				A password adds an access check but cannot stop an authorised viewer from copying
+				what they can see. Do not treat a public link as confidential storage. Reelo hosts
+				published videos; it is not a backup service, so keep your own copies of anything
+				important.
 			</p>
-			<h2>5. Free and Plus services</h2>
+			<h2>5. The free service, storage limits and expiry</h2>
 			<p>
-				The desktop recording and editing features remain available under the software’s
-				licence. Optional hosted services have the limits displayed in the app and at
-				checkout. At launch, Free allows five stored cloud recordings of up to 1 GB each,
-				normally expiring after 7 days. Plus includes unlimited cloud storage and playback
-				bandwidth, with up to 10 GB per recording. Plus allows 200 new uploads per rolling
-				seven days, including admitted uploads later canceled or deleted. Daily
-				upload-capacity and abuse protections also apply. GB means one billion bytes.
-				Reserved and incomplete uploads may count toward capacity.
+				Reelo is currently free. Each account has a storage allowance, shown in your
+				library, and the service as a whole has a capacity limit. An upload that would
+				exceed either limit is refused. We may change a user’s allowance, including
+				reducing it, and may raise it on request. Share links expire after 30 days unless
+				you renew them, and expired recordings are removed. Uploads that are never
+				completed are removed after about a day.
 			</p>
+			<h2>6. Acceptable use</h2>
+			<p>You must not use Reelo to store or share content or behaviour that:</p>
+			<ul>
+				<li>is illegal, or infringes someone else’s copyright, privacy or other rights;</li>
+				<li>
+					sexually exploits or endangers children, or promotes violence, harassment or
+					hatred;
+				</li>
+				<li>contains malware or is used for phishing, fraud or other deception;</li>
+				<li>
+					records or shares other people’s passwords, private information or confidential
+					material without permission;
+				</li>
+				<li>
+					overloads, probes or attacks the service, evades limits, or uses it mainly as
+					free general-purpose file hosting.
+				</li>
+			</ul>
 			<p>
-				<strong>Desktop licences.</strong> You may use the official Reelo 2.0 desktop
-				binary for personal, non-commercial purposes free of charge. Each person using it
-				commercially must be covered by an active Reelo Plus subscription. The licence
-				accompanying that build governs its use. Reelo’s published source code and
-				self-built versions remain available under GNU AGPLv3, which permits commercial
-				use without Plus. Previously released AGPL builds retain their existing licence.
+				Viewers can report a recording from its share page. A report does not hide a
+				recording by itself; the operator reviews reports and may act on them.
 			</p>
+			<h2>7. Moderation, suspension and termination</h2>
 			<p>
-				Commercial use means use by or for a business, government body or other
-				organisation, or by an individual as part of paid work. It includes client projects,
-				product demos, marketing, sales, training and customer-support content. When Plus
-				ends, you need active Plus coverage to do further commercial work in the official
-				binary, including work on existing projects. You may continue to use recordings
-				and exports you lawfully created while covered.
+				The operator may remove or block a recording, suspend an account or terminate an
+				account when needed to enforce these terms, protect people or the service, or meet
+				legal obligations. A suspended account cannot sign in to Reelo and its share links
+				stop working. A terminated account’s recordings may be permanently deleted. Where
+				reasonable we will explain why. You may stop using Reelo and delete your recordings
+				at any time, and you may ask us to close your account.
 			</p>
+			<h2>8. Availability, changes and closure</h2>
 			<p>
-				Cloud recordings have no scheduled expiry while Plus is active. A verified upgrade
-				also protects eligible recordings still stored at the time of upgrade. When Plus
-				ends, those recordings expire after a seven-day grace period. Save a copy or renew
-				before that deadline. Upgrading cannot recover deleted files. New uploads after Plus
-				ends follow the Free limits; stored recordings continue to count toward applicable
-				limits.
+				Reelo is provided as it is and may be unavailable, change or be withdrawn. We do not
+				promise uninterrupted service or that content will never be lost. If the service
+				closes we will try to give reasonable notice so you can save your recordings.
 			</p>
+			<h2>9. Open-source software</h2>
 			<p>
-				“No expiry” applies only while Plus is active. Cloud recordings expire seven days
-				after Plus ends. It does not prevent deletion you request, lawful removal or removal
-				necessary to address serious abuse. It is not a guarantee of uninterrupted service
-				or a separate disaster-recovery copy.
+				Reelo is built on{" "}
+				<a href="https://github.com/webadderallorg/Recordly" rel="noopener">
+					Recordly
+				</a>{" "}
+				(GNU AGPL-3.0), which is itself based on OpenScreen, and its share service is
+				adapted from Voom (MIT). The corresponding source code for Reelo is available at{" "}
+				<a href="https://github.com/fahad6474/clippy" rel="noopener">
+					github.com/fahad6474/clippy
+				</a>
+				. Reelo is not affiliated with or endorsed by Recordly.
 			</p>
-			<h2>6. Prices, renewals and cancellation</h2>
+			<h2>10. Responsibility</h2>
 			<p>
-				Plus is a recurring subscription. Current pricing and any promotional offers appear
-				in Reelo. Checkout displays the amount, currency, interval and any applicable
-				taxes before you pay. Your payment provider or bank may apply currency-conversion
-				fees.
-			</p>
-			<p>
-				Your subscription renews automatically at its stated interval until cancelled. Use{" "}
-				<strong>Manage subscription</strong> in Reelo to access Stripe’s billing portal.
-				A normal cancellation stops renewal and keeps paid access until the end of the
-				current paid period. Uninstalling the app, signing out or deleting a recording does
-				not cancel billing. See <a href="/billing">billing and refunds</a> for further
-				details.
-			</p>
-			<p>
-				We will give advance notice of a material price or plan change before it applies to
-				a renewal, with the opportunity to cancel. We will not charge a different price for
-				an already-paid period without your agreement. Cloud recording retention follows the
-				Free and Cloud rules above.
-			</p>
-			<h2>7. Acceptable use</h2>
-			<p>
-				You are responsible for the content you upload, store or share, including its
-				legality and any rights, permissions and consents you need. Reelo provides
-				hosting and sharing tools. Any review of an individual recording is limited to the
-				circumstances described in our <a href="/privacy">privacy policy</a>. Our
-				obligations under applicable law continue to apply.
-			</p>
-			<p>
-				Do not use the service for unlawful content, child sexual abuse material, threats,
-				harassment, infringement, non-consensual intimate material, malware or disclosure of
-				information you are not entitled to publish. Do not evade storage limits or security
-				controls, conduct unauthorised testing, interfere with other users, automate abusive
-				traffic or resell access without permission.
-			</p>
-			<p>
-				We may investigate reports and restrict access or remove content where reasonably
-				necessary to meet legal obligations, protect people or prevent serious abuse. Where
-				lawful and practical, we will explain the reason and offer a way to challenge an
-				error. We will not use this power to remove statutory refund rights.
-			</p>
-			<h2>8. Payments that fail or are disputed</h2>
-			<p>
-				Paid upload privileges depend on a valid, paid subscription. Failed payments,
-				cancellation taking effect, refunds or disputes may suspend those privileges while
-				billing is resolved. If Cloud access ends, existing cloud recordings receive the
-				seven-day grace period described above. Contact support if the account or billing
-				status is wrong; do not start multiple subscriptions to bypass a restriction.
-			</p>
-			<h2>9. Availability, changes and closure</h2>
-			<p>
-				We aim to operate the service reliably, but outages, maintenance and
-				service-provider failures can occur. We may make reasonable service changes. If we
-				plan to discontinue hosted storage, we will give reasonable advance notice and an
-				opportunity to export available media where practical, and address prepaid services
-				and refunds in accordance with applicable law.
-			</p>
-			<p>
-				Account closure, data deletion and subscription cancellation are different actions.
-				Contact support for help closing an account and removing associated hosted
-				information. We may retain records required by law or necessary to resolve an
-				outstanding matter as explained in the privacy policy.
-			</p>
-			<h2>10. Consumer rights and responsibility</h2>
-			<p>
-				Nothing in these terms excludes, restricts or modifies a guarantee, right or remedy
-				that cannot lawfully be excluded, including rights under the Australian Consumer Law
-				where it applies. You may be entitled to a repair, replacement, refund, cancellation
-				or compensation when a service fails a statutory guarantee.
-			</p>
-			<p>
-				Subject to those rights, we do not promise that the service will be suitable for
-				every purpose or free of interruptions. Each party remains responsible for its
-				conduct as required by applicable law. These terms do not impose an unlimited
-				indemnity on individual users or require you to waive non-excludable rights.
+				To the extent the law allows, the operator is not liable for indirect or
+				consequential loss, loss of data or loss of profit arising from your use of Reelo.
+				Nothing in these terms limits any right or liability that cannot be limited under
+				applicable law, including consumer rights.
 			</p>
 			<h2>11. Concerns and updates</h2>
 			<p>
-				Contact us using the details below about billing, a privacy request, an access
-				restriction, illegal content or another dispute. Tell us enough to identify the
-				account or link without sending passwords or full payment details. Applicable law
-				determines any rights to contact a regulator or seek a legal remedy; these terms do
-				not remove them.
-			</p>
-			<p>
-				Material changes will be published with an updated effective date and any notice or
-				acceptance required by law. Changes will not retroactively remove an accrued
-				consumer right or a prepaid period of Cloud access.
+				If you have a concern about your account, a recording or these terms, contact us
+				using the details below. We may update these terms; when we do, the version and
+				effective date at the end of this page will change, and continuing to use Reelo
+				after an update means you accept it.
 			</p>
 		</Legal>
 	);

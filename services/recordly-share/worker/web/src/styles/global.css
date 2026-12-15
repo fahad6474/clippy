@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "./brand.css";
 @source "../../../../../../src/components/auth/RecordlySignInFields.tsx";
 @source "../../../../../../src/components/auth/RecordlyPasswordForm.tsx";
 

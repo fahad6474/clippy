@@ -84,6 +84,30 @@ export async function handleRequest(request, env) {
 
 	await ensureSchema(env);
 
+	// Public Supabase settings for the web sign-in (the publishable key is public by design).
+	if (path === "/cloud/config" && request.method === "GET") {
+		if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY)
+			return errorResponse("Sign-in is not configured", 503);
+		return new Response(
+			JSON.stringify({
+				url: env.SUPABASE_URL,
+				publishableKey: env.SUPABASE_PUBLISHABLE_KEY,
+				authCaptcha: { enabled: false },
+			}),
+			{
+				headers: {
+					"Content-Type": "application/json",
+					"Cache-Control": "public, max-age=300",
+				},
+			},
+		);
+	}
+
+	// Super-admin console page; the data behind it is protected by /api/admin/*.
+	if (path === "/admin" && request.method === "GET") {
+		return env.ASSETS.fetch(new Request(new URL("/admin", url), request));
+	}
+
 	if (path === "/auth/session" && request.method === "GET") {
 		const viewer = await commentViewer(request, env);
 		return jsonResponse({
@@ -137,10 +161,10 @@ export async function handleRequest(request, env) {
 	// Internal asset is /lib.html (not /library.html) so the ASSETS binding
 	// does not auto-serve it before the worker runs (no run_worker_first needed).
 	if (path === "/library" && request.method === "GET") {
-		if (!(await isDashboardAuthed(request, env))) {
-			return new Response(null, { status: 302, headers: { Location: "/library/login" } });
-		}
-		return env.ASSETS.fetch(new Request(new URL("/lib", url), request));
+		// Operators with the library password get the all-recordings dashboard.
+		// Everyone else gets the account app: sign in, then their own library.
+		const page = (await isDashboardAuthed(request, env)) ? "/lib" : "/cloud-home";
+		return env.ASSETS.fetch(new Request(new URL(page, url), request));
 	}
 
 	// Library login page (public)
@@ -443,9 +467,7 @@ export async function handleRequest(request, env) {
 		}
 	}
 
-	if (path === "/") {
-		return Response.redirect(new URL("/library", url), 302);
-	}
+	// "/" falls through to the static landing page.
 
 	// Fall through to static assets
 	return env.ASSETS.fetch(request);

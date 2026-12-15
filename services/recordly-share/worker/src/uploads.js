@@ -4,6 +4,7 @@
 import { generateSalt, hashRecordingPassword } from "./crypto.js";
 import { errorResponse, jsonResponse } from "./http.js";
 import { limitedJson } from "./requestBody.js";
+import { globalCapBytes, ownerUsageBytes, quotaBytesFor, totalUsageBytes } from "./users.js";
 import { EXPIRY_DAYS, finiteNonnegative } from "./video.js";
 
 export function generateShareCode() {
@@ -12,23 +13,11 @@ export function generateShareCode() {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const DEFAULT_USER_QUOTA_MB = 2048;
-
-// Per-user storage allowance in bytes. USER_QUOTA_MB=0 disables the limit.
-export function userQuotaBytes(env) {
-	const raw = env.USER_QUOTA_MB;
-	const mb = raw === undefined || raw === "" ? DEFAULT_USER_QUOTA_MB : Number(raw);
-	if (!Number.isFinite(mb) || mb < 0) return DEFAULT_USER_QUOTA_MB * 1024 * 1024;
-	return Math.floor(mb * 1024 * 1024);
-}
-
-export async function ownerUsageBytes(env, ownerId) {
-	const row = await env.DB.prepare(
-		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE owner_id = ?",
-	)
-		.bind(ownerId)
-		.first();
-	return Number(row?.used || 0);
+function serviceFull() {
+	return jsonResponse(
+		{ error: "Reelo is out of storage right now. Try again later.", code: "SERVICE_FULL" },
+		507,
+	);
 }
 
 function quotaExceeded(usedBytes, quotaBytes) {
@@ -55,16 +44,17 @@ async function settleStoredSize(env, shareCode, ownerId, size) {
 	await env.DB.prepare("UPDATE videos SET file_size = ? WHERE share_code = ?")
 		.bind(size, shareCode)
 		.run();
-	if (ownerId === null) return null;
-	const quota = userQuotaBytes(env);
-	if (quota === 0) return null;
-	const used = await ownerUsageBytes(env, ownerId);
-	if (used <= quota) return null;
+	const cap = globalCapBytes(env);
+	const quota = ownerId === null ? 0 : await quotaBytesFor(env, ownerId);
+	const used = ownerId === null ? 0 : await ownerUsageBytes(env, ownerId);
+	const overUser = quota > 0 && used > quota;
+	const overService = cap > 0 && (await totalUsageBytes(env)) > cap;
+	if (!overUser && !overService) return null;
 	await env.VIDEOS_BUCKET.delete(`videos/${shareCode}.mp4`);
 	await env.DB.prepare("UPDATE videos SET file_size = 0 WHERE share_code = ?")
 		.bind(shareCode)
 		.run();
-	return quotaExceeded(used - size, quota);
+	return overUser ? quotaExceeded(used - size, quota) : serviceFull();
 }
 
 export async function handleUpload(request, env, ownerId = null) {
@@ -87,12 +77,15 @@ export async function handleUpload(request, env, ownerId = null) {
 	if (cta_url && !/^https?:\/\//i.test(cta_url))
 		return errorResponse("cta_url must be an http(s) URL");
 	if (ownerId !== null) {
-		const quota = userQuotaBytes(env);
+		const quota = await quotaBytesFor(env, ownerId);
 		if (quota > 0) {
 			const used = await ownerUsageBytes(env, ownerId);
 			if (used + finiteNonnegative(fileSize) > quota) return quotaExceeded(used, quota);
 		}
 	}
+	const cap = globalCapBytes(env);
+	if (cap > 0 && (await totalUsageBytes(env)) + finiteNonnegative(fileSize) > cap)
+		return serviceFull();
 	const shareCode = generateShareCode();
 	const expiresAt = new Date(Date.now() + EXPIRY_DAYS * 86400000).toISOString();
 	const salt = password_hash ? generateSalt() : null;

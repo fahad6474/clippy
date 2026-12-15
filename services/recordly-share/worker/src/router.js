@@ -49,9 +49,17 @@ import {
 	handleUpload,
 	handleUploadData,
 	handleUploadThumbnail,
-	ownerUsageBytes,
-	userQuotaBytes,
 } from "./uploads.js";
+import {
+	handleAdminListUsers,
+	handleAdminOverview,
+	handleAdminTerminateUser,
+	handleAdminUpdateUser,
+	handleMe,
+	ownerUsageBytes,
+	quotaBytesFor,
+	registerUser,
+} from "./users.js";
 
 export async function handleRequest(request, env) {
 	const url = new URL(request.url);
@@ -158,6 +166,22 @@ export async function handleRequest(request, env) {
 		if (!principal) return errorResponse("Unauthorized", 401);
 		const ownerId = principal.ownerId;
 
+		// Keep a record of every signed-in user and refuse suspended accounts.
+		// Super admins are never locked out of their own service.
+		if (ownerId !== null) {
+			const state = await registerUser(env, principal);
+			if (state.suspended && !principal.isSuperAdmin) {
+				return jsonResponse(
+					{
+						error: "This account has been suspended.",
+						code: "ACCOUNT_SUSPENDED",
+						reason: state.reason,
+					},
+					403,
+				);
+			}
+		}
+
 		// Connection check used by the desktop app to validate a worker URL + secret.
 		if (path === "/api/health" && request.method === "GET") {
 			return jsonResponse({ ok: true, app: "recordly" });
@@ -165,9 +189,44 @@ export async function handleRequest(request, env) {
 
 		// Storage used vs. allowance, for the app and library UI.
 		if (path === "/api/usage" && request.method === "GET") {
-			const quotaBytes = userQuotaBytes(env);
-			const usedBytes = ownerId === null ? null : await ownerUsageBytes(env, ownerId);
-			return jsonResponse({ usedBytes, quotaBytes, unlimited: quotaBytes === 0 });
+			if (ownerId === null)
+				return jsonResponse({ usedBytes: null, quotaBytes: 0, unlimited: true });
+			const quotaBytes = await quotaBytesFor(env, ownerId);
+			return jsonResponse({
+				usedBytes: await ownerUsageBytes(env, ownerId),
+				quotaBytes,
+				unlimited: quotaBytes === 0,
+			});
+		}
+
+		if (path === "/api/me" && request.method === "GET") {
+			if (ownerId === null)
+				return jsonResponse({ email: null, isAdmin: true, unlimited: true });
+			return handleMe(env, principal);
+		}
+
+		// Super-admin console API.
+		if (path.startsWith("/api/admin/")) {
+			if (!principal.isSuperAdmin) return errorResponse("Forbidden", 403);
+			if (path === "/api/admin/overview" && request.method === "GET")
+				return handleAdminOverview(env);
+			if (path === "/api/admin/users" && request.method === "GET")
+				return handleAdminListUsers(env, request);
+			const adminUser = path.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})$/);
+			if (adminUser && request.method === "PATCH")
+				return handleAdminUpdateUser(request, env, adminUser[1]);
+			const adminTerminate = path.match(
+				/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})\/terminate$/,
+			);
+			if (adminTerminate && request.method === "POST")
+				return handleAdminTerminateUser(request, env, adminTerminate[1], handleDelete);
+			const adminVideos = path.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})\/videos$/);
+			if (adminVideos && request.method === "GET")
+				return handleListVideos(env, adminVideos[1], request);
+			const adminDelete = path.match(/^\/api\/admin\/videos\/([a-z0-9]+)$/);
+			if (adminDelete && request.method === "DELETE")
+				return handleDelete(env, adminDelete[1], null);
+			return errorResponse("Not found", 404);
 		}
 
 		if (path === "/api/videos" && request.method === "GET") {

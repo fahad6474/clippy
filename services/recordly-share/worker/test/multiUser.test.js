@@ -6,10 +6,18 @@ const BASE = "https://share.test";
 
 // Fake Supabase: the bearer token names the user.
 const USERS = {
-	"token-alice": { id: "alice-id", email: "alice@example.test", email_confirmed_at: "2026-01-01" },
+	"token-alice": {
+		id: "alice-id",
+		email: "alice@example.test",
+		email_confirmed_at: "2026-01-01",
+	},
 	"token-bob": { id: "bob-id", email: "Bob@Example.test", email_confirmed_at: "2026-01-01" },
 	"token-unverified": { id: "eve-id", email: "alice@example.test" },
-	"token-stranger": { id: "stranger-id", email: "stranger@example.test", email_confirmed_at: "x" },
+	"token-stranger": {
+		id: "stranger-id",
+		email: "stranger@example.test",
+		email_confirmed_at: "x",
+	},
 };
 
 const config = (extra = {}) => ({
@@ -37,13 +45,18 @@ const json = (body) => ({
 
 async function createFor(token, fileSize = 1000, extra) {
 	const res = await call(token, "/api/upload", json({ title: "Clip", fileSize }), extra);
-	return { res, body: res.status === 200 ? await res.json() : await res.json().catch(() => ({})) };
+	return {
+		res,
+		body: res.status === 200 ? await res.json() : await res.json().catch(() => ({})),
+	};
 }
 
 let lookup;
 beforeEach(() => {
 	lookup = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
-		const token = /^Bearer (.+)$/.exec(new Headers(init?.headers).get("Authorization") || "")?.[1];
+		const token = /^Bearer (.+)$/.exec(
+			new Headers(init?.headers).get("Authorization") || "",
+		)?.[1];
 		const user = USERS[token];
 		return user ? new Response(JSON.stringify(user)) : new Response("{}", { status: 401 });
 	});
@@ -99,7 +112,11 @@ describe("library isolation", () => {
 		const code = body.shareCode;
 		const mp4 = { "Content-Type": "video/mp4" };
 		const attempts = [
-			call("token-bob", `/api/upload-data/${code}`, { method: "PUT", headers: mp4, body: "x" }),
+			call("token-bob", `/api/upload-data/${code}`, {
+				method: "PUT",
+				headers: mp4,
+				body: "x",
+			}),
 			call("token-bob", `/api/upload-thumbnail/${code}`, { method: "PUT", body: "x" }),
 			call("token-bob", `/api/upload-multipart/${code}`, { method: "POST" }),
 			call("token-bob", `/api/upload-abort/${code}/someid`, { method: "POST" }),
@@ -110,13 +127,15 @@ describe("library isolation", () => {
 		for (const res of await Promise.all(attempts)) expect(res.status).toBe(404);
 
 		// Alice's recording is untouched and still hers.
-		const still = await env.DB.prepare("SELECT title, owner_id FROM videos WHERE share_code = ?")
+		const still = await env.DB.prepare(
+			"SELECT title, owner_id FROM videos WHERE share_code = ?",
+		)
 			.bind(code)
 			.first();
 		expect(still).toEqual({ title: "Clip", owner_id: "alice-id" });
-		expect((await call("token-alice", `/api/delete/${code}`, { method: "DELETE" })).status).toBe(
-			200,
-		);
+		expect(
+			(await call("token-alice", `/api/delete/${code}`, { method: "DELETE" })).status,
+		).toBe(200);
 	});
 
 	it("keeps another friend's views private", async () => {

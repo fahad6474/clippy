@@ -52,21 +52,38 @@ async function supabaseUser(token, env) {
 }
 
 function allowedEmails(env) {
+	return emailList(env.ALLOWED_EMAILS);
+}
+
+function emailList(value) {
 	return new Set(
-		String(env.ALLOWED_EMAILS || "")
+		String(value || "")
 			.split(",")
-			.map((value) => value.trim().toLowerCase())
+			.map((item) => item.trim().toLowerCase())
 			.filter(Boolean),
 	);
 }
 
-// True when this signed-in Supabase user may use the service: the configured
-// owner, or a friend whose *verified* email is on the ALLOWED_EMAILS list.
-export function isAllowedUser(user, env) {
-	if (env.OWNER_USER_ID && timingSafeEqual(user.id, env.OWNER_USER_ID)) return true;
+function verifiedEmail(user) {
 	const email = typeof user.email === "string" ? user.email.trim().toLowerCase() : "";
-	const verified = Boolean(user.email_confirmed_at || user.confirmed_at);
-	return Boolean(email) && verified && allowedEmails(env).has(email);
+	return email && Boolean(user.email_confirmed_at || user.confirmed_at) ? email : "";
+}
+
+// Super admins: the configured owner, or a *verified* email on ADMIN_EMAILS.
+export function isSuperAdminUser(user, env) {
+	if (env.OWNER_USER_ID && timingSafeEqual(user.id, env.OWNER_USER_ID)) return true;
+	const email = verifiedEmail(user);
+	return Boolean(email) && emailList(env.ADMIN_EMAILS).has(email);
+}
+
+// Who may sign in. SIGNUP_MODE=open admits anyone with a verified email;
+// otherwise only ALLOWED_EMAILS. Super admins are always admitted.
+export function isAllowedUser(user, env) {
+	if (isSuperAdminUser(user, env)) return true;
+	const email = verifiedEmail(user);
+	if (!email) return false;
+	if (env.SIGNUP_MODE === "open") return true;
+	return allowedEmails(env).has(email);
 }
 
 // Who is calling /api/*? Returns null (unauthenticated), or
@@ -75,16 +92,35 @@ export function isAllowedUser(user, env) {
 export async function resolveApiPrincipal(request, env) {
 	const token = bearerToken(request);
 	if (token) {
-		if (isApiSecret(token, env)) return { admin: true, ownerId: null };
-		// Nobody is permitted until an owner or an allow-list is configured.
-		if (env.OWNER_USER_ID || allowedEmails(env).size > 0) {
-			const cached = principalCache.get(token);
+		if (isApiSecret(token, env)) return { admin: true, isSuperAdmin: true, ownerId: null };
+		// Nobody is permitted until an owner, admin, allow-list or open signup is configured.
+		if (
+			env.OWNER_USER_ID ||
+			env.SIGNUP_MODE === "open" ||
+			emailList(env.ADMIN_EMAILS).size > 0 ||
+			allowedEmails(env).size > 0
+		) {
+			// The key includes the access policy so a changed allow-list or signup
+			// mode is never answered from a stale cache entry.
+			const cacheKey = [
+				token,
+				env.SIGNUP_MODE || "",
+				env.ALLOWED_EMAILS || "",
+				env.ADMIN_EMAILS || "",
+				env.OWNER_USER_ID || "",
+			].join("\u0000");
+			const cached = principalCache.get(cacheKey);
 			if (cached && cached.expires > Date.now()) return cached.principal;
 			const user = await supabaseUser(token, env);
 			if (user && isAllowedUser(user, env)) {
-				const principal = { admin: false, ownerId: user.id, email: user.email || null };
+				const principal = {
+					admin: false,
+					isSuperAdmin: isSuperAdminUser(user, env),
+					ownerId: user.id,
+					email: user.email || null,
+				};
 				if (principalCache.size > 500) principalCache.clear();
-				principalCache.set(token, {
+				principalCache.set(cacheKey, {
 					principal,
 					expires: Date.now() + PRINCIPAL_CACHE_TTL_MS,
 				});
@@ -92,7 +128,8 @@ export async function resolveApiPrincipal(request, env) {
 			}
 		}
 	}
-	if (await dashboardCookieAuthed(request, env)) return { admin: true, ownerId: null };
+	if (await dashboardCookieAuthed(request, env))
+		return { admin: true, isSuperAdmin: true, ownerId: null };
 	return null;
 }
 

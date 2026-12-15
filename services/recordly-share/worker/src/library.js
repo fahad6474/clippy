@@ -73,6 +73,19 @@ export async function cleanupExpired(env) {
 		"UPDATE abuse_reports SET client_ip = '' WHERE client_ip <> '' AND created_at <= datetime('now', '-1 hour')",
 	).run();
 
+	// Abandoned uploads (started but never finished) would otherwise keep their
+	// declared size counted against a user's quota until the 30-day expiry.
+	const abandoned = await env.DB.prepare(
+		"SELECT id, share_code FROM videos WHERE upload_completed = 0 AND datetime(created_at) <= datetime('now', '-1 day')",
+	).all();
+	for (const video of abandoned.results || []) {
+		await Promise.all([
+			env.VIDEOS_BUCKET.delete(`videos/${video.share_code}.mp4`),
+			env.VIDEOS_BUCKET.delete(`thumbnails/${video.share_code}.jpg`),
+		]);
+		await env.DB.batch(deleteVideoStatements(env, video.id));
+	}
+
 	const expired = await env.DB.prepare(
 		"SELECT id, share_code FROM videos WHERE never_expires = 0 AND datetime(expires_at) <= datetime('now')",
 	).all();

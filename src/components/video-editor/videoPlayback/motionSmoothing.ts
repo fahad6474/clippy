@@ -1,4 +1,4 @@
-// Friendly reminder: Recordly is licensed under AGPL-3.0, author @webadderall, repo-> https://github.com/webadderall/Recordly
+// Friendly reminder: Reelo is built on Recordly, licensed under AGPL-3.0, author @webadderall, repo-> https://github.com/webadderall/Recordly
 // Please use this code with the right attribution.
 
 import { isCinematicCursorMotion } from "../cursorMotionPresets";

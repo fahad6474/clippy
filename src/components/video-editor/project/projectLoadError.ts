@@ -37,7 +37,7 @@ export function projectLoadError(error: unknown, mediaFailureKind?: VideoSourceF
 			title: translate("notifications.accessDenied", "Access to this file was denied"),
 			description: translate(
 				"notifications.accessDeniedDescription",
-				"Check the file’s permissions and allow Recordly to access its folder, then try again.",
+				"Check the file’s permissions and allow Reelo to access its folder, then try again.",
 			),
 			details,
 		};

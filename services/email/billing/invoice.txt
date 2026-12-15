@@ -1,4 +1,4 @@
-Your invoice from Recordly
+Your invoice from Reelo
 
 A little billing admin: your invoice for {{ .PlanName }} is ready. Open it to review the details and pay any balance due.
 

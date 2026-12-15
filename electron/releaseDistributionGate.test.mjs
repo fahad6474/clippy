@@ -75,7 +75,7 @@ function smokeFixture(platform = "darwin") {
 	smokeDirectories.push(directory);
 	fs.writeFileSync(
 		path.join(directory, "package.json"),
-		JSON.stringify({ name: "recordly", productName: "Recordly" }),
+		JSON.stringify({ name: "recordly", productName: "Reelo" }),
 	);
 	return {
 		directory,
@@ -83,7 +83,7 @@ function smokeFixture(platform = "darwin") {
 			const app = path.join(
 				directory,
 				`artifact-${arch}`,
-				...(platform === "darwin" ? ["Recordly.app", "Contents"] : []),
+				...(platform === "darwin" ? ["Reelo.app", "Contents"] : []),
 			);
 			const resources = path.join(app, platform === "darwin" ? "Resources" : "resources");
 			const unpacked = path.join(resources, "app.asar.unpacked");
@@ -95,8 +95,8 @@ function smokeFixture(platform = "darwin") {
 				path.join(
 					app,
 					...(platform === "darwin"
-						? ["MacOS", "Recordly"]
-						: [platform === "win32" ? "Recordly.exe" : "recordly"]),
+						? ["MacOS", "Reelo"]
+						: [platform === "win32" ? "Reelo.exe" : "recordly"]),
 				),
 			);
 			put(

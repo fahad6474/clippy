@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Recordly Düzenleyici",
+		"name": "Reelo",
+		"editorTitle": "Reelo Düzenleyici",
 		"subtitle": "Ekran kaydı ve düzenleme",
 		"language": "Dil",
 		"manageRecordings": "Kayıtlar klasörünü aç"
@@ -38,7 +38,7 @@
 		"send": "Geri bildirim gönder",
 		"allowReply": "Geri bildirimime yanıt verin (e-posta adresimi paylaşır)",
 		"sentTitle": "Destek isteği gönderildi",
-		"sentDescription": "Destek isteğiniz Recordly’ye kaydedildi.",
+		"sentDescription": "Destek isteğiniz Reelo’ye kaydedildi.",
 		"replyConfirmation": "Size {{senderEmail}} adresinden ulaşacağım.",
 		"replyUnavailable": "E-posta adresiniz paylaşılamadı.",
 		"signInRequired": "Geri bildirim göndermek için giriş yapın.",
@@ -86,10 +86,10 @@
 		"preparing": "Güncelleme hazırlanıyor…",
 		"actionFailed": "Güncellenemedi. Tekrar deneyin.",
 		"notification": "Uygulama güncellemesi",
-		"backgroundProgress": "Recordly {{version}} arka planda indiriliyor · {{progress}}",
-		"ready": "Recordly {{version}} yüklenmeye hazır.",
+		"backgroundProgress": "Reelo {{version}} arka planda indiriliyor · {{progress}}",
+		"ready": "Reelo {{version}} yüklenmeye hazır.",
 		"failed": "Güncelleme tamamlanamadı. Tekrar deneyebilirsiniz.",
-		"available": "Recordly {{version}} kullanıma hazır.",
+		"available": "Reelo {{version}} kullanıma hazır.",
 		"saveFirst": "Çalışmanızı kaydedin, ardından hazır olduğunuzda yeniden başlatın.",
 		"later": "Daha Sonra",
 		"downloadingButton": "İndiriliyor · {{progress}}"

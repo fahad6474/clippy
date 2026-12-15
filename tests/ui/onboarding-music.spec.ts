@@ -10,7 +10,7 @@ for (const standalone of [false, true]) {
 	}) => {
 		await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: standalone });
 		await page.goto(`/?windowType=${standalone ? "onboarding" : "editor"}`);
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		await expect(
 			tour.getByRole("button", { name: "Mute welcome music", exact: true }),
 		).toBeVisible({
@@ -59,7 +59,7 @@ test("soundtrack starts at the logo and the banner waits for the onboarding wind
 			});
 	});
 	await page.goto("/?windowType=onboarding&welcomeSoundtrack=intro");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const banner = tour.locator("[data-recordly-demo]");
 	const audio = tour.locator("audio");
 	await expect(page.locator("html")).toHaveAttribute("data-soundtrack-ready", "true");
@@ -85,7 +85,7 @@ test("soundtrack starts at the logo and the banner waits for the onboarding wind
 test("soundtrack loops after the full track ends", async ({ page }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const audio = tour.locator("audio");
 	await expect(
 		tour.getByRole("button", { name: "Mute welcome music", exact: true }),
@@ -113,7 +113,7 @@ test("soundtrack fades in over two seconds from silence", async ({ page }) => {
 		};
 	});
 	await page.goto("/?windowType=onboarding&welcomeSoundtrack=intro");
-	const audio = page.getByRole("dialog", { name: "Welcome to Recordly" }).locator("audio");
+	const audio = page.getByRole("dialog", { name: "Welcome to Reelo" }).locator("audio");
 	await expect(page.locator("html")).toHaveAttribute("data-soundtrack-ready", "true");
 	// Start playback and read the volume in the page, so runner delays cannot advance the fade.
 	const initialVolume = await audio.evaluate(async (el: HTMLAudioElement) => {
@@ -144,7 +144,7 @@ test("blocked autoplay retries on interaction and the sound control does not pau
 		};
 	});
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const audio = tour.locator("audio");
 	const unmute = tour.getByRole("button", { name: "Unmute welcome music", exact: true });
 	const mute = tour.getByRole("button", { name: "Mute welcome music", exact: true });
@@ -173,7 +173,7 @@ test("recording stops the soundtrack and a new onboarding opening restarts it", 
 		};
 	});
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const audio = tour.locator("audio");
 	const mute = tour.getByRole("button", { name: "Mute welcome music", exact: true });
 	await expect(mute).toBeVisible();

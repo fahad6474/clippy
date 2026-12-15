@@ -32,7 +32,7 @@ test("source ratio grid and platform presets change the canvas and persist witho
 			'section[aria-label="Appstore"], section[aria-label="Pinterest"], section[aria-label="Dribbble"]',
 		),
 	).toHaveCount(0);
-	const native = card.locator('section[aria-label="Recordly"]');
+	const native = card.locator('section[aria-label="Reelo"]');
 	await expect(native.getByRole("radio", { name: "Auto", exact: true })).toBeChecked();
 	const nativeBox = await native.boundingBox();
 	const sizeBox = await card.locator("form").boundingBox();
@@ -60,9 +60,9 @@ test("source ratio grid and platform presets change the canvas and persist witho
 		["Instagram", "Story 9:16", "9:16"],
 		["Twitter", "Cover 3:1", "3:1"],
 		["YouTube", "Video 16:9", "16:9"],
-		["Recordly", "16:10", "16:10"],
-		["Recordly", "10:16", "10:16"],
-		["Recordly", "Auto", "native"],
+		["Reelo", "16:10", "16:10"],
+		["Reelo", "10:16", "10:16"],
+		["Reelo", "Auto", "native"],
 	]) {
 		const option = card
 			.locator(`section[aria-label="${section}"]`)

@@ -54,7 +54,7 @@
 	"encodingUnsupported": "此系統不支援影片編碼。已嘗試使用 {{codec}} 編碼器，以 {{fps}} FPS 編碼至 {{width}}x{{height}}。",
 	"resolutionUnsupported": "此系統無法以 {{fps}} FPS 匯出 {{width}} × {{height}} 影片。請選擇較低的解析度或影格速率。",
 	"accessDenied": "此檔案的存取權限遭拒",
-	"accessDeniedDescription": "請檢查檔案權限並允許 Recordly 存取其資料夾，然後再試一次。",
+	"accessDeniedDescription": "請檢查檔案權限並允許 Reelo 存取其資料夾，然後再試一次。",
 	"recordingUnavailable": "專案的錄影檔案無法使用",
 	"recordingUnavailableDescription": "尋找原始錄製檔案以重新連結並保留編輯，或重新連接其所在的磁碟機後重試。",
 	"fileUnavailable": "此檔案無法使用",

@@ -134,7 +134,7 @@ function IntervalPicker({
 	);
 }
 
-/** Plus upgrade using Recordly styling and the verified billing catalog. */
+/** Plus upgrade using Reelo styling and the verified billing catalog. */
 export function SplitPricingModal({ onSignIn }: { onSignIn: () => void }) {
 	const t = useScopedT("billing");
 	const { locale, t: appT } = useI18n();
@@ -265,7 +265,7 @@ export function SplitPricingModal({ onSignIn }: { onSignIn: () => void }) {
 		benefits.unshift({
 			reason: "commercial",
 			icon: Briefcase,
-			label: t("outcomeLicenseTitle", "Use Recordly for commercial projects"),
+			label: t("outcomeLicenseTitle", "Use Reelo for commercial projects"),
 		});
 	}
 	const leadIndex = benefits.findIndex((benefit) => benefit.reason === pricingReason);
@@ -276,7 +276,7 @@ export function SplitPricingModal({ onSignIn }: { onSignIn: () => void }) {
 			<Modal.Backdrop variant="blur">
 				<Modal.Container size="sm" scroll="inside" placement="center">
 					<Modal.Dialog
-						aria-label="Recordly Plus"
+						aria-label="Reelo Plus"
 						className="split-upgrade-modal max-sm:p-5"
 					>
 						<Modal.CloseTrigger aria-label={appT("common.actions.close", "Close")} />

@@ -28,7 +28,7 @@ export function ApplicationSettings() {
 					throw new Error(
 						t(
 							"settings.application.restart",
-							"Restart Recordly to load application preferences.",
+							"Restart Reelo to load application preferences.",
 						),
 					);
 				const result = patch
@@ -67,8 +67,8 @@ export function ApplicationSettings() {
 	}, [run]);
 	const isMac = preferences?.platform === "darwin";
 	const showLabel = isMac
-		? t("settings.application.showDock", "Show Recordly in the Dock")
-		: t("settings.application.showTaskbar", "Show Recordly in the taskbar");
+		? t("settings.application.showDock", "Show Reelo in the Dock")
+		: t("settings.application.showTaskbar", "Show Reelo in the taskbar");
 	const hideLabel = isMac
 		? t("settings.application.hideDock", "Hide from Dock while recording")
 		: t("settings.application.hideTaskbar", "Hide from taskbar while recording");
@@ -113,11 +113,11 @@ export function ApplicationSettings() {
 							isMac
 								? t(
 										"settings.application.dockDescription",
-										"Keep Recordly available in the Dock while the app is open.",
+										"Keep Reelo available in the Dock while the app is open.",
 									)
 								: t(
 										"settings.application.taskbarDescription",
-										"Keep Recordly available in the taskbar while the app is open.",
+										"Keep Reelo available in the taskbar while the app is open.",
 									),
 							preferences.showInDock,
 							false,
@@ -130,11 +130,11 @@ export function ApplicationSettings() {
 									? isMac
 										? t(
 												"settings.application.hideDockDependency",
-												"Turn on Show Recordly in the Dock to use this option.",
+												"Turn on Show Reelo in the Dock to use this option.",
 											)
 										: t(
 												"settings.application.hideTaskbarDependency",
-												"Turn on Show Recordly in the taskbar to use this option.",
+												"Turn on Show Reelo in the taskbar to use this option.",
 											)
 									: isMac
 										? t(
@@ -155,7 +155,7 @@ export function ApplicationSettings() {
 								t("settings.application.launch", "Launch at login"),
 								t(
 									"settings.application.launchDescription",
-									"Open Recordly automatically when you sign in to your computer.",
+									"Open Reelo automatically when you sign in to your computer.",
 								),
 								preferences.launchAtLogin,
 								false,

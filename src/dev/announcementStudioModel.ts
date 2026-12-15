@@ -29,8 +29,8 @@ export type StudioDraft = {
 export const STORAGE_KEY = "recordly-announcement-studio-draft-v1";
 export const defaults: StudioDraft = {
 	id: "recordly-announcement-1",
-	title: "A faster Recordly is here",
-	body: "Exports are faster and cursor motion is smoother. Thanks for using Recordly!",
+	title: "A faster Reelo is here",
+	body: "Exports are faster and cursor motion is smoother. Thanks for using Reelo!",
 	presentation: "popup",
 	audience: "editor",
 	priority: 10,

@@ -54,7 +54,7 @@
 	"encodingUnsupported": "Este sistema no admite la codificación de vídeo. Se probó {{codec}} a {{fps}} FPS hasta {{width}}x{{height}}.",
 	"resolutionUnsupported": "Este sistema no puede exportar {{width}} × {{height}} a {{fps}} FPS. Elige una resolución o frecuencia de fotogramas inferior.",
 	"accessDenied": "Se denegó el acceso a este archivo",
-	"accessDeniedDescription": "Comprueba los permisos del archivo y permite que Recordly acceda a su carpeta. Después, inténtalo de nuevo.",
+	"accessDeniedDescription": "Comprueba los permisos del archivo y permite que Reelo acceda a su carpeta. Después, inténtalo de nuevo.",
 	"recordingUnavailable": "La grabación del proyecto no está disponible",
 	"recordingUnavailableDescription": "Localiza la grabación original para volver a vincularla sin perder tus ediciones, o reconecta su unidad e inténtalo de nuevo.",
 	"fileUnavailable": "Este archivo no está disponible",

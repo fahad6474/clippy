@@ -29,20 +29,20 @@ Deno.test("welcome email preserves the copy and includes the attached PNG inline
 	const { mime, text, html, signature } = decodeMessage(welcomeMessage(recipient, config.from));
 	assert.match(
 		mime,
-		/^From: Young from Recordly <sender@gmail.com>\r\nTo: <customer@example.com>\r\nSubject: Hi from Young\r\n/,
+		/^From: Young from Reelo <sender@gmail.com>\r\nTo: <customer@example.com>\r\nSubject: Hi from Young\r\n/,
 	);
 	assert.equal(
 		text,
-		"Yo Élodie! I noticed you signed up to Recordly. " +
+		"Yo Élodie! I noticed you signed up to Reelo. " +
 			"If you need something, just reply to this email. " +
-			"I hope you find Recordly as delightful as it was for me to design it.\r\n\r\n" +
-			"If you're using Recordly at work, feel free to book a quick call.\r\n" +
+			"I hope you find Reelo as delightful as it was for me to design it.\r\n\r\n" +
+			"If you're using Reelo at work, feel free to book a quick call.\r\n" +
 			"https://calendly.com/webadderall/30min?back=1&month=2026-12\r\n\r\nCheers!\r\nYoung (@webadderall)",
 	);
 	assert.match(html, /If you need something, just reply to this email\./);
 	assert.match(
 		html,
-		/If you're using Recordly at work, feel free to <a href="https:\/\/calendly\.com\/webadderall\/30min\?back=1&amp;month=2026-12">book a quick call<\/a>\./,
+		/If you're using Reelo at work, feel free to <a href="https:\/\/calendly\.com\/webadderall\/30min\?back=1&amp;month=2026-12">book a quick call<\/a>\./,
 	);
 	assert.match(
 		html,
@@ -86,7 +86,7 @@ Deno.test("the sender uses a Gmail OAuth refresh token and sends from the author
 		assert.equal(new Headers(request?.headers).get("Authorization"), "Bearer test-access");
 		assert.match(
 			decodeMessage(JSON.parse(String(request?.body)).raw).mime,
-			/^From: Young from Recordly <sender@gmail.com>/,
+			/^From: Young from Reelo <sender@gmail.com>/,
 		);
 		return Promise.resolve(Response.json({ id: "gmail-id" }));
 	});

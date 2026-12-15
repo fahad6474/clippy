@@ -348,7 +348,7 @@ export async function installDesktopBridge(
 					},
 					getCurrentUpdateToastPayload: async () => ({
 						version: "1.4.1",
-						detail: "A new version of Recordly is available.",
+						detail: "A new version of Reelo is available.",
 						phase: "available",
 						delayMs: 60000,
 						isPreview: true,

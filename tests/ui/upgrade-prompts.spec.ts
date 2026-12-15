@@ -70,7 +70,7 @@ async function openShareLink(page: Page) {
 	return publish;
 }
 
-const pricing = (page: Page) => page.getByRole("dialog", { name: "Recordly Plus", exact: true });
+const pricing = (page: Page) => page.getByRole("dialog", { name: "Reelo Plus", exact: true });
 
 test("opening the editor does not show the upgrade modal", async ({ page }) => {
 	await openEditor(page, "free", 0);
@@ -83,7 +83,7 @@ test("signed-out users can sign in to share without going through pricing", asyn
 	const publish = await openShareLink(page);
 	await publish.getByRole("button", { name: "Sign in to share", exact: true }).click();
 	await expect(
-		page.getByRole("dialog", { name: "Sign in to Recordly", exact: true }),
+		page.getByRole("dialog", { name: "Sign in to Reelo", exact: true }),
 	).toBeVisible();
 	await expect(pricing(page)).toHaveCount(0);
 });

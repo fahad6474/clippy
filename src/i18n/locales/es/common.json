@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Editor de Recordly",
+		"name": "Reelo",
+		"editorTitle": "Editor de Reelo",
 		"subtitle": "Grabación de pantalla y edición",
 		"language": "Idioma",
 		"manageRecordings": "Abrir carpeta de grabaciones"
@@ -38,7 +38,7 @@
 		"send": "Enviar comentarios",
 		"allowReply": "Responder a mis comentarios (comparte mi correo)",
 		"sentTitle": "Solicitud de soporte enviada",
-		"sentDescription": "Tu solicitud se ha registrado en Recordly.",
+		"sentDescription": "Tu solicitud se ha registrado en Reelo.",
 		"replyConfirmation": "Me pondré en contacto contigo desde {{senderEmail}}.",
 		"replyUnavailable": "No se pudo compartir tu correo electrónico.",
 		"signInRequired": "Inicia sesión para enviar comentarios.",
@@ -86,10 +86,10 @@
 		"preparing": "Preparando la actualización…",
 		"actionFailed": "No se pudo actualizar. Inténtalo de nuevo.",
 		"notification": "Actualización de la aplicación",
-		"backgroundProgress": "Descargando Recordly {{version}} en segundo plano · {{progress}}",
-		"ready": "Recordly {{version}} está listo para instalarse.",
+		"backgroundProgress": "Descargando Reelo {{version}} en segundo plano · {{progress}}",
+		"ready": "Reelo {{version}} está listo para instalarse.",
 		"failed": "No se pudo completar la actualización. Puedes intentarlo de nuevo.",
-		"available": "Recordly {{version}} está disponible.",
+		"available": "Reelo {{version}} está disponible.",
 		"saveFirst": "Guarda tu trabajo y reinicia cuando quieras.",
 		"later": "Más tarde",
 		"downloadingButton": "Descargando · {{progress}}"

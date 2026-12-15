@@ -1,4 +1,4 @@
-Subscription ending with Recordly
+Subscription ending with Reelo
 
 We're sorry to see you go. Your {{ .PlanName }} subscription won't renew, and you can enjoy your Plus benefits until the date below.
 

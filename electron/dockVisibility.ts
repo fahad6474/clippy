@@ -35,7 +35,7 @@ export function createDockVisibilityController(dock: DockVisibility, onShow?: ()
 			.then(() => {
 				if (!disposed && desired) onShow?.();
 			})
-			.catch((error) => console.warn("Could not show Recordly in the Dock:", error))
+			.catch((error) => console.warn("Could not show Reelo in the Dock:", error))
 			.finally(() => {
 				pending = false;
 				if (!desired) apply();

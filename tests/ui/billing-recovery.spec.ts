@@ -153,7 +153,7 @@ async function prepare(
 	);
 	await page.goto("/tests/ui/billing-usage.html");
 	await page.getByRole("button", { name: "Open test pricing", exact: true }).click();
-	return page.getByRole("dialog", { name: "Recordly Plus", exact: true });
+	return page.getByRole("dialog", { name: "Reelo Plus", exact: true });
 }
 
 test("billing recovers a rejected session without showing background errors", async ({ page }) => {

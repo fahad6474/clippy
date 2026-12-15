@@ -36,7 +36,7 @@ for (const pending of [false, true]) {
 			});
 		});
 		await page.goto("/?windowType=onboarding");
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly", exact: true });
+		const tour = page.getByRole("dialog", { name: "Welcome to Reelo", exact: true });
 		await expect(tour.getByPlaceholder("you@example.com")).toBeVisible();
 		await expect(tour.getByRole("button", { name: "Next", exact: true })).toBeVisible();
 		await tour.getByRole("button", { name: "Skip onboarding", exact: true }).click();
@@ -112,7 +112,7 @@ for (const failure of ["hud", "close"] as const) {
 		const permissions = page.getByRole("dialog", { name: "Permissions", exact: true });
 		const finish = permissions.getByRole("button", { name: "Start recording", exact: true });
 		await expect(
-			permissions.getByRole("heading", { name: "Allow Recordly to record", exact: true }),
+			permissions.getByRole("heading", { name: "Allow Reelo to record", exact: true }),
 		).toBeVisible();
 		await expect(permissions.getByRole("button", { name: "Close", exact: true })).toBeVisible();
 		await expect(finish).toBeEnabled();

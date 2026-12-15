@@ -54,7 +54,7 @@
 	"encodingUnsupported": "Video encoding not supported on this system. Tried codec {{codec}} at {{fps}} FPS up to {{width}}x{{height}}.",
 	"resolutionUnsupported": "This system cannot export {{width}} × {{height}} at {{fps}} FPS. Choose a lower resolution or frame rate.",
 	"accessDenied": "Access to this file was denied",
-	"accessDeniedDescription": "Check the file’s permissions and allow Recordly to access its folder, then try again.",
+	"accessDeniedDescription": "Check the file’s permissions and allow Reelo to access its folder, then try again.",
 	"recordingUnavailable": "The project’s recording is unavailable",
 	"recordingUnavailableDescription": "Locate the original recording to reconnect it without losing your edits, or reconnect its drive and try again.",
 	"fileUnavailable": "This file is unavailable",

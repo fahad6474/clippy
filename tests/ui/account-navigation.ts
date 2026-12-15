@@ -5,7 +5,7 @@ export async function openHomeAccount(page: Page) {
 	if (!(await home.isVisible())) {
 		await page.getByRole("button", { name: "Home", exact: true }).click();
 	}
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 }
 
 export async function resumeEditorFromHome(page: Page) {

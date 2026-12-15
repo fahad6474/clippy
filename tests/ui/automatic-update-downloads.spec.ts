@@ -164,7 +164,7 @@ test("Settings keeps update actions available after notification dismissal and s
 	});
 	const settings = await openUpdates(page);
 	const status = settings.getByRole("region", { name: "App update", exact: true });
-	await expect(status).toContainText("Recordly 1.5.0 is available.");
+	await expect(status).toContainText("Reelo 1.5.0 is available.");
 	await status.getByRole("button", { name: "Download update", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-update-restart", "false");
 	await expect(status.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "42");
@@ -176,7 +176,7 @@ test("Settings keeps update actions available after notification dismissal and s
 			}),
 		),
 	);
-	await expect(status).toContainText("Recordly 1.5.0 is ready to install.");
+	await expect(status).toContainText("Reelo 1.5.0 is ready to install.");
 	await settings.screenshot({ path: test.info().outputPath("settings-ready.png") });
 	await page.setViewportSize({ width: 760, height: 720 });
 	await expect(

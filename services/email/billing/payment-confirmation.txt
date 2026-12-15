@@ -1,4 +1,4 @@
-Confirm your payment to Recordly
+Confirm your payment to Reelo
 
 One last step: your bank needs you to confirm your payment for {{ .PlanName }}. Finish up on the secure payment page below.
 

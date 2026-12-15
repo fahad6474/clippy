@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Recordly 編輯器",
+		"name": "Reelo",
+		"editorTitle": "Reelo 編輯器",
 		"subtitle": "螢幕錄製與編輯",
 		"language": "語言",
 		"manageRecordings": "開啟錄製資料夾"
@@ -38,7 +38,7 @@
 		"send": "傳送意見回饋",
 		"allowReply": "回覆我的意見回饋（分享電子郵件地址）",
 		"sentTitle": "支援請求已送出",
-		"sentDescription": "你的請求已在 Recordly 登記。",
+		"sentDescription": "你的請求已在 Reelo 登記。",
 		"replyConfirmation": "我會使用 {{senderEmail}} 寄信給你。",
 		"replyUnavailable": "無法分享你的電子郵件地址。",
 		"signInRequired": "登入以傳送意見回饋。",
@@ -86,10 +86,10 @@
 		"preparing": "正在準備更新…",
 		"actionFailed": "無法更新。請再試一次。",
 		"notification": "應用程式更新",
-		"backgroundProgress": "正在背景下載 Recordly {{version}} · {{progress}}",
-		"ready": "Recordly {{version}} 已準備好安裝。",
+		"backgroundProgress": "正在背景下載 Reelo {{version}} · {{progress}}",
+		"ready": "Reelo {{version}} 已準備好安裝。",
 		"failed": "無法完成更新。你可以再試一次。",
-		"available": "Recordly {{version}} 已推出。",
+		"available": "Reelo {{version}} 已推出。",
 		"saveFirst": "請先儲存工作，準備好後再重新啟動。",
 		"later": "稍後",
 		"downloadingButton": "正在下載 · {{progress}}"

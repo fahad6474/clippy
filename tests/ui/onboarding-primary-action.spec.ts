@@ -10,7 +10,7 @@ for (const side of [600, 760]) {
 			await page.emulateMedia({ reducedMotion });
 			await installDesktopBridge(page, "preview.mp4", { signedIn: true });
 			await page.goto("/?windowType=onboarding&onboardingPreview=1");
-			const dialog = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const dialog = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			const primary = dialog.locator("[data-onboarding-primary-action]");
 			await expect(primary).toHaveAccessibleName("Next");
 			await expect(dialog.getByRole("button", { name: "Continue as guest" })).toHaveCount(0);
@@ -107,7 +107,7 @@ for (const side of [600, 760]) {
 				).toBe(true);
 			}
 			const heading = dialog.getByRole("heading", {
-				name: "Allow Recordly to record",
+				name: "Allow Reelo to record",
 				exact: true,
 			});
 			await expect(heading).toHaveCSS("text-align", "center");

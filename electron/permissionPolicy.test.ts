@@ -23,7 +23,7 @@ describe("isTrustedCaptureDocumentUrl", () => {
 		PACKAGED_HUD_URL,
 		FILE_HUD_URL,
 		`${DEV_HUD_URL}#microphone`,
-	])("accepts a Recordly HUD document: %s", (candidateUrl) => {
+	])("accepts a Reelo HUD document: %s", (candidateUrl) => {
 		expect(isTrustedCaptureDocumentUrl(candidateUrl, TRUSTED_DOCUMENT_BASE_URLS)).toBe(true);
 	});
 

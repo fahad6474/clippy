@@ -105,7 +105,7 @@ test("Updates shows version, checks status and preserves channel on failure", as
 	await settings.getByRole("tab", { name: "General", exact: true }).click();
 	await expect(settings.getByText("1.4.0", { exact: true })).toBeVisible();
 	await settings.getByRole("button", { name: "Check for updates", exact: true }).click();
-	await expect(settings.getByRole("status")).toHaveText("Recordly is up to date.");
+	await expect(settings.getByRole("status")).toHaveText("Reelo is up to date.");
 	const toggle = settings.getByRole("switch", { name: "Experimental updates", exact: true });
 	await toggle.focus();
 	await toggle.press("Space");
@@ -146,7 +146,7 @@ test("dashboard profile deep links work repeatedly after internal category chang
 	await page.getByRole("button", { name: "Home", exact: true }).click();
 	const home = page.getByRole("dialog", { name: "Projects dashboard", exact: true });
 	const choose = async (entry: string) => {
-		await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+		await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 		await page
 			.getByRole("dialog", { name: "Account menu", exact: true })
 			.getByRole("button", { name: entry, exact: true })

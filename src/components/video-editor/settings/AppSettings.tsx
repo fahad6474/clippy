@@ -144,7 +144,7 @@ export function AppSettings(props: Props) {
 						descriptionInline
 						description={t(
 							"settings.appPreferences.languageDescription",
-							"Choose the language used throughout Recordly.",
+							"Choose the language used throughout Reelo.",
 						)}
 					>
 						<HeroSelect.Trigger className="settings-language-trigger h-9 w-full text-sm">

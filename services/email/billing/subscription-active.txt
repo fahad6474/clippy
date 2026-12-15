@@ -1,4 +1,4 @@
-You're all set with Recordly
+You're all set with Reelo
 
 Your {{ .PlanName }} is ready. Let's make something worth sharing!
 
@@ -10,7 +10,7 @@ Manage subscription: {{ .ActionURL }}
 
 For recording retention after your subscription ends, review the Terms of service at https://videos.recordly.dev/terms. Keep local copies of recordings you want to retain.
 
-You received this email because you subscribed to Recordly.
+You received this email because you subscribed to Reelo.
 
 Contact support: support@recordly.dev
 Privacy: https://videos.recordly.dev/privacy

@@ -192,7 +192,7 @@ function Studio() {
 					<Megaphone className="size-6" />
 					<div>
 						<h1>Announcement Studio</h1>
-						<p>Compose in Recordly’s current UI</p>
+						<p>Compose in Reelo’s current UI</p>
 					</div>
 				</div>
 				<div className="studio-actions">
@@ -356,7 +356,7 @@ function Studio() {
 							)}
 							<p className="studio-help">
 								Uploads stay in memory for this session. Export uses the public path
-								above; add the original media to Recordly’s public folder.
+								above; add the original media to Reelo’s public folder.
 							</p>
 						</section>
 					)}
@@ -642,7 +642,7 @@ function Studio() {
 								<iframe
 									ref={frame}
 									src="/announcement-preview.html"
-									title="Recordly announcement preview"
+									title="Reelo announcement preview"
 									style={{
 										width,
 										height,
@@ -687,7 +687,7 @@ function Studio() {
 								<p>
 									{dashboard
 										? "Use in dashboard/announcementConfig.ts."
-										: "Matches the current Recordly feed schema."}
+										: "Matches the current Reelo feed schema."}
 								</p>
 							</div>
 							<div className="studio-actions">

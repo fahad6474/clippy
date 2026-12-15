@@ -207,7 +207,7 @@ for (const [index, locale] of SUPPORTED_LOCALES.entries()) {
 		await expect(upgrade).toBeVisible();
 		await expect(upgrade.getByText(upgradeLabel, { exact: true })).toBeVisible();
 		await upgrade.click();
-		const pricing = page.getByRole("dialog", { name: "Recordly Plus", exact: true });
+		const pricing = page.getByRole("dialog", { name: "Reelo Plus", exact: true });
 		await expect(pricing).toBeVisible();
 		const pricingHeading = pricing.getByRole("heading", { level: 2 });
 		await expect(pricingHeading).toBeVisible();

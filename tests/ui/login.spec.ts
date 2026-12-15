@@ -34,7 +34,7 @@ test("Windows first-run sign-in continues to Start recording", async ({ page }) 
 	await page.goto("/?windowType=onboarding&startup=1", {
 		waitUntil: "commit",
 	});
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const email = login.getByRole("textbox", { name: /^Email\*?$/ });
 	const artwork = login.locator("[data-onboarding-artwork]");
 	await expect(email).toBeVisible({ timeout: 45_000 });
@@ -77,7 +77,7 @@ test("sign-in keeps all providers visible and marks unavailable providers disabl
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 600, height: 600 });
 	await page.goto("/?windowType=onboarding");
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(login).toBeVisible({ timeout: 20000 });
 	await expect(
 		login.getByRole("button", { name: "Continue with Google", exact: true }),
@@ -154,7 +154,7 @@ test("production onboarding allows OAuth before provider discovery finishes", as
 	const discovery = page.waitForRequest("https://auth.recordly.test/auth/v1/settings");
 	await page.goto("/?windowType=onboarding");
 	await discovery;
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const google = login.getByRole("button", { name: "Continue with Google" });
 
 	await google.click({ timeout: 3_500 });
@@ -181,13 +181,13 @@ for (const browserOpened of [true, false]) {
 			};
 		}, browserOpened);
 		await page.goto("/?windowType=onboarding");
-		const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		await login.getByRole("button", { name: "Continue with Google" }).click();
 		await expect(
 			login.getByRole(browserOpened ? "status" : "alert").filter({
 				hasText: browserOpened
 					? "If it didn’t open"
-					: "Recordly couldn’t open the sign-in page",
+					: "Reelo couldn’t open the sign-in page",
 			}),
 		).toBeVisible();
 		await login.getByRole("button", { name: "Copy sign-in link" }).click();
@@ -217,7 +217,7 @@ test("email sign-in reports localized failures and allows retry without granting
 		return route.fulfill({ json: {} });
 	});
 	await page.goto("/?windowType=editor");
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await login.getByRole("textbox", { name: /^Email\*?$/ }).fill("owner@example.test");
 	const rejectedCode = page.waitForResponse(
 		(response) => response.url().includes("/auth/v1/otp") && response.status() === 429,
@@ -259,7 +259,7 @@ test("a rejected Supabase callback keeps sign-in mandatory", async ({ page }) =>
 		}),
 	);
 	await page.goto("/?windowType=editor");
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await login.getByRole("textbox", { name: /^Email\*?$/ }).fill("owner@example.test");
 	await login.getByRole("button", { name: "Email me a code" }).click();
 	await expect(login.getByText(/^Enter code sent to /)).toBeVisible();
@@ -312,7 +312,7 @@ for (const [label, provider] of [
 			};
 		});
 		await page.goto("/?windowType=editor");
-		const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		await login.getByRole("button", { name: `Continue with ${label}`, exact: true }).click();
 		await expect(page.locator("html")).toHaveAttribute("data-auth-url", /auth\/v1\/authorize/);
 		const url = new URL((await page.locator("html").getAttribute("data-auth-url"))!);
@@ -339,19 +339,19 @@ test("signing out keeps the returning editor available", async ({ page }) => {
 	await expect(
 		page.getByRole("dialog", { name: "Projects dashboard", exact: true }),
 	).toBeVisible();
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 	await page.reload();
 	await expect(page.getByRole("button", { name: "Home", exact: true })).toBeVisible({
 		timeout: 15000,
 	});
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 });
 
 test("existing signed-out profiles can use the local editor", async ({ page }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: true });
 	await page.goto("/?windowType=editor");
 	await expect(page.getByRole("button", { name: "Home", exact: true })).toBeVisible();
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 });
 
 test("editor and onboarding share one exchange for a broadcast sign-in callback", async ({
@@ -367,14 +367,14 @@ test("editor and onboarding share one exchange for a broadcast sign-in callback"
 	context.on("request", (request) => {
 		if (request.url().includes("/auth/v1/token") && request.method() === "POST") exchanges++;
 	});
-	const login = onboarding.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = onboarding.getByRole("dialog", { name: "Welcome to Reelo" });
 	await login.getByRole("textbox", { name: /^Email\*?$/ }).fill("test@email.com");
 	await login.getByRole("button", { name: "Email me a code" }).click();
 	await expect(login.getByText(/^Enter code sent to /)).toBeVisible();
 	await Promise.all([completeSupabaseSignIn(page), completeSupabaseSignIn(onboarding)]);
 	for (const window of [page, onboarding]) {
-		const tour = window.getByRole("dialog", { name: "Welcome to Recordly" });
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		const tour = window.getByRole("dialog", { name: "Welcome to Reelo" });
+		await expect(tour.getByRole("heading", { name: "Allow Reelo to record" })).toBeVisible();
 		await expect(tour.getByRole("alert")).toHaveCount(0);
 	}
 	expect(exchanges).toBe(1);
@@ -385,7 +385,7 @@ test("sign-in keeps its banner and email action usable in a short window", async
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=editor");
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const banner = login.locator("[data-onboarding-artwork]");
 	const submit = login.getByRole("button", { name: "Email me a code" });
 	const pages = login.getByRole("navigation", { name: "Onboarding pages" });
@@ -414,7 +414,7 @@ test("sign-in keeps its banner and email action usable in a short window", async
 test("signup keeps the legal notice without promotional controls", async ({ page }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=onboarding");
-	const login = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const login = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(login).toBeVisible({ timeout: 20000 });
 	await expect(login.getByText(/By continuing, you agree/)).toBeVisible();
 	await expect(login.getByText(/By continuing, you agree/)).toHaveCount(1);
@@ -480,7 +480,7 @@ for (const fails of [false, true]) {
 		expect((await request).postDataJSON().data.email_preferences).toMatchObject({
 			marketing_emails: true,
 			source: "account-settings",
-			wording: "Email me the latest updates, deals and offers from Recordly.",
+			wording: "Email me the latest updates, deals and offers from Reelo.",
 		});
 		if (fails) {
 			const feedback = settings

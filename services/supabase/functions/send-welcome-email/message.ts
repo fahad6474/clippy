@@ -1,5 +1,5 @@
 const subject = "Hi from Young";
-const senderName = "Young from Recordly";
+const senderName = "Young from Reelo";
 const signOff = "Young (@webadderall)";
 const bookingUrl = "https://calendly.com/webadderall/30min?back=1&month=2026-12";
 const alternatives = "recordly_welcome_alternative";
@@ -55,10 +55,10 @@ export interface WelcomeRecipient {
 export function welcomeMessage(recipient: WelcomeRecipient, from: string): string {
 	const greeting = `Yo ${firstName(recipient.name_metadata)}!`;
 	const paragraph =
-		"I noticed you signed up to Recordly. " +
+		"I noticed you signed up to Reelo. " +
 		"If you need something, just reply to this email. " +
-		"I hope you find Recordly as delightful as it was for me to design it.";
-	const bookingIntro = "If you're using Recordly at work, feel free to ";
+		"I hope you find Reelo as delightful as it was for me to design it.";
+	const bookingIntro = "If you're using Reelo at work, feel free to ";
 	const bookingLabel = "book a quick call";
 	const text =
 		`${greeting} ${paragraph}\r\n\r\n` +

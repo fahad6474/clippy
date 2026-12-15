@@ -1,4 +1,4 @@
-Keep recording with Recordly
+Keep recording with Reelo
 
 Your saved card expires soon. Update your payment details to help keep {{ .PlanName }} rolling.
 

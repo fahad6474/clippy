@@ -339,7 +339,7 @@ export function AccountSettings({
 					<p>
 						{t(
 							"settings.account.signOutDescription",
-							"Sign out of Recordly on all devices. Local projects stay on this computer.",
+							"Sign out of Reelo on all devices. Local projects stay on this computer.",
 						)}
 					</p>
 					<Button

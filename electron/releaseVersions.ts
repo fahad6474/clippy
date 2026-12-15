@@ -8,8 +8,8 @@ export interface ReleaseVersion {
 }
 
 const RELEASE_PAGE_SIZE = 100;
-const RELEASES_API = `https://api.github.com/repos/webadderallorg/Recordly/releases?per_page=${RELEASE_PAGE_SIZE}`;
-const DOWNLOAD_BASE = "https://github.com/webadderallorg/Recordly/releases/download/";
+const RELEASES_API = `https://api.github.com/repos/fahad6474/clippy/releases?per_page=${RELEASE_PAGE_SIZE}`;
+const DOWNLOAD_BASE = "https://github.com/fahad6474/clippy/releases/download/";
 const TAG = /^v?\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/;
 
 type ReleaseAsset = { name?: unknown; browser_download_url?: unknown };
@@ -34,7 +34,7 @@ function installerFilename(platform: string, arch: string) {
 async function fetchReleasePage(fetcher: typeof fetch, page = 1): Promise<PublishedRelease[]> {
 	const url = page === 1 ? RELEASES_API : `${RELEASES_API}&page=${page}`;
 	const response = await fetcher(url, {
-		headers: { Accept: "application/vnd.github+json", "User-Agent": "Recordly" },
+		headers: { Accept: "application/vnd.github+json", "User-Agent": "Reelo" },
 		signal: AbortSignal.timeout(10_000),
 	});
 	if (!response.ok) throw new Error(`Release lookup failed (${response.status}).`);

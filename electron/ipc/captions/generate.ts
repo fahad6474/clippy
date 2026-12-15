@@ -37,10 +37,10 @@ class NoCaptionAudioError extends Error {}
 class CaptionAudioExtractionError extends Error {}
 
 const audioFailureMessages = {
-	"source-unreadable": "Recordly could not read a source file for captions.",
-	"ffmpeg-unavailable": "Recordly could not start FFmpeg to prepare audio for captions.",
+	"source-unreadable": "Reelo could not read a source file for captions.",
+	"ffmpeg-unavailable": "Reelo could not start FFmpeg to prepare audio for captions.",
 	"extraction-timeout": "Preparing audio for captions timed out.",
-	"extraction-failed": "Recordly could not extract audio from the source files for captions.",
+	"extraction-failed": "Reelo could not extract audio from the source files for captions.",
 } as const;
 const captionSystemErrors = new Set([
 	"EACCES",
@@ -107,7 +107,7 @@ async function executeWhisper(whisperExecutablePath: string, args: string[], tim
 	} catch (error) {
 		if (isMissingWindowsWhisperRuntimeDependency(error)) {
 			throw new Error(
-				"Whisper could not start because the Microsoft Visual C++ x64 Redistributable is missing. Install it from https://aka.ms/vc14/vc_redist.x64.exe, then restart Recordly.",
+				"Whisper could not start because the Microsoft Visual C++ x64 Redistributable is missing. Install it from https://aka.ms/vc14/vc_redist.x64.exe, then restart Reelo.",
 			);
 		}
 		throw error;
@@ -174,7 +174,7 @@ export async function resolveWhisperExecutablePath(preferredPath?: string | null
 
 	throw new Error(
 		`No Whisper runtime was found for ${process.platform}/${process.arch}. ` +
-			"This Recordly build is missing its bundled caption runtime. Reinstall or update Recordly, or select a whisper-cli executable in Caption settings.",
+			"This Reelo build is missing its bundled caption runtime. Reinstall or update Reelo, or select a whisper-cli executable in Caption settings.",
 	);
 }
 

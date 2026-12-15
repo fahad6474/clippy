@@ -217,7 +217,7 @@ export async function loadOnboardingLogo(url: string) {
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = TEX;
 	const context = canvas.getContext("2d", { willReadFrequently: true });
-	if (!context) throw new Error("Could not rasterize the Recordly icon");
+	if (!context) throw new Error("Could not rasterize the Reelo icon");
 	const inset = (TEX * (1 - BOX)) / 2;
 	context.drawImage(image, inset, inset, TEX * BOX, TEX * BOX);
 	return { artwork: canvas, sdf: buildSdf(context.getImageData(0, 0, TEX, TEX).data) };

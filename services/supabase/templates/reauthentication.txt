@@ -1,6 +1,6 @@
-Verify it's you for Recordly
+Verify it's you for Reelo
 
-Enter this code in Recordly to confirm this action. Don't share this with anyone.
+Enter this code in Reelo to confirm this action. Don't share this with anyone.
 
 {{ .Token }}
 

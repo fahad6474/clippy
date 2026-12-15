@@ -1,6 +1,6 @@
 import { toast } from "@/components/ui/toast";
 
-const RECORDLY_GITHUB_URL = "https://github.com/webadderallorg/Recordly";
+const RECORDLY_GITHUB_URL = "https://github.com/fahad6474/clippy";
 export const RECORDLY_ISSUES_URL = `${RECORDLY_GITHUB_URL}/issues`;
 export const RECORDLY_DISCORD_URL = "https://discord.gg/sdv2FBVNgE";
 

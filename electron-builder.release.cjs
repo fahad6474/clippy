@@ -6,15 +6,15 @@ module.exports = function releaseConfiguration() {
 	const base = JSON5.parse(readFileSync(path.join(__dirname, "electron-builder.json5"), "utf8"));
 	const profile = process.env.RECORDLY_RELEASE_PROFILE || "agpl";
 	if (profile !== "agpl" && profile !== "official") {
-		throw new Error(`Unknown Recordly release profile: ${profile}`);
+		throw new Error(`Unknown Reelo release profile: ${profile}`);
 	}
 	const config = {
 		...base,
 		publish: [
 			{
 				provider: "github",
-				owner: "webadderallorg",
-				repo: "Recordly",
+				owner: "fahad6474",
+				repo: "clippy",
 				tagNamePrefix: "v",
 				publishAutoUpdate: true,
 			},

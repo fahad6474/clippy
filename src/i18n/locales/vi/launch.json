@@ -63,8 +63,8 @@
 			"checkingTitle": "Đang kiểm tra bản cập nhật...",
 			"downloadingTitle": "Đang tải bản cập nhật...",
 			"errorTitle": "Không thể kiểm tra bản cập nhật. Bấm để thử lại.",
-			"upToDateTitle": "Recordly {{version}} đã là phiên bản mới nhất.",
-			"availableTitle": "Đã có Recordly {{version}}.",
+			"upToDateTitle": "Reelo {{version}} đã là phiên bản mới nhất.",
+			"availableTitle": "Đã có Reelo {{version}}.",
 			"availableGenericTitle": "Đã có bản cập nhật mới."
 		}
 	},
@@ -80,10 +80,10 @@
 		"share": "Chia sẻ"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Recordly cần quyền Ghi màn hình trước khi bắt đầu. Cài đặt hệ thống đã được mở. Sau khi cấp quyền, hãy thoát và mở lại Recordly.",
-		"screenRecordingMissing": "Vẫn thiếu quyền Ghi màn hình. Cài đặt hệ thống đã được mở lại. Hãy cấp quyền, sau đó thoát và mở lại Recordly trước khi ghi.",
-		"accessibilityNeeded": "Recordly cũng cần quyền Trợ năng để theo dõi con trỏ. Cài đặt hệ thống đã được mở. Sau khi cấp quyền, hãy thoát và mở lại Recordly.",
-		"accessibilityMissing": "Vẫn thiếu quyền Trợ năng. Cài đặt hệ thống đã được mở lại. Hãy cấp quyền, sau đó thoát và mở lại Recordly trước khi ghi.",
+		"screenRecordingNeeded": "Reelo cần quyền Ghi màn hình trước khi bắt đầu. Cài đặt hệ thống đã được mở. Sau khi cấp quyền, hãy thoát và mở lại Reelo.",
+		"screenRecordingMissing": "Vẫn thiếu quyền Ghi màn hình. Cài đặt hệ thống đã được mở lại. Hãy cấp quyền, sau đó thoát và mở lại Reelo trước khi ghi.",
+		"accessibilityNeeded": "Reelo cũng cần quyền Trợ năng để theo dõi con trỏ. Cài đặt hệ thống đã được mở. Sau khi cấp quyền, hãy thoát và mở lại Reelo.",
+		"accessibilityMissing": "Vẫn thiếu quyền Trợ năng. Cài đặt hệ thống đã được mở lại. Hãy cấp quyền, sau đó thoát và mở lại Reelo trước khi ghi.",
 		"selectSource": "Vui lòng chọn nguồn cần ghi",
 		"systemAudioUnavailable": "Không có âm thanh hệ thống cho nguồn này. Quá trình ghi sẽ tiếp tục mà không có âm thanh hệ thống.",
 		"microphoneDenied": "Quyền truy cập micrô bị từ chối. Quá trình ghi sẽ tiếp tục mà không có âm thanh micrô.",
@@ -93,7 +93,7 @@
 	"updateToast": {
 		"availableTitle": "Đã có bản cập nhật",
 		"experimentalAvailableTitle": "Đã có bản cập nhật thử nghiệm",
-		"experimentalDescription": "Bạn đã chọn nhận bản cập nhật thử nghiệm để dùng thử phiên bản Recordly mới nhất trước khi phát hành rộng rãi.",
+		"experimentalDescription": "Bạn đã chọn nhận bản cập nhật thử nghiệm để dùng thử phiên bản Reelo mới nhất trước khi phát hành rộng rãi.",
 		"downloadingTitle": "Đang tải bản cập nhật",
 		"readyTitle": "Sẵn sàng khởi động lại",
 		"checkErrorTitle": "Không thể kiểm tra bản cập nhật",

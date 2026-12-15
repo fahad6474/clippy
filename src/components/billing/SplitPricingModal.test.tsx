@@ -213,8 +213,8 @@ function checkoutReady(prices: unknown[]) {
 }
 it.each([
 	["share", "Get Plus to share", "Unlimited links with 1080p playback"],
-	["commercial", "Get Plus for commercial use", "Use Recordly for commercial projects"],
-	["general", "Upgrade to Plus", "Use Recordly for commercial projects"],
+	["commercial", "Get Plus for commercial use", "Use Reelo for commercial projects"],
+	["general", "Upgrade to Plus", "Use Reelo for commercial projects"],
 ])("uses the heading and lead benefit for a %s upgrade", (reason, heading, firstBenefit) => {
 	checkoutReady([price]);
 	state.billing.pricingReason = reason;
@@ -222,7 +222,7 @@ it.each([
 	expect(all).toContain(heading);
 	expect(all).toContain("For professionals and small teams");
 	const benefits = [
-		"Use Recordly for commercial projects",
+		"Use Reelo for commercial projects",
 		"Unlimited links with 1080p playback",
 		"Store everything on the cloud",
 	];
@@ -233,7 +233,7 @@ it("keeps the official billing portal action without adding a licence footer", (
 	const tree = SplitPricingModal({ onSignIn: vi.fn() });
 	expect(primary(tree)?.children).toBe("Manage subscription");
 	expect(texts(tree)).not.toContain(
-		"Commercial use of the official Recordly 2.0 binary requires Plus. Self-built versions remain AGPLv3.",
+		"Commercial use of the official Reelo 2.0 binary requires Plus. Self-built versions remain AGPLv3.",
 	);
 });
 it("offers cloud benefits to self-built users without implying commercial use needs Plus", () => {
@@ -244,7 +244,7 @@ it("offers cloud benefits to self-built users without implying commercial use ne
 	expect(all).toContain("Upgrade to Plus");
 	expect(all).toContain("Unlimited links with 1080p playback");
 	expect(all).not.toContain("Get Plus for commercial use");
-	expect(all).not.toContain("Use Recordly for commercial projects");
+	expect(all).not.toContain("Use Reelo for commercial projects");
 });
 it("shows the monthly equivalent above the full annual charge", () => {
 	checkoutReady([
@@ -274,7 +274,7 @@ it("shows the introductory period and renewal price without an expiry notice", (
 	checkoutReady([{ ...price, regularUnitAmount: 1500, promotion: "early_bird" }]);
 	const all = texts(SplitPricingModal({ onSignIn: vi.fn() }));
 	expect(all).toContain("Then $15/month");
-	expect(all).not.toContain("Early bird price ends with Recordly 2.0");
+	expect(all).not.toContain("Early bird price ends with Reelo 2.0");
 	expect(all).toContain("first month");
 });
 it("shows the active plan heading even when pricing was opened from a feature", () => {

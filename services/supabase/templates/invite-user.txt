@@ -1,6 +1,6 @@
-You're invited to Recordly
+You're invited to Reelo
 
-Your invitation's here. Set up your account and come make something with Recordly.
+Your invitation's here. Set up your account and come make something with Reelo.
 
 Accept invitation: {{ .ConfirmationURL }}
 

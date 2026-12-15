@@ -121,7 +121,7 @@ describe("waitForWindowsCaptureStop", () => {
 
 	it("resolves the helper output path when the process closes cleanly", async () => {
 		const proc = new FakeCaptureProcess();
-		setWindowsCaptureOutputBuffer("Recording stopped. Output path: C:\\Recordly\\capture.mp4");
+		setWindowsCaptureOutputBuffer("Recording stopped. Output path: C:\\Reelo\\capture.mp4");
 
 		const stopped = waitForWindowsCaptureStop(
 			proc as unknown as Parameters<typeof waitForWindowsCaptureStop>[0],
@@ -129,27 +129,27 @@ describe("waitForWindowsCaptureStop", () => {
 		);
 		proc.emit("close", 0);
 
-		await expect(stopped).resolves.toBe("C:\\Recordly\\capture.mp4");
+		await expect(stopped).resolves.toBe("C:\\Reelo\\capture.mp4");
 		expect(proc.kill).not.toHaveBeenCalled();
 	});
 
 	it("accepts a finalized interrupted take even though the helper exits with an error", async () => {
 		const proc = new FakeCaptureProcess();
 		setWindowsCaptureOutputBuffer(
-			"CAPTURE_INTERRUPTED: WGC source failed\nRecording interrupted. Output path: C:\\Recordly\\capture.mp4\n",
+			"CAPTURE_INTERRUPTED: WGC source failed\nRecording interrupted. Output path: C:\\Reelo\\capture.mp4\n",
 		);
 		const stopped = waitForWindowsCaptureStop(
 			proc as unknown as Parameters<typeof waitForWindowsCaptureStop>[0],
 			1000,
 		);
 		proc.emit("close", 1);
-		await expect(stopped).resolves.toBe("C:\\Recordly\\capture.mp4");
+		await expect(stopped).resolves.toBe("C:\\Reelo\\capture.mp4");
 	});
 
 	it("resolves the fallback target path when the helper closes cleanly without output path", async () => {
 		const proc = new FakeCaptureProcess();
 		setWindowsCaptureOutputBuffer("Recording stopped without output path");
-		setWindowsCaptureTargetPath("C:\\Recordly\\fallback.mp4");
+		setWindowsCaptureTargetPath("C:\\Reelo\\fallback.mp4");
 
 		const stopped = waitForWindowsCaptureStop(
 			proc as unknown as Parameters<typeof waitForWindowsCaptureStop>[0],
@@ -157,7 +157,7 @@ describe("waitForWindowsCaptureStop", () => {
 		);
 		proc.emit("close", 0);
 
-		await expect(stopped).resolves.toBe("C:\\Recordly\\fallback.mp4");
+		await expect(stopped).resolves.toBe("C:\\Reelo\\fallback.mp4");
 		expect(proc.kill).not.toHaveBeenCalled();
 	});
 

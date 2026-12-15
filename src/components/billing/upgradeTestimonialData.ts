@@ -65,7 +65,7 @@ export const upgradeTestimonials: UpgradeTestimonial[] = [
 		author: "Carson Yang",
 		handle: "@carsonyungos",
 		platform: "X",
-		quote: "ngl, Recordly surprised me. It feels like the open-source Screen Studio alternative I wanted.",
+		quote: "ngl, Reelo surprised me. It feels like the open-source Screen Studio alternative I wanted.",
 		url: "https://www.sotwe.com/carsonyungos",
 		excerpt: true,
 		sourceKind: "public-profile",

@@ -17,10 +17,10 @@
     "node_modules/sherpa-onnx-*/**",
     "electron/native/bin/**"
   ],
-  "productName": "Recordly",
+  "productName": "Reelo",
   "protocols": [
     {
-      "name": "Recordly authentication",
+      "name": "Reelo authentication",
       "schemes": ["recordly"]
     }
   ],
@@ -93,13 +93,13 @@
     "icon": "icons/icons/mac/Recordly.icon",
     "artifactName": "${productName}-${arch}.${ext}",
     "extendInfo": {
-      "NSAudioCaptureUsageDescription": "Recordly needs audio capture permission to record system audio.",
-      "NSCameraUsageDescription": "Recordly needs camera access to record webcam video.",
-      "NSMicrophoneUsageDescription": "Recordly needs microphone access to record voice audio.",
+      "NSAudioCaptureUsageDescription": "Reelo needs audio capture permission to record system audio.",
+      "NSCameraUsageDescription": "Reelo needs camera access to record webcam video.",
+      "NSMicrophoneUsageDescription": "Reelo needs microphone access to record voice audio.",
       "NSCameraUseContinuityCameraDeviceType": true,
       "CFBundleDocumentTypes": [
         {
-          "CFBundleTypeName": "Recordly Project",
+          "CFBundleTypeName": "Reelo Project",
           "CFBundleTypeRole": "Editor",
           "CFBundleTypeExtensions": ["recordly"],
           "CFBundleTypeIconFile": "icon.icns",
@@ -110,7 +110,7 @@
       "UTExportedTypeDeclarations": [
         {
           "UTTypeIdentifier": "dev.recordly.app.project",
-          "UTTypeDescription": "Recordly Project",
+          "UTTypeDescription": "Reelo Project",
           "UTTypeConformsTo": ["public.json"],
           "UTTypeTagSpecification": {
             "public.filename-extension": ["recordly"],
@@ -155,7 +155,7 @@
       }
     ],
     "icon": "icons/icons/win/icon.ico",
-    "executableName": "Recordly",
+    "executableName": "Reelo",
     "artifactName": "${productName}-windows-${arch}.${ext}"
   },
   "nsis": {
@@ -164,6 +164,6 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Recordly"
+    "shortcutName": "Reelo"
   }
 }

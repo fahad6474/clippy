@@ -194,7 +194,7 @@ export async function getDesktopSources(
 	const ownWindowNames = new Set(
 		[
 			app.getName(),
-			"Recordly",
+			"Reelo",
 			...BrowserWindow.getAllWindows().flatMap((win) => {
 				const title = win.getTitle().trim();
 				return title ? [title] : [];

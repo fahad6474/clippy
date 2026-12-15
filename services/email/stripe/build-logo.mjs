@@ -20,7 +20,7 @@ try {
 html,body{margin:0;background:transparent}
 .wordmark{display:inline-flex;align-items:center;gap:72px;padding:8px;font-family:'DM Sans';font-size:192px;font-weight:500;line-height:1.2;letter-spacing:-.04em;color:#18181b;white-space:nowrap}
 .wordmark svg{width:201.6px;height:201.6px;flex-shrink:0}
-</style><div class="wordmark">${mark}<span>Recordly</span></div>`);
+</style><div class="wordmark">${mark}<span>Reelo</span></div>`);
 	await page.evaluate(() => document.fonts.ready);
 	if (
 		!(await page.evaluate(() =>
@@ -32,7 +32,7 @@ html,body{margin:0;background:transparent}
 		throw new Error("DM Sans did not load");
 	const output = fileURLToPath(new URL("recordly-logo-with-text.png", import.meta.url));
 	await page.locator(".wordmark").screenshot({ path: output, omitBackground: true });
-	console.log(`Built transparent Recordly logo with DM Sans wordmark: ${output}`);
+	console.log(`Built transparent Reelo logo with DM Sans wordmark: ${output}`);
 } finally {
 	await browser.close();
 }

@@ -104,7 +104,7 @@ export async function listCapturePickerWindows(): Promise<CapturePickerWindow[]>
 		if (
 			!source ||
 			// The transparent fullscreen HUD sits above other apps. Never let it
-			// (or another Recordly window) mask the windows underneath in hit tests.
+			// (or another Reelo window) mask the windows underneath in hit tests.
 			entry.ownerPid === process.pid ||
 			![entry.x, entry.y, entry.width, entry.height].every(Number.isFinite) ||
 			entry.width <= 0 ||

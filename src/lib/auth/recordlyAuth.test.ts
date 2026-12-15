@@ -301,7 +301,7 @@ it("does not accept dashboard implicit session tokens as a PKCE callback", async
 	const { completeAuthCallback } = await import("./recordlyAuth");
 	await expect(
 		completeAuthCallback("recordly://auth/callback#access_token=test&refresh_token=test"),
-	).rejects.toThrow("Request a new sign-in link from Recordly");
+	).rejects.toThrow("Request a new sign-in link from Reelo");
 	expect(exchange).not.toHaveBeenCalled();
 });
 
@@ -743,7 +743,7 @@ for (const enabled of [true, false]) {
 				email_preferences: expect.objectContaining({
 					marketing_emails: enabled,
 					source: "account-settings",
-					wording: "Email me the latest updates, deals and offers from Recordly.",
+					wording: "Email me the latest updates, deals and offers from Reelo.",
 				}),
 			},
 		});

@@ -119,7 +119,7 @@ it("does not turn an offline refresh into a sign-in rejection", async () => {
 it("asks for email confirmation without trying to refresh a valid session", async () => {
 	mockList({
 		success: false,
-		error: "Confirm your email using a new Recordly sign-in link, then try sharing again.",
+		error: "Confirm your email using a new Reelo sign-in link, then try sharing again.",
 	});
 	window.electronAPI.cloudBilling = vi.fn().mockResolvedValue({
 		success: false,

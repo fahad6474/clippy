@@ -84,11 +84,11 @@ describe("capture picker source adapters", () => {
 		]);
 		expect(mocks.dip).toHaveBeenCalledWith(null, expect.objectContaining({ x: -1600 }));
 	});
-	it("excludes Recordly's fullscreen Windows HUD without hiding other apps named Recordly", async () => {
+	it("excludes Reelo's fullscreen Windows HUD without hiding other apps named Reelo", async () => {
 		Object.defineProperty(process, "platform", { value: "win32" });
 		mocks.sources.mockResolvedValue([
-			{ id: "window:100:0", name: "Recordly" },
-			{ id: "window:101:0", name: "Recordly — browser" },
+			{ id: "window:100:0", name: "Reelo" },
+			{ id: "window:101:0", name: "Reelo — browser" },
 		]);
 		mocks.exec.mockResolvedValue({
 			stdout: JSON.stringify([
@@ -102,7 +102,7 @@ describe("capture picker source adapters", () => {
 		]);
 		expect(mocks.dip).toHaveBeenCalledTimes(1);
 	});
-	it("excludes Recordly's own macOS windows and invalid geometry", async () => {
+	it("excludes Reelo's own macOS windows and invalid geometry", async () => {
 		Object.defineProperty(process, "platform", { value: "darwin" });
 		mocks.mac.mockResolvedValue([
 			{ id: "window:1:0", ownerPid: process.pid, x: 0, y: 0, width: 10, height: 10 },

@@ -50,14 +50,14 @@ for (const signedIn of [false, true]) {
 		await page.goto("/?windowType=onboarding&onboardingPreview=1", {
 			waitUntil: "domcontentloaded",
 		});
-		const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		await expect(page.locator("html")).toHaveAttribute("data-auth-pending", "true", {
 			timeout: 15000,
 		});
 		await expect(tour).toBeVisible();
 		await expect(page.locator("[data-onboarding-loading]")).toHaveCount(0);
 		await expect(
-			tour.getByRole("heading", { name: "Welcome to Recordly", exact: true }),
+			tour.getByRole("heading", { name: "Welcome to Reelo", exact: true }),
 		).toBeVisible();
 		const email = tour.getByPlaceholder("you@example.com");
 		await email.fill("person@example.com");
@@ -83,7 +83,7 @@ for (const signedIn of [false, true]) {
 		expect(await email.boundingBox()).toEqual(before);
 		await expect(email).toHaveValue("person@example.com");
 		await tour.getByRole("button", { name: "Continue as guest", exact: true }).click();
-		await expect(tour.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+		await expect(tour.getByRole("heading", { name: "Allow Reelo to record" })).toBeVisible();
 		await page.evaluate(() => window.dispatchEvent(new Event("test-release-auth")));
 		await expect(tour).toHaveAttribute("data-onboarding-state", "permissions");
 	});
@@ -93,7 +93,7 @@ test("provider discovery failure leaves social and email sign-in usable", async 
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.route("**/auth/v1/settings", (route) => route.abort());
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await tour.getByPlaceholder("you@example.com").fill("person@example.com");
 	await expect(tour.getByRole("button", { name: "Email me a code", exact: true })).toBeEnabled();
 	await expect(tour.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
@@ -123,6 +123,6 @@ test("a signed-out editor opens onboarding before project hydration finishes", a
 	await expect(page.locator("html")).toHaveAttribute("data-onboarding-requested", "true", {
 		timeout: 15000,
 	});
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toBeVisible();
+	await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toBeVisible();
 	await page.evaluate(() => window.dispatchEvent(new Event("test-release-project")));
 });

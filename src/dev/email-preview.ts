@@ -86,8 +86,8 @@ function render() {
 		OldPhone: "your previous phone number",
 		Provider: "Google",
 		FactorType: "authenticator app",
-		PlanName: "Recordly Plus",
-		PreviousPlan: "Recordly Free",
+		PlanName: "Reelo Plus",
+		PreviousPlan: "Reelo Free",
 		Amount: "US$9.00",
 		Interval: "month",
 		RenewalDate: "28 November 2026",
@@ -178,12 +178,12 @@ function updateCopy() {
 	const intro = doc.querySelector(".email-intro");
 	if (!title || !intro) return;
 	const brand = title.querySelector(".email-title-brand")?.cloneNode(true);
-	const brandIndex = heading.value.lastIndexOf("Recordly");
+	const brandIndex = heading.value.lastIndexOf("Reelo");
 	if (brand && brandIndex >= 0)
 		title.replaceChildren(
 			doc.createTextNode(heading.value.slice(0, brandIndex)),
 			brand,
-			doc.createTextNode(heading.value.slice(brandIndex + "Recordly".length)),
+			doc.createTextNode(heading.value.slice(brandIndex + "Reelo".length)),
 		);
 	else title.textContent = heading.value;
 	title.setAttribute("aria-label", heading.value);

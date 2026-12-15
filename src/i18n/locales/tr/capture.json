@@ -31,7 +31,7 @@
 	"screens": "Ekranlar",
 	"windows": "Pencereler",
 	"refresh": "Yenile",
-	"updateLabel": "Recordly güncellemesi",
+	"updateLabel": "Reelo güncellemesi",
 	"downloadingUpdate": "Güncelleme indiriliyor",
 	"transferred": "{{transferred}} / {{total}}",
 	"speed": "{{speed}}/sn",

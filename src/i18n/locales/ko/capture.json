@@ -31,7 +31,7 @@
 	"screens": "화면",
 	"windows": "창",
 	"refresh": "새로 고침",
-	"updateLabel": "Recordly 업데이트",
+	"updateLabel": "Reelo 업데이트",
 	"downloadingUpdate": "업데이트 다운로드 중",
 	"transferred": "{{total}} 중 {{transferred}}",
 	"speed": "{{speed}}/초",

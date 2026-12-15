@@ -22,7 +22,7 @@
 	},
 	"cloud": {
 		"uploadingVideo": "Video wird hochgeladen …",
-		"signInRequired": "Melde dich bei Recordly an, bevor du einen Freigabelink erstellst.",
+		"signInRequired": "Melde dich bei Reelo an, bevor du einen Freigabelink erstellst.",
 		"prepareFailed": "Der aktuelle Schnitt konnte nicht zum Teilen vorbereitet werden.",
 		"uploadFailed": "Cloud-Upload fehlgeschlagen.",
 		"linkCreated": "Freigabelink erstellt",
@@ -47,7 +47,7 @@
 		"enterEmail": "Gib zuerst deine E-Mail-Adresse ein.",
 		"resetSent": "E-Mail zum Zurücksetzen des Passworts gesendet.",
 		"accountHeading": "Dein Recordly-Konto",
-		"signInHeading": "Bei Recordly anmelden",
+		"signInHeading": "Bei Reelo anmelden",
 		"signInShareDescription": "Melde dich an, um dieses Video zu veröffentlichen und seinen Freigabelink zu verwalten.",
 		"signInDescription": "Greife auf deine Aufnahmen und Freigabelinks zu.",
 		"signingOut": "Abmeldung läuft…",
@@ -232,7 +232,7 @@
 	},
 	"nativeCaptureUnavailable": {
 		"title": "Es ist nichts kaputt, aber wir können kein animiertes Cursor-Overlay rendern.",
-		"description": "Ihr Gerät unterstützt keine native Erfassung. Dies kann verschiedene Gründe haben, die wir noch nicht ermittelt haben. Recordly funktioniert weiterhin, aber eine Cursor-Glättung ist nicht möglich.",
+		"description": "Ihr Gerät unterstützt keine native Erfassung. Dies kann verschiedene Gründe haben, die wir noch nicht ermittelt haben. Reelo funktioniert weiterhin, aber eine Cursor-Glättung ist nicht möglich.",
 		"confirm": "Okay"
 	},
 	"exportStatus": {
@@ -250,7 +250,7 @@
 		"savingGif": "GIF wird gespeichert…",
 		"encodingGif": "GIF wird fertiggestellt…",
 		"errorCopied": "Fehler kopiert",
-		"nvidiaCudaFallback": "Der Export mit NVIDIA CUDA ist fehlgeschlagen. Recordly versucht einen anderen Exportweg.",
+		"nvidiaCudaFallback": "Der Export mit NVIDIA CUDA ist fehlgeschlagen. Reelo versucht einen anderen Exportweg.",
 		"webcamOmitted": "Die Webcam-Aufnahme konnte nicht gelesen werden, daher fehlt die Webcam-Einblendung in diesem Export.",
 		"cursorOmitted": "Die Cursorbilder konnten nicht geladen werden, daher zeigt dieser Export keinen Cursor.",
 		"cursorSubstituted": "Einige Cursorbilder konnten nicht geladen werden, daher kann dieser Export stellenweise einen anderen Cursor zeigen.",

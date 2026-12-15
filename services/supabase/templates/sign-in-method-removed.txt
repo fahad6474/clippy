@@ -1,10 +1,10 @@
-Sign-in method removed from Recordly
+Sign-in method removed from Reelo
 
-{{ .Provider }} was removed from your Recordly account.
+{{ .Provider }} was removed from your Reelo account.
 
 If you didn't make this change, contact support immediately.
 
-This is a security notification for your Recordly account.
+This is a security notification for your Reelo account.
 
 Contact support: support@recordly.dev
 Privacy: https://videos.recordly.dev/privacy

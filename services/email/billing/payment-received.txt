@@ -1,6 +1,6 @@
-Thanks for supporting Recordly
+Thanks for supporting Reelo
 
-Payment received. Thanks for being part of Recordly! Your receipt for {{ .PlanName }} is ready below.
+Payment received. Thanks for being part of Reelo! Your receipt for {{ .PlanName }} is ready below.
 
 Amount paid: {{ .Amount }}
 Payment date: {{ .PaymentDate }}

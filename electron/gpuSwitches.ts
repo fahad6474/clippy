@@ -5,7 +5,7 @@ export interface GpuSwitches {
 	/**
 	 * Chromium 137+ no longer falls back to SwiftShader for WebGL on its own.
 	 * Without this, a lost or refused GPU context leaves the preview and both
-	 * export compositors with no renderer at all. Recordly only renders its own
+	 * export compositors with no renderer at all. Reelo only renders its own
 	 * content, so the "unsafe" (untrusted-web) concern does not apply.
 	 */
 	enableSoftwareWebGl?: boolean;
@@ -13,7 +13,7 @@ export interface GpuSwitches {
 	 * After a GPU reset Chromium refuses new WebGL contexts for the offending
 	 * origin until restart, so a single driver hiccup makes every later preview
 	 * and export fail instantly with "does not support WebGL". That guard
-	 * protects the browser from hostile pages; Recordly only renders its own UI.
+	 * protects the browser from hostile pages; Reelo only renders its own UI.
 	 */
 	allowWebGlAfterGpuReset: boolean;
 }

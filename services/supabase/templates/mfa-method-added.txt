@@ -1,10 +1,10 @@
-Verification added to Recordly
+Verification added to Reelo
 
-A verification method ({{ .FactorType }}) was added to your Recordly account.
+A verification method ({{ .FactorType }}) was added to your Reelo account.
 
 If you didn't make this change, contact support immediately.
 
-This is a security notification for your Recordly account.
+This is a security notification for your Reelo account.
 
 Contact support: support@recordly.dev
 Privacy: https://videos.recordly.dev/privacy

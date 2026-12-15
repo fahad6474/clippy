@@ -15,7 +15,7 @@
 		],
 		"action": "Manage subscription",
 		"actionUrl": "{{ .ActionURL }}",
-		"footer": "You received this email because you subscribed to Recordly.",
+		"footer": "You received this email because you subscribed to Reelo.",
 		"preheader": "You're in! Your Plus benefits are ready to use."
 	},
 	{
@@ -23,7 +23,7 @@
 		"file": "checkout-incomplete.html",
 		"label": "Checkout not finished",
 		"category": "Subscriptions",
-		"subject": "Your Recordly Plus checkout is still waiting",
+		"subject": "Your Reelo Plus checkout is still waiting",
 		"heading": "Almost there with",
 		"message": "Looks like your checkout didn't quite finish, so you haven't been charged. If something went wrong with the payment, you can pick up where you left off.",
 		"facts": [
@@ -34,7 +34,7 @@
 		"highContrastAction": true,
 		"actionUrl": "{{ .ActionURL }}",
 		"detail": "Plus includes a commercial license, unlimited share links, cloud storage and FHD playback. Cancel anytime from Manage subscription.",
-		"footer": "You received this email because you started a Recordly Plus checkout. Reply if you hit a problem paying.",
+		"footer": "You received this email because you started a Reelo Plus checkout. Reply if you hit a problem paying.",
 		"preheader": "You haven't been charged. Pick up where you left off."
 	},
 	{
@@ -42,7 +42,7 @@
 		"file": "subscription-plan-changed.html",
 		"label": "Plan changed",
 		"category": "Subscriptions",
-		"subject": "Your Recordly plan has changed",
+		"subject": "Your Reelo plan has changed",
 		"heading": "Plan updated for",
 		"message": "New plan, same creative you. You've moved from {{ .PreviousPlan }} to {{ .PlanName }}. Your billing page has any charges or credits.",
 		"facts": [
@@ -60,7 +60,7 @@
 		"file": "subscription-renewal-upcoming.html",
 		"label": "Upcoming renewal",
 		"category": "Subscriptions",
-		"subject": "Your Recordly subscription renews on {{ .RenewalDate }}",
+		"subject": "Your Reelo subscription renews on {{ .RenewalDate }}",
 		"heading": "Your next renewal with",
 		"message": "A little heads-up: your {{ .PlanName }} subscription will renew automatically. You can update your payment method or cancel before renewal in your billing settings.",
 		"facts": [
@@ -70,7 +70,7 @@
 		],
 		"action": "Manage subscription",
 		"actionUrl": "{{ .ActionURL }}",
-		"footer": "You received this reminder about your Recordly subscription.",
+		"footer": "You received this reminder about your Reelo subscription.",
 		"preheader": "A quick reminder before your next renewal."
 	},
 	{
@@ -78,7 +78,7 @@
 		"file": "subscription-intro-ending.html",
 		"label": "Intro price ending",
 		"category": "Subscriptions",
-		"subject": "Your Recordly Plus price changes on {{ .RenewalDate }}",
+		"subject": "Your Reelo Plus price changes on {{ .RenewalDate }}",
 		"heading": "Your first month with",
 		"message": "Thanks for joining early! Your early bird first month ends soon. From your next renewal, {{ .PlanName }} is {{ .Amount }} per {{ .Interval }}. Nothing to do if you'd like to keep going.",
 		"facts": [
@@ -90,7 +90,7 @@
 		"highContrastAction": true,
 		"actionUrl": "{{ .ActionURL }}",
 		"detail": "You can update your payment method or cancel before renewal in your billing settings.",
-		"footer": "You received this reminder about your Recordly subscription.",
+		"footer": "You received this reminder about your Reelo subscription.",
 		"preheader": "Your early bird first month is ending. Here's what renews next."
 	},
 	{
@@ -98,7 +98,7 @@
 		"file": "subscription-cancellation-scheduled.html",
 		"label": "Cancellation scheduled",
 		"category": "Subscriptions",
-		"subject": "Your Recordly subscription will end on {{ .EndDate }}",
+		"subject": "Your Reelo subscription will end on {{ .EndDate }}",
 		"heading": "Subscription ending with",
 		"message": "We're sorry to see you go. Your {{ .PlanName }} subscription won't renew, and you can enjoy your Plus benefits until the date below.",
 		"facts": [["Plan", "{{ .PlanName }}"], ["Access until", "{{ .EndDate }}"]],
@@ -113,7 +113,7 @@
 		"file": "subscription-cancellation-reversed.html",
 		"label": "Cancellation reversed",
 		"category": "Subscriptions",
-		"subject": "Your Recordly subscription will continue",
+		"subject": "Your Reelo subscription will continue",
 		"heading": "Staying with",
 		"message": "Glad you're sticking around! Your cancellation has been removed. Your {{ .PlanName }} subscription will continue and renew automatically.",
 		"facts": [
@@ -131,14 +131,14 @@
 		"file": "subscription-ended.html",
 		"label": "Subscription ended",
 		"category": "Subscriptions",
-		"subject": "Your Recordly subscription has ended",
+		"subject": "Your Reelo subscription has ended",
 		"heading": "Your subscription to",
 		"message": "Your {{ .PlanName }} subscription has ended. Review your account for current plan details.",
 		"facts": [["Previous plan", "{{ .PlanName }}"], ["Ended on", "{{ .EndDate }}"]],
 		"detail": "For recording retention after your subscription ends, review the Terms of service at https://videos.recordly.dev/terms. Keep local copies of recordings you want to retain.",
 		"action": "View your account",
 		"actionUrl": "{{ .ActionURL }}",
-		"footer": "You can review available plans in Recordly at any time.",
+		"footer": "You can review available plans in Reelo at any time.",
 		"preheader": "Thanks for creating with us. Here's what's next."
 	},
 	{
@@ -146,13 +146,13 @@
 		"file": "subscription-trial-ending.html",
 		"label": "Trial ending (if offered)",
 		"category": "Subscriptions",
-		"subject": "Your Recordly trial ends on {{ .EndDate }}",
+		"subject": "Your Reelo trial ends on {{ .EndDate }}",
 		"heading": "Your trial with",
 		"message": "One little reminder: your {{ .PlanName }} trial ends soon. Here's what happens next, so there are no surprises.",
 		"facts": [["Trial ends", "{{ .EndDate }}"], ["After your trial", "{{ .TrialOutcome }}"]],
 		"action": "Review subscription",
 		"actionUrl": "{{ .ActionURL }}",
-		"footer": "You received this reminder because you started a Recordly trial.",
+		"footer": "You received this reminder because you started a Reelo trial.",
 		"preheader": "Your trial is nearly up. Take a peek at what happens next."
 	},
 	{
@@ -160,9 +160,9 @@
 		"file": "payment-received.html",
 		"label": "Payment received / renewal paid",
 		"category": "Billing",
-		"subject": "Payment received for Recordly",
+		"subject": "Payment received for Reelo",
 		"heading": "Thanks for supporting",
-		"message": "Payment received. Thanks for being part of Recordly! Your receipt for {{ .PlanName }} is ready below.",
+		"message": "Payment received. Thanks for being part of Reelo! Your receipt for {{ .PlanName }} is ready below.",
 		"facts": [
 			["Amount paid", "{{ .Amount }}"],
 			["Payment date", "{{ .PaymentDate }}"],
@@ -178,7 +178,7 @@
 		"file": "payment-failed.html",
 		"label": "Payment failed",
 		"category": "Billing",
-		"subject": "Please update your payment method for Recordly",
+		"subject": "Please update your payment method for Reelo",
 		"heading": "Payment issue with",
 		"message": "Your latest payment for {{ .PlanName }} didn't go through. Let's get it sorted: review your billing details and payment method below.",
 		"facts": [["Amount due", "{{ .Amount }}"], ["Invoice", "{{ .InvoiceNumber }}"]],
@@ -193,7 +193,7 @@
 		"file": "payment-confirmation.html",
 		"label": "Payment needs confirmation",
 		"category": "Billing",
-		"subject": "Confirm your payment for Recordly",
+		"subject": "Confirm your payment for Reelo",
 		"heading": "Confirm your payment to",
 		"message": "One last step: your bank needs you to confirm your payment for {{ .PlanName }}. Finish up on the secure payment page below.",
 		"facts": [["Amount", "{{ .Amount }}"], ["Invoice", "{{ .InvoiceNumber }}"]],
@@ -207,7 +207,7 @@
 		"file": "card-expiring.html",
 		"label": "Card expiring",
 		"category": "Billing",
-		"subject": "Your payment card for Recordly expires soon",
+		"subject": "Your payment card for Reelo expires soon",
 		"heading": "Keep recording with",
 		"message": "Your saved card expires soon. Update your payment details to help keep {{ .PlanName }} rolling.",
 		"facts": [
@@ -225,7 +225,7 @@
 		"file": "refund.html",
 		"label": "Refund issued",
 		"category": "Billing",
-		"subject": "Your Recordly refund has been issued",
+		"subject": "Your Reelo refund has been issued",
 		"heading": "Refund from",
 		"message": "Your refund has been issued to your original payment method. Your bank or payment provider handles when it appears in your account.",
 		"facts": [
@@ -243,7 +243,7 @@
 		"file": "invoice.html",
 		"label": "Invoice available / payment reminder",
 		"category": "Billing",
-		"subject": "Your Recordly invoice {{ .InvoiceNumber }}",
+		"subject": "Your Reelo invoice {{ .InvoiceNumber }}",
 		"heading": "Your invoice from",
 		"message": "A little billing admin: your invoice for {{ .PlanName }} is ready. Open it to review the details and pay any balance due.",
 		"facts": [
@@ -261,9 +261,9 @@
 		"file": "credit-note.html",
 		"label": "Credit note issued",
 		"category": "Billing",
-		"subject": "A credit note was issued for your Recordly invoice",
+		"subject": "A credit note was issued for your Reelo invoice",
 		"heading": "Billing update from",
-		"message": "A small billing update: we've issued a credit note for your Recordly invoice. See how it was applied in your billing details.",
+		"message": "A small billing update: we've issued a credit note for your Reelo invoice. See how it was applied in your billing details.",
 		"facts": [
 			["Credit amount", "{{ .CreditAmount }}"],
 			["Invoice", "{{ .InvoiceNumber }}"],

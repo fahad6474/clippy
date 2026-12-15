@@ -309,14 +309,14 @@ const authCallbacks = createAuthCallbackController({
 	loopbackReturn: process.platform !== "darwin",
 	focusApp: () => bringAppForward(),
 });
-// Lets a browser link (e.g. "Open in Recordly") that launched a new process on
+// Lets a browser link (e.g. "Open in Reelo") that launched a new process on
 // Windows/Linux bring the running instance forward instead of a new window.
 const appLinks = createAppLinkRelay({
 	directory: path.join(app.getPath("userData"), "app-links"),
 	protocol: authCallbacks.protocol,
 });
 
-/** Bring Recordly forward after a sign-in return or an "Open in Recordly" link. */
+/** Bring Reelo forward after a sign-in return or an "Open in Reelo" link. */
 function bringAppForward() {
 	if (isAppQuitting) return;
 	focusOrCreateMainWindow();
@@ -400,7 +400,7 @@ function closeEditorWindowToHud(window: BrowserWindow | null) {
 
 	// The HUD renderer normally remains hidden while the editor is open so
 	// recording finalization can continue. Restore that HUD before destroying
-	// the editor, keeping Recordly in its ready-to-record state on the taskbar.
+	// the editor, keeping Reelo in its ready-to-record state on the taskbar.
 	window.hide();
 	if (mainWindow === window) {
 		mainWindow = null;
@@ -1112,7 +1112,7 @@ function updateTrayMenu(recording: boolean = false) {
 	const trayIcon = recording ? getRecordingTrayIcon() : getDefaultTrayIcon();
 	const trayToolTip = recording
 		? nativeT("stopTooltip", { source: selectedSourceName })
-		: "Recordly";
+		: "Reelo";
 	const menuTemplate = recording
 		? [
 				{
@@ -1428,7 +1428,7 @@ app.whenReady().then(async () => {
 		},
 	);
 
-	// Recordly does not use WebHID, Web Serial, or WebUSB. Do not grant devices by default.
+	// Reelo does not use WebHID, Web Serial, or WebUSB. Do not grant devices by default.
 	session.defaultSession.setDevicePermissionHandler(() => false);
 
 	// macOS prompts for camera and microphone access at the point of use. Asking
@@ -1552,7 +1552,7 @@ app.whenReady().then(async () => {
 		}, 750);
 	}
 
-	// Resolve getDisplayMedia to the source chosen in Recordly or the Linux portal.
+	// Resolve getDisplayMedia to the source chosen in Reelo or the Linux portal.
 	//
 	// IMPORTANT: The callback must receive a plain { id, name } Video object.
 	// Passing the full DesktopCapturerSource (with thumbnail, appIcon, etc.)

@@ -23,7 +23,7 @@ productionTest("a fresh Windows profile still sees the welcome screen", async ({
 	});
 	await page.goto(`${startupOnboarding}&welcomeSoundtrack=intro`);
 	const root = page.locator("html");
-	const dialog = page.getByRole("dialog", { name: "Welcome to Recordly", exact: true });
+	const dialog = page.getByRole("dialog", { name: "Welcome to Reelo", exact: true });
 	await expect(dialog.getByRole("button", { name: "Continue as guest" })).toBeEnabled();
 	await expect(dialog.getByRole("navigation")).toBeVisible();
 	await dialog.getByPlaceholder("you@example.com").fill("test@email.com");
@@ -87,11 +87,11 @@ productionTest(
 			SAVED_SIGN_IN_LOCKED,
 		);
 		await page.goto(startupOnboarding);
-		const dialog = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const dialog = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		await expect(dialog.getByText("Unlock saved sign-in", { exact: true })).toBeVisible();
 		await expect(page.locator("html")).toHaveAttribute("data-startup-action", "show");
 		await expect(dialog).toHaveAttribute("data-onboarding-state", "login");
-		await dialog.getByRole("button", { name: "Restart Recordly" }).click();
+		await dialog.getByRole("button", { name: "Restart Reelo" }).click();
 		await expect(page.locator("html")).toHaveAttribute("data-startup-action", "restart");
 	},
 );
@@ -116,11 +116,11 @@ for (const signedIn of [true, false]) {
 			const dialog = page.getByRole("dialog", { name: "Permissions", exact: true });
 			const root = page.locator("html");
 			await expect(
-				dialog.getByRole("heading", { name: "Allow Recordly to record" }),
+				dialog.getByRole("heading", { name: "Allow Reelo to record" }),
 			).toBeVisible();
 			await expect(root).toHaveAttribute("data-startup-action", "show");
 			await expect(dialog.getByRole("navigation")).toHaveCount(0);
-			await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+			await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 			const start = dialog.getByRole("button", { name: "Start recording" });
 			await expect(start).toBeDisabled();
 			await dialog.getByRole("button", { name: "Allow Accessibility" }).click();

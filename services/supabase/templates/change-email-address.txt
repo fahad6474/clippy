@@ -1,6 +1,6 @@
-Update your email for Recordly
+Update your email for Reelo
 
-Confirm {{ .NewEmail }} as the new email address for your Recordly account.
+Confirm {{ .NewEmail }} as the new email address for your Reelo account.
 
 Confirm email address: {{ .ConfirmationURL }}
 

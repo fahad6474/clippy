@@ -139,13 +139,13 @@ export function registerCaptionHandlers() {
 		try {
 			const includeProjects = Boolean(options?.includeProjects);
 			const result = await dialog.showOpenDialog({
-				title: includeProjects ? "Import Media or Recordly Project" : "Select Video File",
+				title: includeProjects ? "Import Media or Reelo Project" : "Select Video File",
 				defaultPath: await getDirectoryForDialog(await getRecordingsDirPath()),
 				filters: [
 					...(includeProjects
 						? [
 								{
-									name: "Media or Recordly Projects",
+									name: "Media or Reelo Projects",
 									extensions: [
 										...VIDEO_FILE_EXTENSIONS,
 										...PROJECT_FILE_EXTENSIONS,
@@ -157,7 +157,7 @@ export function registerCaptionHandlers() {
 					...(includeProjects
 						? [
 								{
-									name: "Recordly Projects",
+									name: "Reelo Projects",
 									extensions: PROJECT_FILE_EXTENSIONS,
 								},
 							]

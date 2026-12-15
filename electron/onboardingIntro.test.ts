@@ -54,7 +54,7 @@ afterEach(() => vi.useRealTimers());
 it("identifies a replacement executable even when its version stays the same", () => {
 	const directory = mkdtempSync(join(tmpdir(), "recordly-onboarding-install-"));
 	onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
-	const executable = join(directory, "Recordly");
+	const executable = join(directory, "Reelo");
 	const replacement = join(directory, "replacement");
 	const version = "2.0.0-beta.1";
 	writeFileSync(executable, "same version");

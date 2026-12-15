@@ -70,7 +70,7 @@ async function openSignIn(page: Page, onboarding: boolean) {
 	await page.goto(onboarding ? "/?windowType=onboarding" : "/?windowType=editor");
 	if (!onboarding) await openHomeAccount(page);
 	const dialog = page.getByRole("dialog", {
-		name: onboarding ? "Welcome to Recordly" : "Sign in to Recordly",
+		name: onboarding ? "Welcome to Reelo" : "Sign in to Reelo",
 		exact: true,
 	});
 	await expect(dialog.getByPlaceholder("you@example.com")).toBeVisible({

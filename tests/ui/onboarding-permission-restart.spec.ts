@@ -48,9 +48,9 @@ for (const [environment, run] of [
 				};
 			});
 			await page.goto("/?windowType=onboarding&onboardingPreview=0");
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			await expect(
-				tour.getByRole("heading", { name: "Allow Recordly to record" }),
+				tour.getByRole("heading", { name: "Allow Reelo to record" }),
 			).toBeVisible({ timeout: 15000 });
 			await expect(tour.getByPlaceholder("you@example.com")).toHaveCount(0);
 			await expect(tour.getByRole("button", { name: "Skip onboarding" })).toHaveCount(0);
@@ -61,7 +61,7 @@ for (const [environment, run] of [
 			await expect(page.locator("[data-permissions-confetti]")).toHaveCount(0);
 			await page.reload();
 			await expect(
-				tour.getByRole("heading", { name: "Allow Recordly to record" }),
+				tour.getByRole("heading", { name: "Allow Reelo to record" }),
 			).toBeVisible();
 			await expect(tour.getByPlaceholder("you@example.com")).toHaveCount(0);
 			await expect(

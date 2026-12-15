@@ -22,7 +22,7 @@
 	"authNoUrl": "De aanbieder heeft geen aanmeld-URL teruggegeven. Probeer het opnieuw.",
 	"authOpenError": "Kan de aanmeldpagina niet openen. Probeer het opnieuw.",
 	"authInsecure": "De aanbieder heeft geen veilige aanmeldprocedure teruggegeven. Probeer het opnieuw.",
-	"authNewLink": "Vraag een nieuwe aanmeldlink aan in Recordly en open deze op deze computer.",
+	"authNewLink": "Vraag een nieuwe aanmeldlink aan in Reelo en open deze op deze computer.",
 	"authInvalidVerifier": "Ongeldige aanmeldverificatie. Vraag een nieuwe aanmeldlink aan.",
 	"profileFailure": "Kan je profiel niet bijwerken. Probeer het opnieuw.",
 	"emailChangeFailure": "Kan je e-mailadres niet wijzigen. Probeer het opnieuw.",

@@ -41,7 +41,7 @@ describe("native runtime identity", () => {
 		session.metrics.runtimeDiagnostics = await collectRuntimeDiagnostics(session, hooks);
 		const message = buildLightningExportError(session, hooks, new Error("failure"));
 		expect(message).toContain("Platform: macOS");
-		expect(message).toContain("Recordly version: 2.0.0-beta.1");
+		expect(message).toContain("Reelo version: 2.0.0-beta.1");
 		expect(message).toContain(
 			"Runtime: Electron 43.1.0; Chromium 152.0.7999.1; Node.js 24.15.0; V8 15.2",
 		);

@@ -334,7 +334,7 @@ it("keeps the open panel instead of rebuilding it when the same permission is re
 	expect(mocks.window.destroy).not.toHaveBeenCalled();
 });
 
-it("only drags the running app from the accessory, using Recordly artwork", async () => {
+it("only drags the running app from the accessory, using Reelo artwork", async () => {
 	await launch();
 	expect(startPermissionAccessoryDrag(sender)).toEqual({ success: false });
 	expect(

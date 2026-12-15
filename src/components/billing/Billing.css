@@ -1,6 +1,6 @@
 /* Ported from the live shots.so upgrade-modal DOM/CSS, inspected 2026-10-17.
  * Original hierarchy and layout declarations are retained below, scoped here.
- * Adaptations: Recordly theme tokens, local media, HeroUI controls and one plan. */
+ * Adaptations: Reelo theme tokens, local media, HeroUI controls and one plan. */
 .pricing-modal.upgrade-modal {
 	font-family: var(--app-font-sans, "DM Sans", sans-serif);
 	width: min(680px, calc(100vw - 16px));

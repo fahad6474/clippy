@@ -88,7 +88,7 @@ test("rejected cloud sessions can request reauthentication", async ({ page }) =>
 	const publish = page.getByRole("dialog", { name: "Publish", exact: true });
 	await expect(publish.getByRole("button", { name: "Share", exact: true })).toBeDisabled();
 	await publish.getByRole("button", { name: "Check sign-in", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Sign in to Recordly", exact: true });
+	const dialog = page.getByRole("dialog", { name: "Sign in to Reelo", exact: true });
 	await expect(dialog).toBeVisible();
 	const email = dialog.getByRole("textbox", { name: /^Email\*?$/ });
 	await expect(email).toBeVisible();

@@ -1,4 +1,4 @@
-Payment issue with Recordly
+Payment issue with Reelo
 
 Your latest payment for {{ .PlanName }} didn't go through. Let's get it sorted: review your billing details and payment method below.
 

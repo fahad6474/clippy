@@ -65,7 +65,7 @@ test("the existing Report Error button sends Home crash evidence without requiri
 	const home = page.getByRole("dialog", { name: "Projects dashboard" });
 	await expect(home).toBeVisible({ timeout: 30_000 });
 	await page.evaluate(() => window.dispatchEvent(new Event("recordly-test-crash-home")));
-	await expect(page.getByRole("heading", { name: "Recordly ran into a problem" })).toBeVisible({
+	await expect(page.getByRole("heading", { name: "Reelo ran into a problem" })).toBeVisible({
 		timeout: 15_000,
 	});
 	expect(await page.locator("html").getAttribute("data-device-reads")).toBeNull();

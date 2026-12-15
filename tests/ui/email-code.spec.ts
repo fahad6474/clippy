@@ -8,7 +8,7 @@ test("email code verification recovers from expiry without changing the target a
 }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=onboarding");
-	const dialog = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const dialog = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await dialog.getByLabel("Email", { exact: true }).fill("test@email.com");
 	await dialog.getByRole("button", { name: "Email me a code", exact: true }).click();
 	await expect(
@@ -66,7 +66,7 @@ test("email code verification recovers from expiry without changing the target a
 test("password sign-in remains optional alongside email codes", async ({ page }) => {
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=onboarding");
-	const dialog = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const dialog = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await dialog.getByRole("button", { name: "Use password", exact: true }).click();
 	await dialog.getByLabel("Email", { exact: true }).fill("test@email.com");
 	await dialog.getByLabel("Password", { exact: true }).fill("test-only-password");
@@ -104,7 +104,7 @@ test("back to Account offers another sign-in without replacing the current sessi
 		});
 
 	await page.goto("/?windowType=onboarding");
-	const dialog = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const dialog = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(dialog).toHaveAttribute("data-onboarding-state", "permissions");
 	await dialog.getByRole("button", { name: "Back to account" }).click();
 	const email = dialog.getByLabel("Email", { exact: true });

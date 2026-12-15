@@ -46,7 +46,7 @@ for (const clearSelection of [false, true]) {
 			exact: true,
 		});
 		await expect(
-			confirmation.getByText("Your ticket has been logged for Recordly.", { exact: true }),
+			confirmation.getByText("Your ticket has been logged for Reelo.", { exact: true }),
 		).toBeVisible();
 		await expect(confirmation).not.toContainText(replySender);
 		await expect(confirmation.getByRole("button", { name: "Join Discord" })).toBeVisible();
@@ -142,7 +142,7 @@ test("feedback preserves a draft on failure, supports attachments, and includes 
 	await page.getByRole("button", { name: "Home", exact: true }).click();
 	await page
 		.getByRole("dialog", { name: "Projects dashboard", exact: true })
-		.getByRole("button", { name: "Recordly account" })
+		.getByRole("button", { name: "Reelo account" })
 		.click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })

@@ -140,7 +140,7 @@ export function AppUpdateButton() {
 								: downloading
 									? t(
 											"updates.backgroundProgress",
-											"Downloading Recordly {{version}} in the background · {{progress}}",
+											"Downloading Reelo {{version}} in the background · {{progress}}",
 											{
 												version: payload.version,
 												progress: new Intl.NumberFormat(locale, {
@@ -152,7 +152,7 @@ export function AppUpdateButton() {
 									: ready
 										? t(
 												"updates.ready",
-												"Recordly {{version}} is ready to install.",
+												"Reelo {{version}} is ready to install.",
 												{
 													version: payload.version,
 												},
@@ -164,7 +164,7 @@ export function AppUpdateButton() {
 												)
 											: t(
 													"updates.available",
-													"Recordly {{version}} is available.",
+													"Reelo {{version}} is available.",
 													{
 														version: payload.version,
 													},

@@ -63,7 +63,7 @@ for (const width of [1440, 760, 700, 420, 320]) {
 				if (category === "General")
 					await expect(
 						panel.getByRole("switch", {
-							name: "Show Recordly in the Dock",
+							name: "Show Reelo in the Dock",
 							exact: true,
 						}),
 					).toBeVisible();

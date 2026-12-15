@@ -127,7 +127,7 @@ describe("desktop wallpaper", () => {
 			DESKTOP_WALLPAPER,
 		);
 		expect(
-			desktopWallpaperPreference(`C:\\Recordly\\desktop-wallpapers\\${"c".repeat(64)}.png`),
+			desktopWallpaperPreference(`C:\\Reelo\\desktop-wallpapers\\${"c".repeat(64)}.png`),
 		).toBe(DESKTOP_WALLPAPER);
 		expect(desktopWallpaperPreference(`/data/desktop-wallpapers/${"d".repeat(64)}.jpg`)).toBe(
 			DESKTOP_WALLPAPER,

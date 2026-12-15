@@ -71,7 +71,7 @@ function getDetail(payload: UpdateToastPayload, t: Translate, captureT: Translat
 	if (payload.phase === "available" && payload.isExperimental) {
 		return t(
 			"launch.updateToast.experimentalDescription",
-			"You've opted into experimental updates so you have the choice to test the latest update of Recordly before it's widely available.",
+			"You've opted into experimental updates so you have the choice to test the latest update of Reelo before it's widely available.",
 		);
 	}
 

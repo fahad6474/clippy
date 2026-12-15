@@ -246,9 +246,9 @@ it("sends the full message to support in plain text and retries with the same id
 	expect(request?.headers).toEqual(send.mock.calls[0][1]?.headers);
 	expect(request?.body).toBe(send.mock.calls[0][1]?.body);
 	expect(JSON.parse(String(request?.body))).toEqual({
-		from: "Recordly Feedback <feedback@auth.recordly.dev>",
+		from: "Reelo Feedback <feedback@auth.recordly.dev>",
 		to: ["support@recordly.dev"],
-		subject: "New Recordly feedback",
+		subject: "New Reelo feedback",
 		text: "Export feedback\nCategory: bug\n\nFirst line\nSecond line with café, 日本語, and <details>.\n\nReport ID: test-report",
 	});
 });
@@ -258,7 +258,7 @@ it("includes the opted-in address in the email body and Reply-To field", async (
 	const replyEmail = "account+feedback@example.test";
 	await sendFeedbackNotification({ ...sampleReport, replyEmail }, "test-key", send);
 	const body = JSON.parse(String(send.mock.calls[0][1]?.body));
-	expect(body.from).toBe("Recordly Feedback <feedback@auth.recordly.dev>");
+	expect(body.from).toBe("Reelo Feedback <feedback@auth.recordly.dev>");
 	expect(body.to).toEqual(["support@recordly.dev"]);
 	expect(body.reply_to).toEqual([replyEmail]);
 	expect(body.text).toContain(`\nReply email: ${replyEmail}\n\n${sampleReport.message}\n`);

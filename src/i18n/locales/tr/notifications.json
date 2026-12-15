@@ -54,7 +54,7 @@
 	"encodingUnsupported": "Bu sistemde video kodlama desteklenmiyor. {{codec}} codec bileşeni {{fps}} FPS hızında {{width}}x{{height}} çözünürlüğe kadar denendi.",
 	"resolutionUnsupported": "Bu sistem {{fps}} FPS hızında {{width}} × {{height}} dışa aktaramıyor. Daha düşük bir çözünürlük veya kare hızı seçin.",
 	"accessDenied": "Bu dosyaya erişim reddedildi",
-	"accessDeniedDescription": "Dosyanın izinlerini kontrol edin ve Recordly'nin klasörüne erişmesine izin verip tekrar deneyin.",
+	"accessDeniedDescription": "Dosyanın izinlerini kontrol edin ve Reelo'nin klasörüne erişmesine izin verip tekrar deneyin.",
 	"recordingUnavailable": "Projenin kaydı kullanılamıyor",
 	"recordingUnavailableDescription": "Düzenlemelerinizi kaybetmeden yeniden bağlamak için orijinal kaydı bulun veya sürücüsünü yeniden bağlayıp tekrar deneyin.",
 	"fileUnavailable": "Bu dosya kullanılamıyor",

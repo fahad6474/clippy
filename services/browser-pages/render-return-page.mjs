@@ -1,23 +1,23 @@
-// Script-free pages built from HeroUI, Recordly's font and its original vector mark.
+// Script-free pages built from HeroUI, Reelo's font and its original vector mark.
 import { returnPageAction, returnPageCss, returnPageMark } from "./assets.generated.mjs";
 
 const messages = {
 	"auth-received": {
 		title: "You're almost in.",
-		message: "Your sign-in link made it to Recordly. You can safely close this tab now.",
+		message: "Your sign-in link made it to Reelo. You can safely close this tab now.",
 		note: null,
 	},
 	"auth-error": {
 		title: "Let's try that again.",
 		message:
-			"This sign-in link didn't work. Open Recordly and request a fresh one. We'll meet you there.",
-		note: "You can close this tab and continue in Recordly.",
+			"This sign-in link didn't work. Open Reelo and request a fresh one. We'll meet you there.",
+		note: "You can close this tab and continue in Reelo.",
 	},
 	"billing-return": {
 		title: "Back to the good stuff.",
 		message:
-			"Head back to Recordly to check your subscription. Your plan updates after payment is confirmed.",
-		note: "Once you're back in Recordly, you can close this tab.",
+			"Head back to Reelo to check your subscription. Your plan updates after payment is confirmed.",
+		note: "Once you're back in Reelo, you can close this tab.",
 	},
 };
 
@@ -33,7 +33,7 @@ export function renderReturnPage(state, protocol = "recordly", theme = "system")
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>${title} · Recordly</title>
+  <title>${title} · Reelo</title>
   <style>${returnPageCss}</style>
 </head>
 <body data-return-state="${state}">

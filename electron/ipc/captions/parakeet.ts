@@ -166,7 +166,7 @@ export async function transcribeParakeetAudio(
 		sherpa = nodeRequire("sherpa-onnx-node") as Sherpa;
 	} catch (error) {
 		throw new Error(
-			`The bundled Parakeet runtime could not load (${process.platform}/${process.arch}). Reinstall Recordly. ${error instanceof Error ? error.message : String(error)}`,
+			`The bundled Parakeet runtime could not load (${process.platform}/${process.arch}). Reinstall Reelo. ${error instanceof Error ? error.message : String(error)}`,
 		);
 	}
 	// Both initialization and decoding use the native async API; neither blocks Electron's event loop.

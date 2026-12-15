@@ -61,7 +61,7 @@ export function registerNativeStart(context: RecordingHandlerContext) {
 								event.sender.send("recording-interrupted", {
 									reason: "capture-failed",
 									message:
-										"Wayland screen capture was interrupted. Recordly will try to recover the recording.",
+										"Wayland screen capture was interrupted. Reelo will try to recover the recording.",
 								});
 							}
 						},

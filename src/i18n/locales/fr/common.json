@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Éditeur Recordly",
+		"name": "Reelo",
+		"editorTitle": "Éditeur Reelo",
 		"subtitle": "Enregistrement et édition d’écran",
 		"language": "Langue",
 		"manageRecordings": "Ouvrir le dossier des enregistrements"
@@ -38,7 +38,7 @@
 		"send": "Envoyer des commentaires",
 		"allowReply": "Répondre à mon avis (partage mon adresse e-mail)",
 		"sentTitle": "Demande d’assistance envoyée",
-		"sentDescription": "Votre demande a été enregistrée pour Recordly.",
+		"sentDescription": "Votre demande a été enregistrée pour Reelo.",
 		"replyConfirmation": "Je vous contacterai depuis l’adresse {{senderEmail}}.",
 		"replyUnavailable": "Votre adresse e-mail n’a pas pu être partagée.",
 		"signInRequired": "Connectez-vous pour envoyer des commentaires.",
@@ -86,10 +86,10 @@
 		"preparing": "Préparation de la mise à jour…",
 		"actionFailed": "Impossible d’effectuer la mise à jour. Réessayez.",
 		"notification": "Mise à jour de l’application",
-		"backgroundProgress": "Téléchargement de Recordly {{version}} en arrière-plan · {{progress}}",
-		"ready": "Recordly {{version}} est prêt à être installé.",
+		"backgroundProgress": "Téléchargement de Reelo {{version}} en arrière-plan · {{progress}}",
+		"ready": "Reelo {{version}} est prêt à être installé.",
 		"failed": "La mise à jour n’a pas pu aboutir. Vous pouvez réessayer.",
-		"available": "Recordly {{version}} est disponible.",
+		"available": "Reelo {{version}} est disponible.",
 		"saveFirst": "Enregistrez votre travail, puis redémarrez quand vous le souhaitez.",
 		"later": "Plus tard",
 		"downloadingButton": "Téléchargement · {{progress}}"

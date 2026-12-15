@@ -6,7 +6,7 @@ import {
 } from "../cloudShareContract";
 
 describe("cloud share contract", () => {
-	it("accepts only Recordly production, isolated staging, and local development endpoints", () => {
+	it("accepts only Reelo production, isolated staging, and local development endpoints", () => {
 		expect(
 			normalizeCloudEndpoint(
 				"https://recordly-share-staging.youngchen3442.workers.dev/api/upload",
@@ -40,23 +40,23 @@ describe("cloud share contract", () => {
 	it("rejects insecure and untrusted remote endpoints", () => {
 		expect(() =>
 			normalizeCloudEndpoint("https://other.youngchen3442.workers.dev/api/upload"),
-		).toThrow("only allowed through the Recordly service");
+		).toThrow("only allowed through the Reelo service");
 		expect(() =>
 			normalizeCloudEndpoint(
 				"https://recordly-share-staging.youngchen3442.workers.dev.attacker.example/api/upload",
 			),
-		).toThrow("only allowed through the Recordly service");
+		).toThrow("only allowed through the Reelo service");
 		expect(() => normalizeCloudEndpoint("https://untrusted.example.test/api/upload")).toThrow(
-			"only allowed through the Recordly service",
+			"only allowed through the Reelo service",
 		);
 		expect(() =>
 			normalizeCloudEndpoint("https://videos.recordly.dev.attacker.example/api/upload"),
-		).toThrow("only allowed through the Recordly service");
+		).toThrow("only allowed through the Reelo service");
 		expect(() => normalizeCloudEndpoint("http://share.example.com/api/shares")).toThrow(
-			"only allowed through the Recordly service",
+			"only allowed through the Reelo service",
 		);
 		expect(() => normalizeCloudEndpoint("https://share.example.com/api/upload")).toThrow(
-			"only allowed through the Recordly service",
+			"only allowed through the Reelo service",
 		);
 		expect(() => normalizeCloudEndpoint("https://videos.recordly.dev/api/other")).toThrow(
 			"endpoint is invalid",

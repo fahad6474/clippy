@@ -54,7 +54,7 @@
 	"encodingUnsupported": "Hệ thống này không hỗ trợ mã hóa video ở cấu hình đã thử. Codec {{codec}}, {{fps}} FPS, độ phân giải tối đa {{width}}x{{height}}.",
 	"resolutionUnsupported": "Hệ thống này không thể xuất video {{width}} × {{height}} ở {{fps}} FPS. Hãy chọn độ phân giải hoặc tốc độ khung hình thấp hơn.",
 	"accessDenied": "Quyền truy cập tệp đã bị từ chối",
-	"accessDeniedDescription": "Kiểm tra quyền của tệp, cho phép Recordly truy cập thư mục chứa tệp rồi thử lại.",
+	"accessDeniedDescription": "Kiểm tra quyền của tệp, cho phép Reelo truy cập thư mục chứa tệp rồi thử lại.",
 	"recordingUnavailable": "Không truy cập được bản ghi của dự án",
 	"recordingUnavailableDescription": "Tìm và liên kết lại bản ghi gốc để giữ nguyên các chỉnh sửa, hoặc kết nối lại ổ đĩa rồi thử lại.",
 	"fileUnavailable": "Không tìm thấy tệp",

@@ -44,7 +44,7 @@ test("Open raw folder reports a folder-opening failure and allows retry", async 
 	});
 	await page.goto("/?windowType=editor");
 	const home = page.getByRole("dialog", { name: "Projects dashboard" });
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	const raw = menu.getByRole("button", { name: "Open raw folder", exact: true });
 	await raw.click();

@@ -1,4 +1,4 @@
-Staying with Recordly
+Staying with Reelo
 
 Glad you're sticking around! Your cancellation has been removed. Your {{ .PlanName }} subscription will continue and renew automatically.
 

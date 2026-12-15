@@ -54,7 +54,7 @@
 	"encodingUnsupported": "L’encodage vidéo n’est pas pris en charge sur ce système. Codec testé : {{codec}} à {{fps}} FPS jusqu’à {{width}}x{{height}}.",
 	"resolutionUnsupported": "Ce système ne peut pas exporter en {{width}} × {{height}} à {{fps}} FPS. Choisissez une résolution ou une fréquence d’images inférieure.",
 	"accessDenied": "L’accès à ce fichier a été refusé",
-	"accessDeniedDescription": "Vérifiez les autorisations du fichier et autorisez Recordly à accéder à son dossier, puis réessayez.",
+	"accessDeniedDescription": "Vérifiez les autorisations du fichier et autorisez Reelo à accéder à son dossier, puis réessayez.",
 	"recordingUnavailable": "L’enregistrement du projet est indisponible",
 	"recordingUnavailableDescription": "Localisez l’enregistrement d’origine pour rétablir le lien sans perdre vos modifications, ou reconnectez son disque et réessayez.",
 	"fileUnavailable": "Ce fichier est indisponible",

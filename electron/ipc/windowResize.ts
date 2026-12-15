@@ -160,7 +160,7 @@ export async function resizeCaptureWindow(
 			if (detail.includes("cannot be resized"))
 				throw new Error("This window cannot be resized.");
 			throw new Error(
-				"Unable to resize this window. Allow Recordly in System Settings → Privacy & Security → Accessibility, and make sure the window is not full screen.",
+				"Unable to resize this window. Allow Reelo in System Settings → Privacy & Security → Accessibility, and make sure the window is not full screen.",
 			);
 		}
 	}

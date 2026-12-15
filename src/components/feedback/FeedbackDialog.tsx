@@ -162,7 +162,7 @@ export function FeedbackDialog({
 						<Description className={styles.sentDescription}>
 							{t(
 								"common.feedback.sentDescription",
-								"Your ticket has been logged for Recordly.",
+								"Your ticket has been logged for Reelo.",
 							)}
 							{sent.replyEmail
 								? ` ${t(

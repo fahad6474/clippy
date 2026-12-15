@@ -58,7 +58,7 @@ test("an unsupported fixed preset reports an error instead of silently exporting
 test("4K and QHD exports are available without a Plus subscription", async ({ page }) => {
 	await page.goto("/tests/ui/export-resolution-presets.html?free");
 	await expect(
-		page.getByText("Commercial use requires an active Recordly Plus subscription.", {
+		page.getByText("Commercial use requires an active Reelo Plus subscription.", {
 			exact: true,
 		}),
 	).toHaveCount(0);

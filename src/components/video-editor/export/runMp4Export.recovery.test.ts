@@ -181,7 +181,7 @@ it("shows one NVIDIA fallback warning and saves when the fallback succeeds", asy
 	});
 	await runMp4Export(value);
 	expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
-		"NVIDIA CUDA export failed. Recordly is trying another export path.",
+		"NVIDIA CUDA export failed. Reelo is trying another export path.",
 	);
 	expect(input.exportSession.setExportedFilePath).toHaveBeenCalledWith("/saved/export.mp4");
 });

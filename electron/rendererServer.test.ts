@@ -15,7 +15,7 @@ describe("packaged renderer assets", () => {
 		const assets = path.join(root, "assets");
 		await fs.mkdir(dist);
 		await fs.mkdir(path.join(assets, "wallpapers"), { recursive: true });
-		await fs.writeFile(path.join(dist, "index.html"), "<html>Recordly</html>");
+		await fs.writeFile(path.join(dist, "index.html"), "<html>Reelo</html>");
 		await fs.writeFile(path.join(assets, "wallpapers", "test.mp4"), "video");
 		await fs.writeFile(path.join(root, "private.txt"), "secret");
 		for (const [relativePath, contents] of Object.entries(assetFiles)) {
@@ -54,9 +54,9 @@ describe("packaged renderer assets", () => {
 		const document = await fetch(base);
 		expect(document.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
 		expect(document.headers.get("content-length")).toBe(
-			String(Buffer.byteLength("<html>Recordly</html>")),
+			String(Buffer.byteLength("<html>Reelo</html>")),
 		);
-		expect(await document.text()).toContain("Recordly");
+		expect(await document.text()).toContain("Reelo");
 		const escaped = await fetch(`${base}/__recordly_assets/%2e%2e%2fprivate.txt`);
 		expect(await escaped.text()).not.toContain("secret");
 		expect(

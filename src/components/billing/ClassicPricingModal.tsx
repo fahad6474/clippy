@@ -80,14 +80,14 @@ export function ClassicPricingModal({ onSignIn }: { onSignIn: () => void }) {
 	const showSubscriptionPricing = !plus && !manageSubscription;
 	const heading = useUpgradeHeading(
 		showSubscriptionPricing ? pricingReason : null,
-		t("heading", "Unlock the full power of Recordly"),
+		t("heading", "Unlock the full power of Reelo"),
 	);
 	return (
 		<Modal isOpen={pricingOpen} onOpenChange={setPricingOpen}>
 			<Modal.Backdrop variant="blur">
 				<Modal.Container size="lg" scroll="inside">
 					<Modal.Dialog
-						aria-label="Recordly Plus"
+						aria-label="Reelo Plus"
 						className="pricing-modal upgrade-modal"
 					>
 						<Modal.CloseTrigger

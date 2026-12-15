@@ -31,7 +31,7 @@ productionTest(
 			0,
 		);
 		await expect(
-			panel.getByText("Permission changes may require restarting Recordly."),
+			panel.getByText("Permission changes may require restarting Reelo."),
 		).toHaveCount(0);
 		await page.evaluate(() => {
 			localStorage.setItem("screen-allowed", "true");
@@ -68,7 +68,7 @@ test("permission polling stops when leaving the panel and resumes on return", as
 	});
 	await page.clock.install();
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const panel = page.getByRole("dialog", { name: "Welcome to Recordly", exact: true });
+	const panel = page.getByRole("dialog", { name: "Welcome to Reelo", exact: true });
 	await panel.getByRole("button", { name: "Continue", exact: true }).click();
 	await expect(
 		panel.getByRole("button", { name: "Allow Screen Recording", exact: true }),

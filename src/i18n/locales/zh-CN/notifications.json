@@ -54,7 +54,7 @@
 	"encodingUnsupported": "此系统不支持视频编码。已尝试使用 {{codec}} 编码器，以 {{fps}} FPS 编码至 {{width}}x{{height}}。",
 	"resolutionUnsupported": "此系统无法以 {{fps}} FPS 导出 {{width}} × {{height}} 视频。请选择更低的分辨率或帧率。",
 	"accessDenied": "此文件的访问权限被拒绝",
-	"accessDeniedDescription": "请检查文件权限并允许 Recordly 访问其文件夹，然后重试。",
+	"accessDeniedDescription": "请检查文件权限并允许 Reelo 访问其文件夹，然后重试。",
 	"recordingUnavailable": "项目的录制文件不可用",
 	"recordingUnavailableDescription": "查找原始录制文件以重新关联并保留编辑，或重新连接其所在的驱动器后重试。",
 	"fileUnavailable": "此文件不可用",

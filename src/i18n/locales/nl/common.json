@@ -1,6 +1,6 @@
 {
 	"app": {
-		"name": "Recordly",
+		"name": "Reelo",
 		"editorTitle": "Recordly-editor",
 		"subtitle": "Schermopname en bewerking",
 		"language": "Taal",
@@ -38,7 +38,7 @@
 		"send": "Feedback verzenden",
 		"allowReply": "Reageer op mijn feedback (deelt mijn e-mailadres)",
 		"sentTitle": "Ondersteuningsverzoek verzonden",
-		"sentDescription": "Je verzoek is geregistreerd bij Recordly.",
+		"sentDescription": "Je verzoek is geregistreerd bij Reelo.",
 		"replyConfirmation": "Ik neem contact met je op vanaf {{senderEmail}}.",
 		"replyUnavailable": "Je e-mailadres kon niet worden gedeeld.",
 		"signInRequired": "Meld je aan om feedback te verzenden.",
@@ -86,10 +86,10 @@
 		"preparing": "Update voorbereiden…",
 		"actionFailed": "Bijwerken mislukt. Probeer het opnieuw.",
 		"notification": "App-update",
-		"backgroundProgress": "Recordly {{version}} op de achtergrond downloaden · {{progress}}",
-		"ready": "Recordly {{version}} is klaar om te installeren.",
+		"backgroundProgress": "Reelo {{version}} op de achtergrond downloaden · {{progress}}",
+		"ready": "Reelo {{version}} is klaar om te installeren.",
 		"failed": "De update kon niet worden voltooid. Je kunt het opnieuw proberen.",
-		"available": "Recordly {{version}} is beschikbaar.",
+		"available": "Reelo {{version}} is beschikbaar.",
 		"saveFirst": "Sla je werk op en start opnieuw wanneer je klaar bent.",
 		"later": "Later",
 		"downloadingButton": "Downloaden · {{progress}}"

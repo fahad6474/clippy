@@ -1,6 +1,6 @@
-Verify your email for Recordly
+Verify your email for Reelo
 
-Enter this code into Recordly to verify your email. Don't share this with anyone.
+Enter this code into Reelo to verify your email. Don't share this with anyone.
 
 {{ .Token }}
 

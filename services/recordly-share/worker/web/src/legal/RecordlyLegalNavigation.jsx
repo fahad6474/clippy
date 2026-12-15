@@ -18,10 +18,10 @@ function LegalLinks() {
 export function RecordlyLegalHeader() {
 	return (
 		<header className="nav nav-light">
-			<a href="/terms" aria-label="Recordly terms">
+			<a href="/terms" aria-label="Reelo terms">
 				<span className="recordly-logo">
 					<img src={recordlyMark} alt="" width="24" height="24" />
-					<span>Recordly</span>
+					<span>Reelo</span>
 				</span>
 			</a>
 			<nav className="legal-navigation" aria-label="Legal and support">
@@ -40,7 +40,7 @@ export function RecordlyLegalHeader() {
 export function RecordlyLegalFooter() {
 	return (
 		<footer className="site-footer">
-			<a href="/terms">© {new Date().getFullYear()} Recordly</a>
+			<a href="/terms">© {new Date().getFullYear()} Reelo</a>
 			<nav aria-label="Legal and support footer">
 				<LegalLinks />
 			</nav>

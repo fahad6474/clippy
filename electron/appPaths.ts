@@ -56,5 +56,5 @@ export const USER_DATA_PATH = app.getPath("userData");
 // Keep Store-created videos/projects outside package state, which is removed on
 // uninstall. A user's saved custom recording directory still takes precedence.
 export const RECORDINGS_DIR = process.windowsStore
-	? path.join(app.getPath("videos"), "Recordly")
+	? path.join(app.getPath("videos"), "Reelo")
 	: path.join(USER_DATA_PATH, "recordings");

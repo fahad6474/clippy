@@ -24,7 +24,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 			await expect(action).toBeEnabled();
 			await expect(action).toBeInViewport({ ratio: 1 });
 			await expect(
-				dialog.getByRole("heading", { name: "Allow Recordly to record", exact: true }),
+				dialog.getByRole("heading", { name: "Allow Reelo to record", exact: true }),
 			).toBeInViewport({ ratio: 1 });
 			const banner = (await dialog.locator("[data-onboarding-artwork]").boundingBox())!;
 			// Spare height belongs to the demo, keeping the permission rows near the footer.

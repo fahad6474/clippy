@@ -10,7 +10,7 @@ test("dev startup shows onboarding and waits for an explicit skip", async ({ pag
 		};
 	});
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const skip = tour.getByRole("button", { name: "Skip onboarding", exact: true });
 	await expect(skip).toBeVisible({ timeout: 15000 });
 	await expect(page.locator("html")).not.toHaveAttribute("data-hud-opened");
@@ -94,7 +94,7 @@ test("dev skip survives editor reloads and stale production permission requests"
 		window.electronAPI.showOnboardingWindow = async () => false;
 	});
 	await page.goto("/?windowType=editor");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await tour.getByRole("button", { name: "Skip onboarding", exact: true }).click();
 	await expect(tour).not.toBeVisible();
 	await expect
@@ -104,7 +104,7 @@ test("dev skip survives editor reloads and stale production permission requests"
 	await expect(page.getByRole("button", { name: "Home", exact: true })).toBeVisible();
 	await expect(tour).not.toBeVisible();
 	await expect(
-		page.getByRole("dialog", { name: "Sign in to Recordly", exact: true }),
+		page.getByRole("dialog", { name: "Sign in to Reelo", exact: true }),
 	).not.toBeVisible();
 });
 
@@ -161,7 +161,7 @@ productionTest("production ignores a saved dev dismissal", async ({ page }) => {
 			key === "recordly.dev.onboardingDismissed" ? true : getSetting(key);
 	});
 	await page.goto("/?windowType=editor");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(tour).toBeVisible();
 	await expect(tour.getByRole("button", { name: "Skip onboarding", exact: true })).toHaveCount(0);
 	await expect(tour.getByRole("button", { name: "Permissions", exact: true })).toBeDisabled();

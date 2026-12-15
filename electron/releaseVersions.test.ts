@@ -13,7 +13,7 @@ const release = (tag = "v1.4.0", name = "Recordly-arm64.dmg") => ({
 	assets: [
 		{
 			name,
-			browser_download_url: `https://github.com/webadderallorg/Recordly/releases/download/${tag}/${name}`,
+			browser_download_url: `https://github.com/fahad6474/clippy/releases/download/${tag}/${name}`,
 		},
 	],
 });
@@ -34,7 +34,7 @@ it("offers the official 2.0 release on the same feed as AGPL stable releases", a
 	);
 	for (const channel of ["latest", "beta"] as const) {
 		await expect(findReleaseUpdateFeed("darwin", "arm64", channel, fetcher)).resolves.toEqual({
-			url: "https://github.com/webadderallorg/Recordly/releases/download/v2.0.0/",
+			url: "https://github.com/fahad6474/clippy/releases/download/v2.0.0/",
 			channel: "latest",
 		});
 	}
@@ -49,7 +49,7 @@ it("finds a higher compatible version on the next release page", async () => {
 		.mockResolvedValueOnce(Response.json(firstPage))
 		.mockResolvedValueOnce(Response.json(secondPage));
 	await expect(findReleaseUpdateFeed("darwin", "arm64", "latest", fetcher)).resolves.toEqual({
-		url: "https://github.com/webadderallorg/Recordly/releases/download/v2.0.2/",
+		url: "https://github.com/fahad6474/clippy/releases/download/v2.0.2/",
 		channel: "latest",
 	});
 	expect(fetcher).toHaveBeenCalledTimes(2);
@@ -62,7 +62,7 @@ it.each([
 	const entries = ["v2.0.0-beta.2", newer].map((tag) => releaseWithMetadata(tag, "beta-mac.yml"));
 	const fetcher = vi.fn(async () => Response.json(entries));
 	await expect(findReleaseUpdateFeed("darwin", "arm64", "beta", fetcher)).resolves.toEqual({
-		url: `https://github.com/webadderallorg/Recordly/releases/download/${newer}/`,
+		url: `https://github.com/fahad6474/clippy/releases/download/${newer}/`,
 		channel: "beta",
 	});
 });
@@ -121,7 +121,7 @@ it("caches release metadata and only resolves tags the main process has listed",
 	await catalog.list();
 	expect(fetcher).toHaveBeenCalledOnce();
 	expect(catalog.installer("v1.4.0")).toBe(
-		"https://github.com/webadderallorg/Recordly/releases/download/v1.4.0/Recordly-arm64.dmg",
+		"https://github.com/fahad6474/clippy/releases/download/v1.4.0/Recordly-arm64.dmg",
 	);
 	expect(catalog.installer("https://example.com")).toBeNull();
 	expect(catalog.installer("v9.0.0")).toBeNull();

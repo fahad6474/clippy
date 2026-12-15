@@ -63,8 +63,8 @@
 			"checkingTitle": "Güncellemeler kontrol ediliyor...",
 			"downloadingTitle": "Güncelleme indiriliyor...",
 			"errorTitle": "Güncelleme kontrolü başarısız oldu. Tekrar denemek için tıklayın.",
-			"upToDateTitle": "Recordly {{version}} güncel.",
-			"availableTitle": "Recordly {{version}} hazır.",
+			"upToDateTitle": "Reelo {{version}} güncel.",
+			"availableTitle": "Reelo {{version}} hazır.",
 			"availableGenericTitle": "Bir güncelleme mevcut."
 		}
 	},
@@ -80,10 +80,10 @@
 		"share": "Paylaş"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Recordly başlamadan önce Ekran Kaydı iznine ihtiyaç duyar. Sistem Ayarları açıldı. Etkinleştirdikten sonra Recordly'yi kapatıp yeniden açın.",
-		"screenRecordingMissing": "Ekran Kaydı izni hâlâ eksik. Sistem Ayarları tekrar açıldı. İzni verin, ardından kaydetmeden önce Recordly'yi kapatıp yeniden açın.",
-		"accessibilityNeeded": "Recordly ayrıca imleç takibi için Erişilebilirlik iznine ihtiyaç duyar. Sistem Ayarları açıldı. Etkinleştirdikten sonra Recordly'yi kapatıp yeniden açın.",
-		"accessibilityMissing": "Erişilebilirlik izni hâlâ eksik. Sistem Ayarları tekrar açıldı. İzni verin, ardından kaydetmeden önce Recordly'yi kapatıp yeniden açın.",
+		"screenRecordingNeeded": "Reelo başlamadan önce Ekran Kaydı iznine ihtiyaç duyar. Sistem Ayarları açıldı. Etkinleştirdikten sonra Reelo'yi kapatıp yeniden açın.",
+		"screenRecordingMissing": "Ekran Kaydı izni hâlâ eksik. Sistem Ayarları tekrar açıldı. İzni verin, ardından kaydetmeden önce Reelo'yi kapatıp yeniden açın.",
+		"accessibilityNeeded": "Reelo ayrıca imleç takibi için Erişilebilirlik iznine ihtiyaç duyar. Sistem Ayarları açıldı. Etkinleştirdikten sonra Reelo'yi kapatıp yeniden açın.",
+		"accessibilityMissing": "Erişilebilirlik izni hâlâ eksik. Sistem Ayarları tekrar açıldı. İzni verin, ardından kaydetmeden önce Reelo'yi kapatıp yeniden açın.",
 		"selectSource": "Lütfen kaydetmek için bir kaynak seçin",
 		"systemAudioUnavailable": "Bu kaynak için sistem sesi kullanılamıyor. Kayıt, sistem sesi olmadan devam edecek.",
 		"microphoneDenied": "Mikrofon erişimi reddedildi. Kayıt, mikrofon sesi olmadan devam edecek.",
@@ -93,7 +93,7 @@
 	"updateToast": {
 		"availableTitle": "Güncelleme mevcut",
 		"experimentalAvailableTitle": "Deneysel güncelleme mevcut",
-		"experimentalDescription": "Deneysel güncellemelere katıldınız; bu sayede Recordly'nin en son sürümünü genel kullanıma sunulmadan önce test edebilirsiniz.",
+		"experimentalDescription": "Deneysel güncellemelere katıldınız; bu sayede Reelo'nin en son sürümünü genel kullanıma sunulmadan önce test edebilirsiniz.",
 		"downloadingTitle": "Güncellemeniz indiriliyor",
 		"readyTitle": "Yeniden başlatmaya hazır",
 		"checkErrorTitle": "Güncellemeler kontrol edilemedi",

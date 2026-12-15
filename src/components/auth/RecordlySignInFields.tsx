@@ -322,7 +322,7 @@ export function RecordlySignInFields({
 							failed:
 								labels.botFailed ?? "The security check couldn’t load. Try again.",
 							retry: labels.botRetry ?? "Try again",
-							title: labels.botTitle ?? "Recordly security check",
+							title: labels.botTitle ?? "Reelo security check",
 						}}
 					/>
 				)}

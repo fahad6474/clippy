@@ -54,7 +54,7 @@
 	"encodingUnsupported": "Videocodering wordt niet ondersteund op dit systeem. Codec {{codec}} geprobeerd met {{fps}} FPS tot {{width}}x{{height}}.",
 	"resolutionUnsupported": "Dit systeem kan {{width}} × {{height}} met {{fps}} FPS niet exporteren. Kies een lagere resolutie of beeldsnelheid.",
 	"accessDenied": "Toegang tot dit bestand geweigerd",
-	"accessDeniedDescription": "Controleer de bestandsrechten en geef Recordly toegang tot de map. Probeer het daarna opnieuw.",
+	"accessDeniedDescription": "Controleer de bestandsrechten en geef Reelo toegang tot de map. Probeer het daarna opnieuw.",
 	"recordingUnavailable": "De opname van het project is niet beschikbaar",
 	"recordingUnavailableDescription": "Zoek de oorspronkelijke opname om deze opnieuw te koppelen zonder je bewerkingen te verliezen, of sluit de schijf opnieuw aan en probeer het nogmaals.",
 	"fileUnavailable": "Dit bestand is niet beschikbaar",

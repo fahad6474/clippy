@@ -71,7 +71,7 @@ test("upgrade stays secondary and project titles open or select the recording", 
 	await expect(home.getByText("Local only", { exact: true })).toBeVisible();
 	await expect(home.getByRole("button", { name: "Shared links", exact: true })).toBeVisible();
 	await expect(home.getByRole("button", { name: "Open raw folder", exact: true })).toHaveCount(0);
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	await expect(menu.getByRole("button", { name: "Open raw folder", exact: true })).toBeVisible();
 	await page.keyboard.press("Escape");

@@ -62,7 +62,7 @@ test("comment-loading failures do not masquerade as an empty conversation", asyn
 });
 
 test("public names never fall back to a private email address", () => {
-	assert.equal(commentDisplayName({ email: "private@example.test" }), "Recordly member");
+	assert.equal(commentDisplayName({ email: "private@example.test" }), "Reelo member");
 	assert.equal(commentDisplayName({ full_name: " Alex ", name: "Other" }), "Alex");
 	assert.equal(commentDisplayName({ name: "A".repeat(120) }).length, 100);
 });

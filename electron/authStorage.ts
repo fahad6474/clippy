@@ -63,7 +63,7 @@ function assertTrustedRenderer(event: IpcMainInvokeEvent): void {
 			return candidate.origin === base.origin && candidate.pathname === base.pathname;
 		})
 	) {
-		throw new Error("Authentication storage is only available to Recordly.");
+		throw new Error("Authentication storage is only available to Reelo.");
 	}
 }
 

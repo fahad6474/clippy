@@ -26,7 +26,7 @@ test("upgrade modal explains shared video quality", async ({ page }, testInfo) =
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false });
 	await page.goto("/tests/ui/billing-usage.html");
 	await page.getByRole("button", { name: "Open test pricing", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Recordly Plus" });
+	const dialog = page.getByRole("dialog", { name: "Reelo Plus" });
 	await expect(
 		dialog
 			.getByRole("list", { name: "Your Plus benefits" })

@@ -1,10 +1,10 @@
-Sign-in method added to Recordly
+Sign-in method added to Reelo
 
-{{ .Provider }} was linked to your Recordly account.
+{{ .Provider }} was linked to your Reelo account.
 
 If you didn't make this change, contact support immediately.
 
-This is a security notification for your Recordly account.
+This is a security notification for your Reelo account.
 
 Contact support: support@recordly.dev
 Privacy: https://videos.recordly.dev/privacy

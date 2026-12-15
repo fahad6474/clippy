@@ -7,7 +7,7 @@ export function commentProfileName(metadata: Record<string, unknown> = {}) {
 }
 
 export function commentDisplayName(metadata: Record<string, unknown> = {}) {
-	return commentProfileName(metadata) || "Recordly member";
+	return commentProfileName(metadata) || "Reelo member";
 }
 
 const returnKey = "recordly-comment-return";

@@ -2,14 +2,14 @@ import { RecordlyLegalDocument as Legal } from "./RecordlyLegalDocument";
 
 export const termsTitle = "Terms of service";
 export const termsDescription =
-	"The terms for Recordly accounts, cloud sharing and Plus subscriptions.";
+	"The terms for Reelo accounts, cloud sharing and Plus subscriptions.";
 
 export default function TermsOfService() {
 	return (
 		<Legal title={termsTitle} description={termsDescription}>
 			<h2>1. Scope and agreement</h2>
 			<p>
-				These terms govern the hosted Recordly services provided by Recordly. Read them
+				These terms govern the hosted Reelo services provided by Reelo. Read them
 				together with the <a href="/privacy">privacy policy</a> and{" "}
 				<a href="/billing">billing and refund policy</a> before using a hosted account or
 				purchasing Cloud. The open-source desktop software remains governed by its
@@ -20,14 +20,14 @@ export default function TermsOfService() {
 				You must have the authority and legal capacity to agree to these terms. If you need
 				a parent’s or guardian’s permission under applicable law, involve them before using
 				a hosted account. A paid subscription must be purchased by someone authorised to
-				enter the payment agreement. If you use Recordly for an organisation, you must be
+				enter the payment agreement. If you use Reelo for an organisation, you must be
 				authorised to act for it.
 			</p>
 			<h2>2. Your account</h2>
 			<p>
 				Provide accurate account information, protect your sign-in methods and tell us if
 				your account appears compromised. Account features and paid access are linked to
-				your verified Recordly account, not a particular installation or a matching checkout
+				your verified Reelo account, not a particular installation or a matching checkout
 				email address. Do not share another person’s credentials, impersonate someone or try
 				to access another account’s private library.
 			</p>
@@ -50,7 +50,7 @@ export default function TermsOfService() {
 				Anyone who obtains an unprotected sharing link may be able to watch and redistribute
 				it. Password protection adds an access check but cannot prevent an authorised viewer
 				from copying content. Do not treat a public link as confidential storage. The
-				service hosts published media; it is not a backup service for editable Recordly
+				service hosts published media; it is not a backup service for editable Reelo
 				projects. Keep your own copies of important work.
 			</p>
 			<h2>5. Free and Plus services</h2>
@@ -65,10 +65,10 @@ export default function TermsOfService() {
 				Reserved and incomplete uploads may count toward capacity.
 			</p>
 			<p>
-				<strong>Desktop licences.</strong> You may use the official Recordly 2.0 desktop
+				<strong>Desktop licences.</strong> You may use the official Reelo 2.0 desktop
 				binary for personal, non-commercial purposes free of charge. Each person using it
-				commercially must be covered by an active Recordly Plus subscription. The licence
-				accompanying that build governs its use. Recordly’s published source code and
+				commercially must be covered by an active Reelo Plus subscription. The licence
+				accompanying that build governs its use. Reelo’s published source code and
 				self-built versions remain available under GNU AGPLv3, which permits commercial
 				use without Plus. Previously released AGPL builds retain their existing licence.
 			</p>
@@ -97,13 +97,13 @@ export default function TermsOfService() {
 			<h2>6. Prices, renewals and cancellation</h2>
 			<p>
 				Plus is a recurring subscription. Current pricing and any promotional offers appear
-				in Recordly. Checkout displays the amount, currency, interval and any applicable
+				in Reelo. Checkout displays the amount, currency, interval and any applicable
 				taxes before you pay. Your payment provider or bank may apply currency-conversion
 				fees.
 			</p>
 			<p>
 				Your subscription renews automatically at its stated interval until cancelled. Use{" "}
-				<strong>Manage subscription</strong> in Recordly to access Stripe’s billing portal.
+				<strong>Manage subscription</strong> in Reelo to access Stripe’s billing portal.
 				A normal cancellation stops renewal and keeps paid access until the end of the
 				current paid period. Uninstalling the app, signing out or deleting a recording does
 				not cancel billing. See <a href="/billing">billing and refunds</a> for further
@@ -118,7 +118,7 @@ export default function TermsOfService() {
 			<h2>7. Acceptable use</h2>
 			<p>
 				You are responsible for the content you upload, store or share, including its
-				legality and any rights, permissions and consents you need. Recordly provides
+				legality and any rights, permissions and consents you need. Reelo provides
 				hosting and sharing tools. Any review of an individual recording is limited to the
 				circumstances described in our <a href="/privacy">privacy policy</a>. Our
 				obligations under applicable law continue to apply.

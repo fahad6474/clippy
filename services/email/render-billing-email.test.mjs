@@ -5,8 +5,8 @@ import { renderBillingEmail } from "./render-billing-email.mjs";
 
 const catalog = JSON.parse(fs.readFileSync(new URL("./billing/catalog.json", import.meta.url)));
 const values = {
-	PlanName: "Recordly Plus",
-	PreviousPlan: "Recordly Free",
+	PlanName: "Reelo Plus",
+	PreviousPlan: "Reelo Free",
 	Amount: "US$15.00",
 	IntroAmount: "US$9.00",
 	Interval: "month",

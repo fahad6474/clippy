@@ -24,7 +24,7 @@ export function buildEmailHtml(item) {
 	const footer =
 		item.footer ??
 		(item.category === "Security"
-			? "This is a security notification for your Recordly account."
+			? "This is a security notification for your Reelo account."
 			: item.id === "reauth"
 				? "If you didn't request this code, contact support."
 				: item.id === "invite"
@@ -71,7 +71,7 @@ export function buildEmailHtml(item) {
       <!--[if mso]><table role="presentation" width="560"><tr><td align="center"><![endif]-->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:560px; margin:0 auto;">
         <tr><td align="center" style="padding:0;">
-          <h1 class="email-heading email-text" aria-label="${escapeHtml(item.heading)} Recordly" style="margin:0 0 16px; color:${light.foreground}; font-size:33px; line-height:40px; font-weight:500; letter-spacing:-1.1px;">${escapeHtml(item.heading)} <span class="email-title-brand" style="display:inline-block; white-space:nowrap;"><img src="${assets}/recordly-mark-v1.png" width="35" height="35" alt="" style="display:inline-block; width:1.05em; height:1.05em; margin:0 7px 0 0; border:0; vertical-align:-0.15em;">Recordly</span></h1>
+          <h1 class="email-heading email-text" aria-label="${escapeHtml(item.heading)} Reelo" style="margin:0 0 16px; color:${light.foreground}; font-size:33px; line-height:40px; font-weight:500; letter-spacing:-1.1px;">${escapeHtml(item.heading)} <span class="email-title-brand" style="display:inline-block; white-space:nowrap;"><img src="${assets}/recordly-mark-v1.png" width="35" height="35" alt="" style="display:inline-block; width:1.05em; height:1.05em; margin:0 7px 0 0; border:0; vertical-align:-0.15em;">Reelo</span></h1>
           <p class="email-intro email-muted" style="margin:0; color:${light.muted}; font-size:15px; line-height:24px; overflow-wrap:anywhere;">${escapeHtml(item.message)}</p>
         </td></tr>
         ${item.facts?.length ? `<tr><td style="padding:24px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;">${item.facts.map(([label, value]) => `<tr><td class="email-muted" style="padding:5px 12px 5px 0; color:${light.muted}; font-size:14px; line-height:22px; vertical-align:top;">${escapeHtml(label)}</td><td class="email-text" align="right" style="padding:5px 0; color:${light.foreground}; font-size:14px; line-height:22px; overflow-wrap:anywhere;">${escapeHtml(value)}</td></tr>`).join("")}</table></td></tr>\n        ` : ""}${content ? `<tr><td align="center" style="padding:28px 0 0;">${content}</td></tr>` : ""}
@@ -102,7 +102,7 @@ export function buildEmailText(item) {
 	const footer =
 		item.footer ??
 		(item.category === "Security"
-			? "This is a security notification for your Recordly account."
+			? "This is a security notification for your Reelo account."
 			: item.id === "reauth"
 				? "If you didn't request this code, contact support."
 				: item.id === "invite"
@@ -110,7 +110,7 @@ export function buildEmailText(item) {
 					: "Didn't request this? You can safely ignore this email.");
 	return (
 		[
-			`${item.heading} Recordly`,
+			`${item.heading} Reelo`,
 			item.message,
 			item.facts?.map(([label, value]) => `${label}: ${value}`).join("\n"),
 			item.code ? "{{ .Token }}" : "",

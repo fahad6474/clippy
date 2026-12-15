@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { installDesktopBridge } from "./bridge";
 import { productionTest as test } from "./production";
 
-const frameSelector = 'iframe[title="Recordly security check"]';
+const frameSelector = 'iframe[title="Reelo security check"]';
 const submit = (page: Page) => page.locator('[data-signin-form] button[type="submit"]');
 
 // Emit only from a test-owned frame. No real CAPTCHA provider or email is used.
@@ -310,7 +310,7 @@ test("password sign-in also starts its check on submit and forwards the verified
 	expect((await request).postDataJSON().gotrue_meta_security.captcha_token).toBe(
 		"password-token",
 	);
-	await expect(page.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Allow Reelo to record" })).toBeVisible();
 });
 
 test("a rejected password stays available for a protected retry without retyping", async ({
@@ -340,7 +340,7 @@ test("a rejected password stays available for a protected retry without retyping
 	const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/auth/v1/token");
 	await emitFrameEvent(page, "verified", "retry-password-token");
 	expect((await request).postDataJSON().password).toBe("test-only-password");
-	await expect(page.getByRole("heading", { name: "Allow Recordly to record" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Allow Reelo to record" })).toBeVisible();
 });
 
 test("resending starts a fresh check only after its button is clicked", async ({ page }) => {

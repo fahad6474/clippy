@@ -13,7 +13,7 @@ async function open(page: import("@playwright/test").Page) {
 		frame.getByRole("dialog", { name: "Projects dashboard", exact: true }),
 	).toBeVisible();
 	await expect(
-		frame.getByRole("heading", { name: "A faster Recordly is here", exact: true }),
+		frame.getByRole("heading", { name: "A faster Reelo is here", exact: true }),
 	).toBeVisible();
 	return { frame, errors };
 }
@@ -43,11 +43,11 @@ test("header banner automatically previews real editor and notification uses Her
 	const { frame, errors } = await open(page);
 	await page.getByLabel("Placement", { exact: true }).selectOption("banner");
 	await expect(page.getByLabel("View", { exact: true })).toHaveValue("editor");
-	await expect(frame.getByText("A faster Recordly is here", { exact: true })).toBeVisible();
+	await expect(frame.getByText("A faster Reelo is here", { exact: true })).toBeVisible();
 	await expect(frame.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
 	await page.screenshot({ path: "/tmp/recordly-studio-banner.png" });
 	await page.getByLabel("Placement", { exact: true }).selectOption("notification");
-	await expect(frame.getByText("A faster Recordly is here", { exact: true })).toBeVisible();
+	await expect(frame.getByText("A faster Reelo is here", { exact: true })).toBeVisible();
 	expect(errors).toEqual([]);
 });
 test("image uploads render in dashboard and export a public path, not temporary URL", async ({
@@ -78,7 +78,7 @@ test("full-size window receives draft and live changes", async ({ page }) => {
 	const popupPromise = page.waitForEvent("popup");
 	await page.getByRole("button", { name: "Open full size" }).click();
 	const popup = await popupPromise;
-	await expect(popup.getByRole("heading", { name: "A faster Recordly is here" })).toBeVisible();
+	await expect(popup.getByRole("heading", { name: "A faster Reelo is here" })).toBeVisible();
 	await page.getByLabel("Title", { exact: true }).fill("Full-size live edit");
 	await expect(popup.getByRole("heading", { name: "Full-size live edit" })).toBeVisible();
 	await popup.close();

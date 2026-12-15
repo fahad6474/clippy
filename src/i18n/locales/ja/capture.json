@@ -31,7 +31,7 @@
 	"screens": "画面",
 	"windows": "ウィンドウ",
 	"refresh": "更新",
-	"updateLabel": "Recordly のアップデート",
+	"updateLabel": "Reelo のアップデート",
 	"downloadingUpdate": "アップデートをダウンロード中",
 	"transferred": "{{total}} 中 {{transferred}}",
 	"speed": "{{speed}}/s",

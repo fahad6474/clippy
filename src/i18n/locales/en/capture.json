@@ -31,7 +31,7 @@
 	"screens": "Screens",
 	"windows": "Windows",
 	"refresh": "Refresh",
-	"updateLabel": "Recordly update",
+	"updateLabel": "Reelo update",
 	"downloadingUpdate": "Downloading update",
 	"transferred": "{{transferred}} of {{total}}",
 	"speed": "{{speed}}/s",

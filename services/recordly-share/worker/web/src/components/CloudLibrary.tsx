@@ -221,7 +221,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 		return (
 			<div className="space-y-2 p-4 text-sm">
 				{loading ? (
-					<Spinner size="sm" aria-label="Checking Recordly account" />
+					<Spinner size="sm" aria-label="Checking Reelo account" />
 				) : session && !session.user.is_anonymous && session.user.email_confirmed_at ? (
 					<>
 						{client && (
@@ -246,8 +246,8 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 					<>
 						<p>
 							{commentAccount.canComment
-								? "Sign in with your Recordly account to comment."
-								: "Sign in with your Recordly account to manage your comments."}
+								? "Sign in with your Reelo account to comment."
+								: "Sign in with your Reelo account to manage your comments."}
 						</p>
 						<Button size="sm" onPress={() => setSignInOpen(true)}>
 							Sign in or create account
@@ -329,7 +329,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 												className="size-12 rounded-xl"
 											/>
 											<Modal.Heading className="cloud-auth-heading">
-												Recordly
+												Reelo
 											</Modal.Heading>
 										</div>
 										<p className="text-balance text-sm leading-relaxed">

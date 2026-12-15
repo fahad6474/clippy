@@ -155,7 +155,7 @@ describe("background updates", () => {
 		expect(updater.installDownloadedUpdateNow(send)).toEqual({ success: true });
 		expect(mocks.install).toHaveBeenCalledExactlyOnceWith(...installerArgs);
 	});
-	it("prepares Windows updates before asking Recordly to quit", async () => {
+	it("prepares Windows updates before asking Reelo to quit", async () => {
 		Object.defineProperty(process, "platform", { value: "win32" });
 		const { updater, autoUpdater, send } = await setup(false);
 		autoUpdater.emit("update-available", { version: "1.5.0" });

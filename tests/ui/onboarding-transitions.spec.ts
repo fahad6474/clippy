@@ -26,7 +26,7 @@ for (const [width, height] of [
 				};
 			});
 			await page.goto("/?windowType=onboarding&onboardingPreview=1");
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			const artwork = tour.locator("[data-onboarding-artwork]");
 			await expect
 				.poll(() =>

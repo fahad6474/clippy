@@ -22,7 +22,7 @@
 	"authNoUrl": "Der Anbieter hat keine Anmelde-URL zurückgegeben. Versuche es erneut.",
 	"authOpenError": "Die Anmeldeseite konnte nicht geöffnet werden. Versuche es erneut.",
 	"authInsecure": "Der Anbieter hat keinen sicheren Anmeldevorgang zurückgegeben. Versuche es erneut.",
-	"authNewLink": "Fordere in Recordly einen neuen Anmeldelink an und öffne ihn auf diesem Computer.",
+	"authNewLink": "Fordere in Reelo einen neuen Anmeldelink an und öffne ihn auf diesem Computer.",
 	"authInvalidVerifier": "Ungültige Anmeldeprüfung. Fordere einen neuen Anmeldelink an.",
 	"profileFailure": "Dein Profil konnte nicht aktualisiert werden. Versuche es erneut.",
 	"emailChangeFailure": "Deine E-Mail-Adresse konnte nicht geändert werden. Versuche es erneut.",

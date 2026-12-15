@@ -1,6 +1,6 @@
-Sign in to Recordly
+Sign in to Reelo
 
-Enter this code into Recordly. Don't share this with anyone.
+Enter this code into Reelo. Don't share this with anyone.
 
 {{ .Token }}
 

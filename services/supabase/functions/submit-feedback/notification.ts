@@ -22,9 +22,9 @@ export async function sendFeedbackNotification(
 	};
 	const details = `${title}\nCategory: ${subject}${replyEmail ? `\nReply email: ${replyEmail}` : ""}`;
 	const body = JSON.stringify({
-		from: "Recordly Feedback <feedback@auth.recordly.dev>",
+		from: "Reelo Feedback <feedback@auth.recordly.dev>",
 		to: ["support@recordly.dev"],
-		subject: "New Recordly feedback",
+		subject: "New Reelo feedback",
 		text: `${details}\n\n${message}\n\nReport ID: ${id}`,
 		...(replyEmail ? { reply_to: [replyEmail] } : {}),
 	});

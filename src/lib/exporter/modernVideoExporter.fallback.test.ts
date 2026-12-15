@@ -589,7 +589,7 @@ describe("ModernVideoExporter native fallback routing", () => {
 		expect(report).toContain("Failure code: VIDEO_DECODE_ENCODING_ERROR");
 		expect(report).toContain("Failure stage: Input video decoding");
 		expect(report).toContain("Output: 1200x570 @ 60 FPS; 8.00 Mbps; mode=default");
-		expect(report).toContain("Recordly version: 1.4.0");
+		expect(report).toContain("Reelo version: 1.4.0");
 		expect(report).toContain(
 			"Browser user agent (compatibility string): RecordlyTest/1.0 Electron/43.1.0",
 		);

@@ -60,7 +60,7 @@ async function openUpgrade(page: Page, yearly = false) {
 	);
 	await page.goto("/tests/ui/billing-usage.html");
 	await page.getByRole("button", { name: "Open test pricing", exact: true }).click();
-	const dialog = page.getByRole("dialog", { name: "Recordly Plus", exact: true });
+	const dialog = page.getByRole("dialog", { name: "Reelo Plus", exact: true });
 	await expect(page.getByTestId("verified-plan")).toHaveText("free");
 	await expect(
 		dialog.getByRole("button", { name: "Continue to checkout", exact: true }),
@@ -103,7 +103,7 @@ for (const viewport of [
 		await expect(benefits).toBeVisible();
 		await expect(benefits).toHaveCSS("font-family", /^Inter,/);
 		await expect(dialog.locator(".split-upgrade-benefits li")).toHaveText([
-			"Use Recordly for commercial projects",
+			"Use Reelo for commercial projects",
 			"Unlimited links with 1080p playback",
 			"Store everything on the cloud",
 		]);
@@ -126,7 +126,7 @@ for (const viewport of [
 			"color",
 			await period.evaluate((el) => getComputedStyle(el).color),
 		);
-		await expect(dialog.getByText("Early bird price ends with Recordly 2.0")).toHaveCount(0);
+		await expect(dialog.getByText("Early bird price ends with Reelo 2.0")).toHaveCount(0);
 		const trust = dialog.getByText("Cancel anytime · Secure checkout by Stripe", {
 			exact: true,
 		});

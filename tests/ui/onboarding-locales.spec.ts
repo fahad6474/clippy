@@ -34,7 +34,7 @@ for (const locale of SUPPORTED_LOCALES) {
 		await expect(dialog).toBeVisible({ timeout: 15000 });
 		await expect(page.locator("html")).toHaveAttribute("lang", locale);
 		await expect(dialog.getByRole("heading")).toHaveText(
-			messages.welcomeTitle.replace("{{brand}}", "Recordly"),
+			messages.welcomeTitle.replace("{{brand}}", "Reelo"),
 		);
 		await expect(dialog.locator(".onboarding-header .description")).toHaveCount(0);
 		await expect(
@@ -58,7 +58,7 @@ for (const locale of SUPPORTED_LOCALES) {
 		).toBeDisabled();
 		await dialog.getByRole("button", { name: messages.continueAsGuest, exact: true }).click();
 		await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
-			messages.allowTitle.replace("{{brand}}", "Recordly"),
+			messages.allowTitle.replace("{{brand}}", "Reelo"),
 		);
 		await expect(dialog.getByText(messages.screenDescription, { exact: true })).toBeVisible();
 		await expect(

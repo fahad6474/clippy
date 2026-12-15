@@ -31,7 +31,7 @@
 	"screens": "螢幕",
 	"windows": "視窗",
 	"refresh": "重新整理",
-	"updateLabel": "Recordly 更新",
+	"updateLabel": "Reelo 更新",
 	"downloadingUpdate": "正在下載更新",
 	"transferred": "{{transferred}} / {{total}}",
 	"speed": "{{speed}}/秒",

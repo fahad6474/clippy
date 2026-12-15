@@ -156,5 +156,5 @@ export function reserveInstanceSession(userDataPath: string, primarySessionPath:
 			},
 		};
 	}
-	throw new Error("No free Recordly session profile is available.");
+	throw new Error("No free Reelo session profile is available.");
 }

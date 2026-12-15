@@ -169,7 +169,7 @@ export function getLightningErrorGuidance(
 			);
 		}
 		guidance.add(
-			"The input video decoder failed before Recordly could finish rendering the source frames.",
+			"The input video decoder failed before Reelo could finish rendering the source frames.",
 		);
 		guidance.add(
 			"If only this recording fails, remux or convert it to a standard H.264 MP4; the source may contain a damaged or unsupported frame.",
@@ -242,7 +242,7 @@ export function buildLightningExportError(session: Session, hooks: Hooks, error:
 	];
 
 	if (session.metrics.runtimeDiagnostics.appVersion) {
-		lines.push(`Recordly version: ${session.metrics.runtimeDiagnostics.appVersion}`);
+		lines.push(`Reelo version: ${session.metrics.runtimeDiagnostics.appVersion}`);
 	}
 	const { runtime, hardware, userAgent, runtimeInfoStatus } = session.metrics.runtimeDiagnostics;
 	if (runtime) {

@@ -3,7 +3,7 @@ import { installDesktopBridge, installDesktopBridgeOverrides } from "./bridge";
 
 for (const colorScheme of ["light", "dark"] as const) {
 	for (const permission of ["screen", "accessibility"] as const) {
-		test(`permission accessory uses Recordly components and the ${permission} label (${colorScheme})`, async ({
+		test(`permission accessory uses Reelo components and the ${permission} label (${colorScheme})`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width: 368, height: 264 });
@@ -25,7 +25,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 				page.getByRole("heading", { name: "Drag to System Settings", exact: true }),
 			).toBeVisible();
 			const dragButton = page.getByRole("button", {
-				name: `Drag Recordly ${name} to System Settings`,
+				name: `Drag Reelo ${name} to System Settings`,
 				exact: true,
 			});
 			await expect(dragButton).toBeVisible();

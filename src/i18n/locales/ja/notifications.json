@@ -54,7 +54,7 @@
 	"encodingUnsupported": "このシステムは動画のエンコードに対応していません。コーデック{{codec}}、{{fps}} FPS、最大{{width}}x{{height}}で試行しました。",
 	"resolutionUnsupported": "このシステムでは{{width}} × {{height}}、{{fps}} FPSで書き出せません。解像度またはフレームレートを下げてください。",
 	"accessDenied": "このファイルへのアクセスが拒否されました",
-	"accessDeniedDescription": "ファイルのアクセス権を確認し、Recordlyにフォルダへのアクセスを許可してから、もう一度お試しください。",
+	"accessDeniedDescription": "ファイルのアクセス権を確認し、Reeloにフォルダへのアクセスを許可してから、もう一度お試しください。",
 	"recordingUnavailable": "プロジェクトの録画を利用できません",
 	"recordingUnavailableDescription": "元の録画を探して編集内容を失わずに再接続するか、録画のあるドライブを再接続してお試しください。",
 	"fileUnavailable": "このファイルを利用できません",

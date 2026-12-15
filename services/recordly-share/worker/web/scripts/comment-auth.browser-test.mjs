@@ -194,7 +194,7 @@ try {
 				memberNames.set(requestOwner, user.user_metadata.full_name);
 			const postingAccount = {
 				id: requestOwner,
-				name: memberNames.get(requestOwner) || "Recordly member",
+				name: memberNames.get(requestOwner) || "Reelo member",
 			};
 			postRequests.push({ owner: requestOwner, ...route.request().postDataJSON() });
 			if (postGate) await postGate;
@@ -216,12 +216,12 @@ try {
 		return route.fulfill({ status: 404, body: "" });
 	});
 	await page.goto(`${base}/share`);
-	await expect(page.getByText("Sign in with your Recordly account to comment.")).toBeVisible();
+	await expect(page.getByText("Sign in with your Reelo account to comment.")).toBeVisible();
 	await expect(page.getByLabel("Comment", { exact: true })).toBeHidden();
 	await expect(page.getByRole("heading", { name: video.title })).toBeVisible();
 	await page.screenshot({ animations: "disabled", path: `${outputDir}/desktop-guest.png` });
 	await page.getByRole("button", { name: "Sign in or create account" }).click();
-	const dialog = page.getByRole("dialog", { name: "Sign in to Recordly" });
+	const dialog = page.getByRole("dialog", { name: "Sign in to Reelo" });
 	await expect(dialog).toBeVisible();
 	await page.screenshot({ animations: "disabled", path: `${outputDir}/desktop-signin.png` });
 	await page.setViewportSize({ width: 390, height: 844 });

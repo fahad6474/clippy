@@ -83,7 +83,7 @@ test("a crashed view can still send its error logs", async ({ page }) => {
 		});
 	});
 	await page.goto("/tests/ui/export-error-report.html?crash");
-	await expect(page.getByRole("heading", { name: "Recordly ran into a problem" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Reelo ran into a problem" })).toBeVisible();
 	await page.getByRole("button", { name: "Report Error", exact: true }).click();
 	await expect(page.getByRole("button", { name: "Report sent", exact: true })).toBeDisabled();
 	expect(report.context).toBe("application-crash");

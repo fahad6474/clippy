@@ -38,7 +38,7 @@ for (const width of [390, 760]) {
 			};
 		});
 		await page.goto("/?windowType=onboarding&onboardingPreview=1");
-		const onboarding = page.getByRole("dialog", { name: "Welcome to Recordly" });
+		const onboarding = page.getByRole("dialog", { name: "Welcome to Reelo" });
 		const next = onboarding.getByRole("button", { name: "Next", exact: true });
 		const start = onboarding.getByRole("button", { name: "Start recording", exact: true });
 		await expect(next).toBeVisible({ timeout: 30000 });
@@ -77,7 +77,7 @@ for (const width of [390, 760]) {
 		await expect(start).toBeDisabled();
 		await expect(onboarding.getByText(/^If the drag panel doesn't appear/)).toHaveCount(0);
 		await expect(page.getByRole("dialog")).toHaveCount(1);
-		await expect(page.getByText("Drop Recordly here to add it.")).toHaveCount(0);
+		await expect(page.getByText("Drop Reelo here to add it.")).toHaveCount(0);
 		await expect(onboarding.getByRole("status", { name: /Allowed/ })).toHaveCount(0);
 		await onboarding.screenshot({
 			path: test.info().outputPath(`native-permission-preview-${width}.png`),
@@ -101,7 +101,7 @@ test("dev simulation resets granted rows and uses their normal Allow buttons", a
 	});
 	await page.clock.install();
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const onboarding = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const onboarding = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const next = onboarding.getByRole("button", { name: "Next", exact: true });
 	const start = onboarding.getByRole("button", { name: "Start recording", exact: true });
 	await next.click();

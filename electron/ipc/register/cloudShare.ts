@@ -269,7 +269,7 @@ export function registerCloudShareHandlers() {
 				const endpoint = normalizeCloudEndpoint(input?.endpoint);
 				const token = typeof input.token === "string" ? input.token.trim() : "";
 				if (!validUploadToken(token))
-					throw new Error("Sign in to Recordly before creating a shared link.");
+					throw new Error("Sign in to Reelo before creating a shared link.");
 				uploadId =
 					typeof input.uploadId === "string" && /^[a-f0-9-]{36}$/i.test(input.uploadId)
 						? input.uploadId
@@ -302,7 +302,7 @@ export function registerCloudShareHandlers() {
 				const isRecordlyExport =
 					isOwnedExportPath(requestedPath) || isOwnedExportPath(resolvedPath);
 				if (!isRecordlyExport && !isAllowedLocalReadPath(resolvedPath)) {
-					throw new Error("This file is outside Recordly's approved media locations.");
+					throw new Error("This file is outside Reelo's approved media locations.");
 				}
 				const stat = await fs.stat(resolvedPath);
 				if (!stat.isFile()) throw new Error("The exported video could not be found.");

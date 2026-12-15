@@ -1,4 +1,4 @@
-/* Recordly frame presets: a viewport-bounded form and three-column radio grid.
+/* Reelo frame presets: a viewport-bounded form and three-column radio grid.
    Geometry follows the picker component; colors and focus use app theme tokens. */
 .aspect-ratio-picker {
 	inline-size: 20rem;

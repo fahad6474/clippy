@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Recordly",
-		"editorTitle": "Редактор Recordly",
+		"name": "Reelo",
+		"editorTitle": "Редактор Reelo",
 		"subtitle": "Запись экрана и редактирование видео",
 		"language": "Язык",
 		"manageRecordings": "Открыть папку с записями"
@@ -36,7 +36,7 @@
 		"send": "Отправить отзыв",
 		"allowReply": "Ответить на мой отзыв (передать адрес почты)",
 		"sentTitle": "Запрос в поддержку отправлен",
-		"sentDescription": "Ваш запрос зарегистрирован в Recordly.",
+		"sentDescription": "Ваш запрос зарегистрирован в Reelo.",
 		"replyConfirmation": "Я напишу вам с адреса {{senderEmail}}.",
 		"replyUnavailable": "Не удалось передать ваш адрес электронной почты.",
 		"signInRequired": "Войдите, чтобы отправить отзыв.",

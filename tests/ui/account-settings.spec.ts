@@ -48,7 +48,7 @@ test("account settings save the Supabase profile and share it with the dashboard
 	const dashboard = page.getByRole("dialog", { name: "Projects dashboard", exact: true });
 	await expect(
 		dashboard
-			.getByRole("button", { name: "Recordly account", exact: true })
+			.getByRole("button", { name: "Reelo account", exact: true })
 			.locator('[aria-label="Jordan Chen"]'),
 	).toBeVisible();
 	await page.reload();
@@ -61,7 +61,7 @@ test("account settings save the Supabase profile and share it with the dashboard
 		.getByRole("button", { name: "Close", exact: true })
 		.click();
 	await page.getByRole("button", { name: "Home", exact: true }).click();
-	await dashboard.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await dashboard.getByRole("button", { name: "Reelo account", exact: true }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })
 		.getByRole("button", { name: "Settings", exact: true })
@@ -165,7 +165,7 @@ productionTest(
 		await account.getByRole("button", { name: "Sign out of all devices", exact: true }).click();
 		expect(new URL((await logout).url()).searchParams.get("scope")).toBe("global");
 		// Sign-in is optional, so signing out returns to the editor instead of a welcome gate.
-		await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+		await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 		await expect(account.getByText("Sign in to manage your account.")).toBeVisible();
 	},
 );

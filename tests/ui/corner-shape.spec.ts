@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { installDesktopBridge } from "./bridge";
 
-test("Recordly uses squircle corners for surfaces and respects explicit round controls", async ({
+test("Reelo uses squircle corners for surfaces and respects explicit round controls", async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const popup = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const popup = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(popup).toBeVisible();
 	const artwork = popup.locator("[data-onboarding-artwork]");
 	await expect(artwork).toHaveCSS("corner-top-left-shape", /^(squircle|superellipse\(2\))$/);

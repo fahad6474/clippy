@@ -3,13 +3,13 @@ import { ArrowLeft, DotsSixVertical } from "@phosphor-icons/react";
 import { useState } from "react";
 import { RecordlyMark } from "@/components/ui/RecordlyMark";
 
-/** The native helper only follows Settings; Recordly renders the actual UI. */
+/** The native helper only follows Settings; Reelo renders the actual UI. */
 export default function PermissionAccessoryWindow() {
 	const permission =
 		new URLSearchParams(window.location.search).get("permission") === "screen"
 			? "Screen Recording"
 			: "Accessibility";
-	const applicationLabel = `Recordly ${permission}`;
+	const applicationLabel = `Reelo ${permission}`;
 	const [error, setError] = useState(false);
 	return (
 		<div className="h-screen w-screen p-2">
@@ -60,7 +60,7 @@ export default function PermissionAccessoryWindow() {
 					</Button>
 				</div>
 				<p className="text-xs leading-relaxed text-muted">
-					Drag the Recordly icon into the {permission} list above, then turn it on.
+					Drag the Reelo icon into the {permission} list above, then turn it on.
 				</p>
 				{error && (
 					<p role="alert" className="text-xs text-danger">

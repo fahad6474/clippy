@@ -7,7 +7,7 @@ afterEach(() => setNativeLocale("en"));
 describe("native translation catalogs", () => {
 	it.each(SUPPORTED_LOCALES)("provides dialogs and interpolates safely in %s", (locale) => {
 		setNativeLocale(locale);
-		expect(nativeT("welcome")).toContain("Recordly");
+		expect(nativeT("welcome")).toContain("Reelo");
 		expect(nativeT("saveFailedMessage").length).toBeGreaterThan(10);
 		expect(nativeT("stopTooltip", { source: "$& {{source}}" })).toContain("$& {{source}}");
 		expect(nativeT("versionAvailable", { version: "1.2.3" })).toContain("1.2.3");

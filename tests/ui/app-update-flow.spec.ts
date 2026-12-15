@@ -33,7 +33,7 @@ test("update available stays at the right edge of the editor and Home headers", 
 	const home = page.getByRole("dialog", { name: "Projects dashboard", exact: true });
 	await expect(home).toBeVisible();
 	await expect(home).not.toHaveAttribute("data-entering");
-	await checkPlacement(home.locator(".app-frame-header"), "Recordly account");
+	await checkPlacement(home.locator(".app-frame-header"), "Reelo account");
 	await home.getByRole("button", { name: "Update available", exact: true }).screenshot({
 		path: test.info().outputPath("home-update-button.png"),
 		animations: "disabled",
@@ -44,7 +44,7 @@ test("update available stays at the right edge of the editor and Home headers", 
 	});
 	await home.getByRole("button", { name: "Update available", exact: true }).click();
 	const details = page.getByRole("dialog", { name: "App update", exact: true });
-	await expect(details).toContainText("Recordly 1.4.1 is available.");
+	await expect(details).toContainText("Reelo 1.4.1 is available.");
 	await expect(
 		details.getByRole("button", { name: "Download update", exact: true }),
 	).toBeVisible();
@@ -100,7 +100,7 @@ test("update details retain background progress and show a blocked header restar
 			}),
 		),
 	);
-	await expect(details).toContainText("Recordly 2.0.0 is ready");
+	await expect(details).toContainText("Reelo 2.0.0 is ready");
 	await expect(page.locator("html")).not.toHaveAttribute("data-restart-requested");
 	await page.keyboard.press("Escape");
 	await expect(details).not.toBeVisible();

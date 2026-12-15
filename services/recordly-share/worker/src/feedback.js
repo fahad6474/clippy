@@ -111,7 +111,7 @@ export async function handleComment(request, env, shareCode) {
 
 	// A video password unlocks viewing only; it never grants account identity.
 	const viewer = await commentAccount(request, env);
-	if (!viewer) return errorResponse("Sign in to Recordly to comment", 401);
+	if (!viewer) return errorResponse("Sign in to Reelo to comment", 401);
 
 	const body = await limitedJson(request, 16384);
 	const { timestamp, text } = body;
@@ -216,7 +216,7 @@ export async function handleManageComment(request, env, shareCode, commentId) {
 		return errorResponse("Password required", 401);
 	const viewer = await commentAccount(request, env);
 	if (viewer instanceof Response) return viewer;
-	if (!viewer) return errorResponse("Sign in to Recordly to manage your comments", 401);
+	if (!viewer) return errorResponse("Sign in to Reelo to manage your comments", 401);
 	const authorId = String(viewer.id);
 	const owned = await env.DB.prepare(
 		"SELECT id FROM comments WHERE id = ? AND video_id = ? AND author_id = ?",

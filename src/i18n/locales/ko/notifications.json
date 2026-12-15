@@ -54,7 +54,7 @@
 	"encodingUnsupported": "이 시스템에서는 동영상 인코딩을 지원하지 않습니다. {{width}}x{{height}}까지 {{fps}} FPS로 {{codec}} 코덱을 시도했습니다.",
 	"resolutionUnsupported": "이 시스템에서는 {{width}} × {{height}} 해상도를 {{fps}} FPS로 내보낼 수 없습니다. 해상도나 프레임 속도를 낮추세요.",
 	"accessDenied": "이 파일에 대한 접근이 거부되었습니다",
-	"accessDeniedDescription": "파일 권한을 확인하고 Recordly가 해당 폴더에 접근하도록 허용한 후 다시 시도하세요.",
+	"accessDeniedDescription": "파일 권한을 확인하고 Reelo가 해당 폴더에 접근하도록 허용한 후 다시 시도하세요.",
 	"recordingUnavailable": "프로젝트의 녹화 파일을 사용할 수 없습니다",
 	"recordingUnavailableDescription": "원본 녹화 파일을 찾아 편집 내용을 유지한 채 다시 연결하거나, 해당 드라이브를 다시 연결한 후 시도하세요.",
 	"fileUnavailable": "이 파일을 사용할 수 없습니다",

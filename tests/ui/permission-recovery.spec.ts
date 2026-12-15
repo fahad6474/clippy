@@ -73,7 +73,7 @@ test("a recording permission request opens recovery and can be closed and reopen
 		await permissions.getByRole("button", { name: "Close", exact: true }).click();
 		await expect(page).toHaveURL(/windowType=hud-overlay$/);
 		await expect(permissions).not.toBeVisible();
-		await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).not.toBeVisible();
+		await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).not.toBeVisible();
 	}
 });
 
@@ -121,7 +121,7 @@ for (const standalone of [false, true]) {
 		const permissions = page.getByRole("dialog", { name: "Permissions", exact: true });
 		await expect(permissions).toBeVisible({ timeout: 15000 });
 		await expect(
-			permissions.getByRole("heading", { name: "Allow Recordly to record" }),
+			permissions.getByRole("heading", { name: "Allow Reelo to record" }),
 		).toBeVisible();
 		await expect(
 			permissions.locator("[data-onboarding-artwork] .recordly-banner-preview"),

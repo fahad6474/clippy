@@ -82,7 +82,7 @@ function createDiagnosticLog(filename: string, maxEntries: number, maxAgeMs?: nu
 			try {
 				const directory = app.getPath("logs");
 				await fs.mkdir(directory, { recursive: true });
-				// Multiple Recordly processes can share the same log directory.
+				// Multiple Reelo processes can share the same log directory.
 				release = await lock(logPath(), {
 					realpath: false,
 					retries: { retries: 3, minTimeout: 20, maxTimeout: 80 },

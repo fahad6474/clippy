@@ -22,7 +22,7 @@ describe("recording storage", () => {
 			expect(USER_DATA_PATH).toBe("/test/userData");
 			expect(RECORDINGS_DIR).toBe(
 				store
-					? path.join("/test/videos", "Recordly")
+					? path.join("/test/videos", "Reelo")
 					: path.join("/test/userData", "recordings"),
 			);
 		});

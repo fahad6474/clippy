@@ -63,8 +63,8 @@
 			"checkingTitle": "アップデートを確認中…",
 			"downloadingTitle": "アップデートをダウンロード中…",
 			"errorTitle": "アップデートを確認できませんでした。クリックして再試行してください。",
-			"upToDateTitle": "Recordly {{version}}は最新です。",
-			"availableTitle": "Recordly {{version}}が利用可能です。",
+			"upToDateTitle": "Reelo {{version}}は最新です。",
+			"availableTitle": "Reelo {{version}}が利用可能です。",
 			"availableGenericTitle": "アップデートが利用可能です。"
 		}
 	},
@@ -80,10 +80,10 @@
 		"share": "共有"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "録画を開始するには、Recordlyに画面収録の権限が必要です。システム設定を開きました。権限を有効にしてから、Recordlyを終了して開き直してください。",
-		"screenRecordingMissing": "画面収録の権限がまだありません。システム設定を再度開きました。権限を有効にしてから、録画前にRecordlyを終了して開き直してください。",
-		"accessibilityNeeded": "カーソルの追跡には、Recordlyにアクセシビリティの権限も必要です。システム設定を開きました。権限を有効にしてから、Recordlyを終了して開き直してください。",
-		"accessibilityMissing": "アクセシビリティの権限がまだありません。システム設定を再度開きました。権限を有効にしてから、録画前にRecordlyを終了して開き直してください。",
+		"screenRecordingNeeded": "録画を開始するには、Reeloに画面収録の権限が必要です。システム設定を開きました。権限を有効にしてから、Reeloを終了して開き直してください。",
+		"screenRecordingMissing": "画面収録の権限がまだありません。システム設定を再度開きました。権限を有効にしてから、録画前にReeloを終了して開き直してください。",
+		"accessibilityNeeded": "カーソルの追跡には、Reeloにアクセシビリティの権限も必要です。システム設定を開きました。権限を有効にしてから、Reeloを終了して開き直してください。",
+		"accessibilityMissing": "アクセシビリティの権限がまだありません。システム設定を再度開きました。権限を有効にしてから、録画前にReeloを終了して開き直してください。",
 		"selectSource": "録画対象を選択してください",
 		"systemAudioUnavailable": "この録画対象ではシステム音声を利用できません。システム音声なしで録画を続けます。",
 		"microphoneDenied": "マイクへのアクセスが拒否されました。マイク音声なしで録画を続けます。",
@@ -93,7 +93,7 @@
 	"updateToast": {
 		"availableTitle": "アップデートが利用可能です",
 		"experimentalAvailableTitle": "試験版アップデートが利用可能です",
-		"experimentalDescription": "試験版アップデートを有効にしているため、Recordlyの最新アップデートを一般公開前にお試しいただけます。",
+		"experimentalDescription": "試験版アップデートを有効にしているため、Reeloの最新アップデートを一般公開前にお試しいただけます。",
 		"downloadingTitle": "アップデートをダウンロード中",
 		"readyTitle": "再起動の準備ができました",
 		"checkErrorTitle": "アップデートを確認できませんでした",

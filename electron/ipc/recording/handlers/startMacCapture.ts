@@ -63,7 +63,7 @@ export async function startMacCapture(
 		) {
 			return {
 				success: false,
-				message: "Cannot record Recordly windows. Please select another app window.",
+				message: "Cannot record Reelo windows. Please select another app window.",
 			};
 		}
 

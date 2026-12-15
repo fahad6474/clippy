@@ -61,7 +61,7 @@ for (const signedIn of [false, true]) {
 		}) => {
 			await installDesktopBridge(page, "preview.mp4", { signedIn, onboarded: false });
 			await page.goto(`/?windowType=onboarding${query}`);
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			await expect(tour).toBeVisible();
 			await expect(tour.getByRole("button", { name: "Skip onboarding" })).toHaveCount(
 				query ? 0 : 1,
@@ -69,7 +69,7 @@ for (const signedIn of [false, true]) {
 			if (signedIn && query) {
 				await expect(
 					tour.getByRole("heading", {
-						name: "Allow Recordly to record",
+						name: "Allow Reelo to record",
 						exact: true,
 					}),
 				).toBeVisible();
@@ -104,7 +104,7 @@ test("automatic first-run dev onboarding is optional", async ({ page }) => {
 		};
 	});
 	await page.goto("/?windowType=editor");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await expect(tour.getByPlaceholder("you@example.com")).toBeVisible();
 	await expect(page.locator("html")).toHaveAttribute("data-preview-requested", "true");
 	await expect(tour.getByRole("button", { name: "Skip onboarding" })).toBeVisible();
@@ -116,7 +116,7 @@ for (const query of ["", "&onboardingPreview=1"]) {
 		async ({ page }) => {
 			await installDesktopBridge(page, "preview.mp4", { signedIn: false, onboarded: false });
 			await page.goto(`/?windowType=onboarding${query}`);
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			await expect(tour.getByPlaceholder("you@example.com")).toBeVisible({ timeout: 30000 });
 			await expect(tour.getByRole("button", { name: "Skip onboarding" })).toHaveCount(0);
 			await expect(tour.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
@@ -157,7 +157,7 @@ for (const windowType of ["onboarding", "editor"]) {
 				};
 			});
 			await page.goto(`/?windowType=${windowType}&onboardingPreview=1`);
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			if (stage === "permissions") {
 				await tour.getByRole("button", { name: "Continue as guest", exact: true }).click();
 				await expect(
@@ -179,7 +179,7 @@ test("a returning signed-out user can open the editor with real dev settings", a
 	await expect(page.getByRole("button", { name: "Home", exact: true })).toBeVisible({
 		timeout: 15000,
 	});
-	await expect(page.getByRole("dialog", { name: "Welcome to Recordly" })).toHaveCount(0);
+	await expect(page.getByRole("dialog", { name: "Welcome to Reelo" })).toHaveCount(0);
 });
 
 productionTest("guest onboarding resumes macOS permissions after restart", async ({ page }) => {
@@ -208,7 +208,7 @@ productionTest("guest onboarding resumes macOS permissions after restart", async
 	});
 
 	await page.goto("/?windowType=onboarding");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	const guest = tour.getByRole("button", { name: "Continue as guest", exact: true });
 	await expect(guest).toBeEnabled();
 	await expect(guest).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -254,7 +254,7 @@ for (const platform of ["win32", "linux"]) {
 				platform,
 			);
 			await page.goto("/?windowType=onboarding");
-			const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+			const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 			await expect(tour.getByRole("navigation").getByRole("button")).toHaveCount(1);
 			await tour.getByRole("button", { name: "Continue as guest", exact: true }).click();
 			await expect(page.locator("html")).toHaveAttribute("data-hud-opened", "true");
@@ -277,7 +277,7 @@ test("signed-out dev onboarding still waits for real recording permissions", asy
 		};
 	});
 	await page.goto("/?windowType=onboarding&onboardingPreview=1");
-	const tour = page.getByRole("dialog", { name: "Welcome to Recordly" });
+	const tour = page.getByRole("dialog", { name: "Welcome to Reelo" });
 	await tour.getByRole("button", { name: "Continue as guest", exact: true }).click();
 	const start = tour.getByRole("button", { name: "Start recording", exact: true });
 	await expect(start).toBeDisabled();

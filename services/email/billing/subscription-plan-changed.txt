@@ -1,4 +1,4 @@
-Plan updated for Recordly
+Plan updated for Reelo
 
 New plan, same creative you. You've moved from {{ .PreviousPlan }} to {{ .PlanName }}. Your billing page has any charges or credits.
 

@@ -239,7 +239,7 @@ export default function LibraryPage({
 				>
 					<div className="mb-4 flex h-10 items-center gap-2.5 px-3">
 						<img src="/icon-64.png" alt="" className="size-7 rounded-lg" />
-						<span className="text-[15px] font-semibold tracking-tight">Recordly</span>
+						<span className="text-[15px] font-semibold tracking-tight">Reelo</span>
 					</div>
 
 					<nav className="space-y-1">
@@ -583,7 +583,7 @@ export default function LibraryPage({
 										</h1>
 										<p className="max-w-md text-center">
 											{!videos.length
-												? "Publish a recording from the Recordly app to see it here."
+												? "Publish a recording from the Reelo app to see it here."
 												: hasFilters
 													? "Try a different search or clear your filters."
 													: `Add recordings to ${activeFolder?.name || "this folder"} from the Shared view using Add folder.`}
@@ -620,7 +620,7 @@ export default function LibraryPage({
 							</Modal.Header>
 							<Modal.Body>
 								<p>
-									Open a project in Recordly, choose Publish, then Link. Create a
+									Open a project in Reelo, choose Publish, then Link. Create a
 									share link and your recording will appear here.
 								</p>
 							</Modal.Body>

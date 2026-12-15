@@ -1,10 +1,10 @@
-Email updated for Recordly
+Email updated for Reelo
 
-Your Recordly account email changed from {{ .OldEmail }} to {{ .Email }}.
+Your Reelo account email changed from {{ .OldEmail }} to {{ .Email }}.
 
 If you didn't make this change, contact support immediately.
 
-This is a security notification for your Recordly account.
+This is a security notification for your Reelo account.
 
 Contact support: support@recordly.dev
 Privacy: https://videos.recordly.dev/privacy

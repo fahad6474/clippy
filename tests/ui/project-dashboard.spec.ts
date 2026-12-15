@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 	});
 });
 async function openDashboardSettings(page: Page, home: Locator) {
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 	await page
 		.getByRole("dialog", { name: "Account menu", exact: true })
 		.getByRole("button", { name: "Settings", exact: true })
@@ -561,7 +561,7 @@ test("account menu opens the raw folder without a sidebar shortcut", async ({ pa
 	await expect(
 		sidebar.getByRole("button", { name: "Original recordings", exact: true }),
 	).toHaveCount(0);
-	await home.getByRole("button", { name: "Recordly account", exact: true }).click();
+	await home.getByRole("button", { name: "Reelo account", exact: true }).click();
 	const menu = page.getByRole("dialog", { name: "Account menu", exact: true });
 	await expect(menu.getByRole("button", { name: "Open raw folder", exact: true })).toBeVisible();
 	await menu.screenshot({

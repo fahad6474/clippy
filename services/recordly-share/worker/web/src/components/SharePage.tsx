@@ -106,7 +106,7 @@ function Recording({ data }: { data: ShareData }) {
 	}
 
 	const { video } = data;
-	const creatorName = data.creator?.name?.trim() || "Recordly creator";
+	const creatorName = data.creator?.name?.trim() || "Reelo creator";
 	const creatorAvatarUrl = getCreatorAvatarUrl(data.creator?.avatar_url);
 	return (
 		<div className="recording-app" data-mobile-view={mobileView}>
@@ -162,7 +162,7 @@ function Recording({ data }: { data: ShareData }) {
 										/>
 									)}
 									<Avatar.Fallback>
-										{creatorName !== "Recordly creator" ? (
+										{creatorName !== "Reelo creator" ? (
 											creatorName
 												.split(/\s+/)
 												.filter(Boolean)
@@ -255,15 +255,15 @@ export default function SharePage() {
 			const result = await fetchShareData(code);
 			if (isExpired(result)) {
 				setView("expired");
-				document.title = "Recording unavailable — Recordly";
+				document.title = "Recording unavailable — Reelo";
 			} else if (isPasswordRequired(result)) {
 				setView("password");
 				setTitle(result.title);
-				document.title = `${result.title} — Recordly`;
+				document.title = `${result.title} — Reelo`;
 			} else if (isShareData(result)) {
 				setData(result);
 				setView("recording");
-				document.title = `${result.video.title} — Recordly`;
+				document.title = `${result.video.title} — Reelo`;
 			} else setView("error");
 		} catch {
 			setView("error");

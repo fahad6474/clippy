@@ -255,7 +255,7 @@ export default function LibraryPage({
 						<Button
 							variant="primary"
 							className="mb-3 h-10 w-full rounded-xl font-semibold"
-							onPress={() => setRecording(true)}
+							onPress={() => (window.location.href = "/studio/?record=1")}
 						>
 							● New recording
 						</Button>
@@ -609,7 +609,7 @@ export default function LibraryPage({
 										<Button
 											variant={!videos.length && accessToken ? "primary" : "secondary"}
 											onPress={() => {
-												if (!videos.length && accessToken) setRecording(true);
+												if (!videos.length && accessToken) (window.location.href = "/studio/?record=1");
 												else if (!videos.length) setHelp(true);
 												else if (hasFilters) {
 													setQuery("");

@@ -193,6 +193,27 @@ export async function installWebBridge() {
 			path: projectPath || "web-project",
 			projectId: "web",
 		}),
+		showRecordingHud: async () => {
+			window.dispatchEvent(new Event("reelo:record"));
+			return { success: true };
+		},
+		openVideoFilePicker: () =>
+			new Promise((resolve) => {
+				const input = document.createElement("input");
+				input.type = "file";
+				input.accept = "video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v";
+				input.style.display = "none";
+				input.addEventListener("cancel", () => resolve({ success: false, canceled: true }));
+				input.addEventListener("change", () => {
+					const file = input.files?.[0];
+					input.remove();
+					if (!file) return resolve({ success: false, canceled: true });
+					const path = URL.createObjectURL(file);
+					resolve({ success: true, path, kind: "video", name: file.name });
+				});
+				document.body.append(input);
+				input.click();
+			}),
 		setHasUnsavedChanges: ok,
 		setCurrentVideoPath: ok,
 		setCurrentRecordingSession: ok,

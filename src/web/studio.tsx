@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { installWebBridge } from "./webBridge";
+import { StudioRecorder } from "./StudioRecorder";
 
 // The bridge must exist before any editor module reads window.electronAPI.
 await installWebBridge();
@@ -20,6 +21,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 			<I18nProvider>
 				<AppErrorBoundary>
 					<App />
+					<StudioRecorder />
 				</AppErrorBoundary>
 			</I18nProvider>
 		</ThemeProvider>

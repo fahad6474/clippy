@@ -341,6 +341,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 										</p>
 									</Modal.Header>
 									<RecordlySignInFields
+										codeLength={8}
 										authProtectionConfigUrl="/cloud/config"
 										email={email}
 										onEmailChange={(value) => {

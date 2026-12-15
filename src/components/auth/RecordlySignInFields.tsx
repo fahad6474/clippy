@@ -29,6 +29,7 @@ export function RecordlySignInFields({
 	providers,
 	providersKnown,
 	configured,
+	codeLength = 6,
 	busy,
 	compact = false,
 	hoverHighlight,
@@ -46,6 +47,8 @@ export function RecordlySignInFields({
 	providers: SignInProvider[];
 	providersKnown: boolean;
 	configured: boolean;
+	/** Digits in the emailed code; must match the Supabase "Email OTP Length" setting. */
+	codeLength?: number;
 	busy?: string;
 	compact?: boolean;
 	hoverHighlight?: ReactNode;
@@ -255,7 +258,7 @@ export function RecordlySignInFields({
 						} else await requestCode();
 						return;
 					}
-					if (!/^[0-9]{6}$/.test(code)) return;
+					if (code.length !== codeLength || !/^[0-9]+$/.test(code)) return;
 					locked.current = true;
 					try {
 						await onVerifyCode(sentTo, code);
@@ -341,8 +344,8 @@ export function RecordlySignInFields({
 								aria-label={labels.checkInbox.replace("{{email}}", sentTo)}
 								value={code}
 								onChange={setCode}
-								maxLength={6}
-								minLength={6}
+								maxLength={codeLength}
+								minLength={codeLength}
 								pattern={REGEXP_ONLY_DIGITS}
 								pasteTransformer={(value) => value.replace(/[^0-9]/g, "")}
 								inputMode="numeric"
@@ -352,14 +355,21 @@ export function RecordlySignInFields({
 								isDisabled={disabled}
 								className="mx-auto w-full max-w-[328px]"
 							>
-								<InputOTP.Group className="grid w-full grid-cols-6 gap-2">
-									{[0, 1, 2, 3, 4, 5].map((index) => (
-										<InputOTP.Slot
-											key={index}
-											index={index}
-											className="aspect-square h-auto w-full"
-										/>
-									))}
+								<InputOTP.Group
+									className="grid w-full gap-2"
+									style={{
+										gridTemplateColumns: `repeat(${codeLength}, minmax(0, 1fr))`,
+									}}
+								>
+									{Array.from({ length: codeLength }, (_, index) => index).map(
+										(index) => (
+											<InputOTP.Slot
+												key={index}
+												index={index}
+												className="aspect-square h-auto w-full"
+											/>
+										),
+									)}
 								</InputOTP.Group>
 							</InputOTP>
 						</div>
@@ -367,7 +377,9 @@ export function RecordlySignInFields({
 							type="submit"
 							variant="primary"
 							className="h-12 w-full"
-							isDisabled={disabled || !/^[0-9]{6}$/.test(code)}
+							isDisabled={
+								disabled || code.length !== codeLength || !/^[0-9]+$/.test(code)
+							}
 						>
 							{busy === "verify" ? labels.verifyingCode : labels.verifyCode}
 						</Button>

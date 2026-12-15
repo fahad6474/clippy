@@ -97,7 +97,7 @@ export async function handleVideoStream(request, env, shareCode) {
 			return new Response(object.body, {
 				status: 206,
 				headers: {
-					"Content-Type": "video/mp4",
+					"Content-Type": object.httpMetadata?.contentType || "video/mp4",
 					"Content-Range": `bytes ${start}-${actualEnd}/${totalSize}`,
 					"Content-Length": String(actualEnd - start + 1),
 					"Accept-Ranges": "bytes",
@@ -115,7 +115,7 @@ export async function handleVideoStream(request, env, shareCode) {
 	return new Response(object.body, {
 		status: 200,
 		headers: {
-			"Content-Type": "video/mp4",
+			"Content-Type": object.httpMetadata?.contentType || "video/mp4",
 			"Content-Length": String(object.size),
 			"Accept-Ranges": "bytes",
 			"Cache-Control": "private, no-store",

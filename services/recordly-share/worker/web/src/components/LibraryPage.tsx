@@ -1,3 +1,4 @@
+import WebRecorder from "./WebRecorder";
 import {
 	Button,
 	Card,
@@ -67,6 +68,7 @@ export default function LibraryPage({
 	folderStorageKey?: string;
 } = {}) {
 	const [section, setSection] = useState("shared");
+	const [recording, setRecording] = useState(false);
 	const [query, setQuery] = useState("");
 	const [period, setPeriod] = useState("all");
 	const [sort, setSort] = useState("recent");
@@ -223,6 +225,13 @@ export default function LibraryPage({
 	return (
 		<>
 			<Notifications />
+			{recording && (
+				<WebRecorder
+					accessToken={accessToken}
+					onClose={() => setRecording(false)}
+					onUploaded={() => void load()}
+				/>
+			)}
 			{managing && accessToken && (
 				<SharingControls
 					key={managing.share_code}
@@ -238,10 +247,19 @@ export default function LibraryPage({
 					className="flex w-48 shrink-0 flex-col bg-transparent px-4 pb-5 pt-12 lg:w-56"
 				>
 					<div className="mb-4 flex h-10 items-center gap-2.5 px-3">
-						<img src="/icon-64.png" alt="" className="size-7 rounded-lg" />
+						<img src="/reelo-mark.svg" alt="" className="size-7 rounded-lg" />
 						<span className="text-[15px] font-semibold tracking-tight">Reelo</span>
 					</div>
 
+					{accessToken && (
+						<Button
+							variant="primary"
+							className="mb-3 h-10 w-full rounded-xl font-semibold"
+							onPress={() => setRecording(true)}
+						>
+							● New recording
+						</Button>
+					)}
 					<nav className="space-y-1">
 						<Button
 							variant="ghost"
@@ -583,15 +601,16 @@ export default function LibraryPage({
 										</h1>
 										<p className="max-w-md text-center">
 											{!videos.length
-												? "Publish a recording from the Reelo app to see it here."
+												? "Record your screen right here in the browser, or publish from the Reelo desktop app."
 												: hasFilters
 													? "Try a different search or clear your filters."
 													: `Add recordings to ${activeFolder?.name || "this folder"} from the Shared view using Add folder.`}
 										</p>
 										<Button
-											variant="secondary"
+											variant={!videos.length && accessToken ? "primary" : "secondary"}
 											onPress={() => {
-												if (!videos.length) setHelp(true);
+												if (!videos.length && accessToken) setRecording(true);
+												else if (!videos.length) setHelp(true);
 												else if (hasFilters) {
 													setQuery("");
 													setPeriod("all");
@@ -599,7 +618,9 @@ export default function LibraryPage({
 											}}
 										>
 											{!videos.length
-												? "How to publish a recording"
+												? accessToken
+													? "Record your screen"
+													: "How to publish a recording"
 												: hasFilters
 													? "Clear filters"
 													: "Browse shared recordings"}

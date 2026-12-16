@@ -240,6 +240,34 @@ export default function SharePlayer({
 					e.preventDefault();
 					seek(video.currentTime + 5);
 					break;
+				case "j":
+					e.preventDefault();
+					seek(video.currentTime - 10);
+					break;
+				case "l":
+					e.preventDefault();
+					seek(video.currentTime + 10);
+					break;
+				case ",":
+				case "<":
+					video.playbackRate = Math.max(0.25, Math.round((video.playbackRate - 0.25) * 100) / 100);
+					break;
+				case ".":
+				case ">":
+					video.playbackRate = Math.min(3, Math.round((video.playbackRate + 0.25) * 100) / 100);
+					break;
+				case "0":
+				case "1":
+				case "2":
+				case "3":
+				case "4":
+				case "5":
+				case "6":
+				case "7":
+				case "8":
+				case "9":
+					if (Number.isFinite(video.duration)) seek((Number(e.key) / 10) * video.duration);
+					break;
 				case "m":
 					toggleMute();
 					break;
@@ -620,7 +648,7 @@ export default function SharePlayer({
 											videoRef.current.playbackRate = Number(key);
 									}}
 								>
-									{[0.5, 1, 1.25, 1.5, 2].map((rate) => (
+									{[0.5, 0.7, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((rate) => (
 										<Dropdown.Item
 											key={rate}
 											id={String(rate)}

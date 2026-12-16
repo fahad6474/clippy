@@ -14,6 +14,7 @@ import {
 	CaretDownIcon,
 	CloudIcon,
 	DotsThreeIcon,
+	DownloadSimpleIcon,
 	FolderSimpleIcon,
 	GearSixIcon,
 	LockKeyIcon,
@@ -32,6 +33,7 @@ import {
 	renewVideo,
 } from "../scripts/library";
 import { LibraryCard, type LibraryFolder } from "./library/LibraryCard";
+import { AppsPanel, TranscriptMatches, UsageMeter } from "./library/LibraryExtras";
 import { CenteredCard, Notice, Notifications } from "./ShareUI";
 import SharingControls from "./SharingControls";
 import ThemeToggle from "./ThemeToggle";
@@ -216,7 +218,11 @@ export default function LibraryPage({
 		.sort((a, b) =>
 			sort === "name"
 				? a.title.localeCompare(b.title)
-				: parseUTC(b.created_at).getTime() - parseUTC(a.created_at).getTime(),
+				: sort === "views"
+					? b.view_count - a.view_count
+					: sort === "size"
+						? b.file_size - a.file_size
+						: parseUTC(b.created_at).getTime() - parseUTC(a.created_at).getTime(),
 		);
 	const activeFolder = folders.find((folder) => folder.id === section);
 	const hasFilters = !!query.trim() || period !== "all";
@@ -269,13 +275,6 @@ export default function LibraryPage({
 							● New recording
 						</Button>
 					)}
-					<a
-						href="/reelo-extension.zip"
-						download
-						className="mb-3 block px-1 text-xs text-muted underline"
-					>
-						Get the Chrome extension
-					</a>
 					{isAdmin && (
 						<a
 							href="/admin"
@@ -296,6 +295,18 @@ export default function LibraryPage({
 								className="size-[18px]"
 							/>
 							Shared
+						</Button>
+						<Button
+							variant="ghost"
+							className={navClass(section === "apps")}
+							aria-current={section === "apps" ? "page" : undefined}
+							onPress={() => setSection("apps")}
+						>
+							<DownloadSimpleIcon
+								weight={section === "apps" ? "fill" : "regular"}
+								className="size-[18px]"
+							/>
+							Get the apps
 						</Button>
 					</nav>
 					<div className="mb-2 mt-9 flex items-center justify-between pl-3">
@@ -401,6 +412,7 @@ export default function LibraryPage({
 							</div>
 						))}
 					</div>
+					<UsageMeter token={accessToken} count={videos.length} />
 					<div className="library-account-actions space-y-1 pt-6">
 						<ThemeToggle sidebar />
 						<Button
@@ -425,14 +437,14 @@ export default function LibraryPage({
 					</div>
 				</aside>
 				<Card className="my-3 mr-3 flex min-h-0 min-w-0 flex-1 flex-col gap-0 overflow-hidden rounded-2xl bg-background p-0 shadow-sm">
-					{section !== "settings" && (
+					{section !== "settings" && section !== "apps" && (
 						<>
 							<header className="flex h-24 shrink-0 items-center gap-5 px-7 pt-5 lg:px-10">
 								<div className="relative min-w-0 flex-1">
 									<MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground/60" />
 									<Input
 										aria-label="Search recordings"
-										placeholder="Search recordings…"
+										placeholder="Search titles and what was said…"
 										value={query}
 										onChange={(e) => setQuery(e.target.value)}
 										className="h-11 w-full border-0 bg-default/30 pl-10 shadow-none"
@@ -479,7 +491,7 @@ export default function LibraryPage({
 											aria-label="Sort recordings"
 											className="h-7 gap-2 text-xs text-muted-foreground"
 										>
-											{sort === "name" ? "Name" : "Last created"}
+											{sort === "name" ? "Name" : sort === "views" ? "Most viewed" : sort === "size" ? "Largest" : "Last created"}
 											<CaretDownIcon className="size-3" />
 										</Button>
 										<Dropdown.Popover>
@@ -495,6 +507,12 @@ export default function LibraryPage({
 													onAction={() => setSort("name")}
 												>
 													Name
+												</Dropdown.Item>
+												<Dropdown.Item id="views" onAction={() => setSort("views")}>
+													Most viewed
+												</Dropdown.Item>
+												<Dropdown.Item id="size" onAction={() => setSort("size")}>
+													Largest
 												</Dropdown.Item>
 											</Dropdown.Menu>
 										</Dropdown.Popover>
@@ -536,7 +554,9 @@ export default function LibraryPage({
 						</>
 					)}
 					<main className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-7 pb-10 lg:px-10">
-						{section === "settings" ? (
+						{section === "apps" ? (
+							<AppsPanel />
+						) : section === "settings" ? (
 							<div className="space-y-5 py-10">
 								<h1 className="text-lg font-semibold">Library settings</h1>
 								{accountSettings && (
@@ -566,6 +586,7 @@ export default function LibraryPage({
 										</Button>
 									</div>
 								)}
+								<TranscriptMatches token={accessToken} query={query} />
 								<ul
 									aria-label="Your recordings"
 									className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-x-7 gap-y-10 lg:gap-x-9"

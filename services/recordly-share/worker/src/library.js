@@ -2,6 +2,7 @@
 // See ../../LICENSE and ../../../../THIRD_PARTY_NOTICES.md for attribution.
 
 import { errorResponse, jsonResponse } from "./http.js";
+import { audit } from "./audit.js";
 import { EXPIRY_DAYS } from "./video.js";
 
 export async function handleRenew(env, shareCode, ownerId = null) {
@@ -18,9 +19,11 @@ export async function handleRenew(env, shareCode, ownerId = null) {
 	return jsonResponse({ expiresAt: newExpiry });
 }
 
-export async function handleDelete(env, shareCode, ownerId = null) {
+export async function handleDelete(env, shareCode, ownerId = null, actor = null) {
 	const video = await env.DB.prepare(
-		"SELECT id FROM videos WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+		`SELECT v.id, v.title, v.file_size, u.email AS owner_email FROM videos v
+		 LEFT JOIN users u ON u.user_id = v.owner_id
+		 WHERE v.share_code = ? AND (? IS NULL OR v.owner_id = ?)`,
 	)
 		.bind(shareCode, ownerId, ownerId)
 		.first();
@@ -31,6 +34,15 @@ export async function handleDelete(env, shareCode, ownerId = null) {
 		env.VIDEOS_BUCKET.delete(`thumbnails/${shareCode}.jpg`),
 	]);
 	await env.DB.batch(deleteVideoStatements(env, video.id));
+	await audit(
+		env,
+		actor,
+		"delete-recording",
+		shareCode,
+		`"${String(video.title || "Untitled").slice(0, 80)}"${
+			video.owner_email ? ` owned by ${video.owner_email}` : ""
+		} (${Math.round(Number(video.file_size || 0) / 1024 / 1024)} MB)`,
+	);
 
 	return jsonResponse({ ok: true });
 }
@@ -96,6 +108,7 @@ export async function cleanupExpired(env) {
 			env.VIDEOS_BUCKET.delete(`thumbnails/${video.share_code}.jpg`),
 		]);
 		await env.DB.batch(deleteVideoStatements(env, video.id));
+		await audit(env, null, "expire-recording", video.share_code, "Link expired after 30 days");
 	}
 }
 
@@ -183,7 +196,9 @@ export async function handleListVideos(env, ownerId = null, request) {
 		const rows = await env.DB.prepare(
 			`SELECT id, share_code, substr(title, 1, 512) AS title, duration, width, height,
 			 file_size, created_at, CASE WHEN never_expires = 1 THEN NULL ELSE expires_at END AS expires_at, view_count, is_meeting, upload_completed,
-			 (password_hash IS NOT NULL) AS is_protected, datetime(created_at) AS cursor_created_at
+			 (password_hash IS NOT NULL) AS is_protected,
+			 (EXISTS (SELECT 1 FROM transcript_segments t WHERE t.video_id = videos.id)) AS has_transcript,
+			 datetime(created_at) AS cursor_created_at
 			 FROM videos
 			 WHERE ${ownerFilter} ${cursorFilter}
 			 ORDER BY datetime(created_at) DESC, id DESC LIMIT ?`,
@@ -212,4 +227,52 @@ export async function handleListVideos(env, ownerId = null, request) {
 		.bind(ownerId, ownerId, ownerId)
 		.all();
 	return jsonResponse({ videos: rows.results || [] });
+}
+
+// Search the signed-in owner's transcripts (and titles) for a phrase.
+export async function handleLibrarySearch(env, ownerId, request) {
+	const q = (new URL(request.url).searchParams.get("q") || "").trim().slice(0, 80);
+	if (q.length < 2) return jsonResponse({ matches: [] });
+	const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+	const rows = await env.DB.prepare(
+		`SELECT v.share_code, v.title, t.start_time, t.text
+		 FROM transcript_segments t JOIN videos v ON v.id = t.video_id
+		 WHERE (? IS NULL OR v.owner_id = ?) AND v.upload_completed = 1 AND t.text LIKE ? ESCAPE '\\'
+		 ORDER BY v.id DESC, t.start_time LIMIT 40`,
+	)
+		.bind(ownerId, ownerId, like)
+		.all();
+	return jsonResponse({
+		matches: (rows.results || []).map((r) => ({
+			shareCode: r.share_code,
+			title: r.title,
+			start: Number(r.start_time),
+			text: String(r.text).slice(0, 240),
+		})),
+	});
+}
+
+// Latest desktop installers, read from the project's GitHub releases.
+export async function handleDesktopRelease(env) {
+	const repo = env.DESKTOP_RELEASE_REPO || "fahad6474/clippy";
+	try {
+		const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+			headers: { "User-Agent": "reelo", Accept: "application/vnd.github+json" },
+			cf: { cacheTtl: 600, cacheEverything: true },
+		});
+		if (!res.ok) return jsonResponse({ available: false });
+		const rel = await res.json();
+		const pick = (re) => (rel.assets || []).find((a) => re.test(a.name));
+		const link = (a) => (a ? { name: a.name, url: a.browser_download_url, size: a.size } : null);
+		return jsonResponse({
+			available: true,
+			version: rel.tag_name,
+			windows: link(pick(/\.exe$/i)),
+			macArm: link(pick(/(arm64|aarch64).*\.dmg$/i) || pick(/\.dmg$/i)),
+			macIntel: link(pick(/(x64|x86_64|intel).*\.dmg$/i)),
+			linux: link(pick(/\.AppImage$/i) || pick(/\.deb$/i)),
+		});
+	} catch {
+		return jsonResponse({ available: false });
+	}
 }

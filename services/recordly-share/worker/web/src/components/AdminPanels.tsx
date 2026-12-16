@@ -223,3 +223,77 @@ export function AllComments({ api }: { api: Api }) {
 		</div>
 	);
 }
+
+const ACTION_LABEL: Record<string, string> = {
+	"delete-recording": "Deleted recording",
+	"expire-recording": "Recording expired",
+	"delete-comment": "Deleted comment",
+	"set-quota": "Changed storage quota",
+	"set-max-recordings": "Changed recording limit",
+	"suspend-account": "Suspended account",
+	"restore-account": "Restored account",
+	"terminate-account": "Terminated account",
+};
+
+export function AuditLog({ api }: { api: Api }) {
+	const [rows, setRows] = useState<any[] | null>(null);
+	const [next, setNext] = useState<number | null>(null);
+	const [action, setAction] = useState("");
+	const [q, setQ] = useState("");
+	const [error, setError] = useState("");
+	const load = useCallback(
+		(before?: number) => {
+			const params = new URLSearchParams({ limit: "50" });
+			if (action) params.set("action", action);
+			if (q.trim()) params.set("q", q.trim());
+			if (before) params.set("before", String(before));
+			return api(`/api/admin/audit?${params}`)
+				.then((r) => {
+					setRows((cur) => (before && cur ? [...cur, ...r.entries] : r.entries));
+					setNext(r.next);
+				})
+				.catch((e) => setError(e.message));
+		},
+		[api, action, q],
+	);
+	useEffect(() => {
+		const t = setTimeout(() => void load(), 200);
+		return () => clearTimeout(t);
+	}, [load]);
+	return (
+		<>
+			<div className="tools">
+				<input type="search" placeholder="Search by person, recording or detail…" value={q} onChange={(e) => setQ(e.target.value)} />
+				<select value={action} onChange={(e) => setAction(e.target.value)} aria-label="Filter by action">
+					<option value="">All actions</option>
+					{Object.entries(ACTION_LABEL).map(([k, v]) => (
+						<option key={k} value={k}>{v}</option>
+					))}
+				</select>
+			</div>
+			{error && <div className="admin-note">{error}</div>}
+			{!rows ? (
+				<p className="muted">Loading…</p>
+			) : (
+				<div className="table-wrap">
+					<table className="users">
+						<thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Target</th><th>Details</th></tr></thead>
+						<tbody>
+							{rows.length === 0 && <tr><td colSpan={5} className="muted">Nothing logged yet. Deletions, quota changes, suspensions and comment removals appear here.</td></tr>}
+							{rows.map((e) => (
+								<tr key={e.id}>
+									<td className="muted">{String(e.at).slice(0, 16).replace("T", " ")}</td>
+									<td>{e.actor}{e.role === "admin" && <span className="pill"> admin</span>}</td>
+									<td>{ACTION_LABEL[e.action] || e.action}</td>
+									<td>{e.target}</td>
+									<td className="muted" style={{ maxWidth: 360, whiteSpace: "pre-wrap" }}>{e.detail}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+					{next && <button type="button" className="rbtn rbtn-ghost rbtn-sm" onClick={() => void load(next)}>Load more</button>}
+				</div>
+			)}
+		</>
+	);
+}

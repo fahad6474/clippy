@@ -1,7 +1,7 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ReeloAuthForm } from "../../../../../../src/components/auth/ReeloAuthForm";
-import { Analytics, AllComments, AllRecordings } from "./AdminPanels";
+import { Analytics, AllComments, AllRecordings, AuditLog } from "./AdminPanels";
 import ThemeToggle from "./ThemeToggle";
 
 type AdminUser = {
@@ -64,7 +64,7 @@ export default function AdminPage() {
 	const [query, setQuery] = useState("");
 	const [busy, setBusy] = useState<string | null>(null);
 	const [quotaDraft, setQuotaDraft] = useState<Record<string, string>>({});
-	const [tab, setTab] = useState<"overview" | "users" | "recordings" | "comments">("overview");
+	const [tab, setTab] = useState<"overview" | "users" | "recordings" | "comments" | "audit">("overview");
 	const [videoDraft, setVideoDraft] = useState<Record<string, string>>({});
 	const [openVideos, setOpenVideos] = useState<string | null>(null);
 	const [videos, setVideos] = useState<AdminVideo[]>([]);
@@ -322,15 +322,16 @@ export default function AdminPage() {
 			)}
 
 			<div className="admin-tabs" role="tablist">
-				{(["overview", "users", "recordings", "comments"] as const).map((name) => (
+				{(["overview", "users", "recordings", "comments", "audit"] as const).map((name) => (
 					<button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "on" : ""} onClick={() => setTab(name)}>
-						{name[0].toUpperCase() + name.slice(1)}
+						{name === "audit" ? "Audit log" : name[0].toUpperCase() + name.slice(1)}
 					</button>
 				))}
 			</div>
 			{tab === "overview" && <Analytics api={api} />}
 			{tab === "recordings" && <AllRecordings api={api} onDeleted={() => void loadAll(query)} />}
 			{tab === "comments" && <AllComments api={api} />}
+			{tab === "audit" && <AuditLog api={api} />}
 			{tab === "users" && (
 			<>
 			<div className="tools">

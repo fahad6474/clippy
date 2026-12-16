@@ -7,8 +7,9 @@
 // Authentication uses the API_SECRET set during deploy (dashboard or prompt).
 
 import { ABUSE_SCHEMA } from "./abuseSchema.js";
+import { AUDIT_SCHEMA } from "./audit.js";
 
-const SCHEMA_VERSION = 16;
+const SCHEMA_VERSION = 17;
 const ABUSE_REPORT_IP_CLEANUP_INDEX = `CREATE INDEX IF NOT EXISTS idx_abuse_reports_ip_cleanup ON abuse_reports(created_at) WHERE client_ip <> ''`;
 const COMPLETED_LIBRARY_INDEX = `CREATE INDEX IF NOT EXISTS idx_videos_completed_created ON videos(datetime(created_at) DESC, id DESC) WHERE upload_completed = 1`;
 const FEEDBACK_INDEXES = [
@@ -28,6 +29,7 @@ const CREATOR_SCHEMA = `CREATE TABLE IF NOT EXISTS creator_profiles (owner_id TE
 const SCHEMA_STATEMENTS = [
 	CREATOR_SCHEMA,
 	USERS_SCHEMA,
+	...AUDIT_SCHEMA,
 	`CREATE TABLE IF NOT EXISTS recording_uploads (share_code TEXT PRIMARY KEY REFERENCES videos(share_code) ON DELETE CASCADE, upload_id TEXT NOT NULL)`,
 	`CREATE TABLE IF NOT EXISTS recording_locks (share_code TEXT PRIMARY KEY, token TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 
@@ -129,6 +131,7 @@ const SCHEMA_STATEMENTS = [
 // cannot add columns to existing tables), so any change that ALTERs an
 // existing table MUST appear here under a bumped SCHEMA_VERSION.
 const SCHEMA_MIGRATIONS = {
+	17: AUDIT_SCHEMA,
 	16: [`ALTER TABLE users ADD COLUMN max_videos INTEGER`],
 	15: [USERS_SCHEMA],
 	14: [ABUSE_REPORT_IP_CLEANUP_INDEX],

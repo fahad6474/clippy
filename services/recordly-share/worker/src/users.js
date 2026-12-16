@@ -2,6 +2,7 @@
 // Accounts themselves live in Supabase Auth; this table is Reelo's own record of
 // who has used the service, how much space they may use and whether they are blocked.
 
+import { audit } from "./audit.js";
 import { errorResponse, jsonResponse } from "./http.js";
 import { limitedJson } from "./requestBody.js";
 
@@ -193,12 +194,13 @@ async function recordModeration(env, action, target, reason) {
 }
 
 async function userExists(env, userId) {
-	return env.DB.prepare("SELECT user_id FROM users WHERE user_id = ?").bind(userId).first();
+	return env.DB.prepare("SELECT user_id, email FROM users WHERE user_id = ?").bind(userId).first();
 }
 
 // PATCH body: { quotaMb?: number | null, suspended?: boolean, reason?: string }
-export async function handleAdminUpdateUser(request, env, userId) {
-	if (!(await userExists(env, userId))) return errorResponse("User not found", 404);
+export async function handleAdminUpdateUser(request, env, userId, actor = null) {
+	const target = await userExists(env, userId);
+	if (!target) return errorResponse("User not found", 404);
 	const body = await limitedJson(request, 4096);
 	const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
 	if ("quotaMb" in body) {
@@ -235,6 +237,10 @@ export async function handleAdminUpdateUser(request, env, userId) {
 			return errorResponse("maxVideos must be a whole number or null");
 		}
 	}
+	if ("quotaMb" in body)
+		await audit(env, actor, "set-quota", target.email || userId, body.quotaMb === null ? "reset to default" : `${body.quotaMb} MB`);
+	if ("maxVideos" in body)
+		await audit(env, actor, "set-max-recordings", target.email || userId, body.maxVideos === null ? "reset to default" : String(body.maxVideos));
 	if ("suspended" in body) {
 		if (typeof body.suspended !== "boolean")
 			return errorResponse("suspended must be a boolean");
@@ -244,6 +250,7 @@ export async function handleAdminUpdateUser(request, env, userId) {
 			userId,
 			reason || (body.suspended ? "Suspended by admin" : "Restored by admin"),
 		);
+		await audit(env, actor, body.suspended ? "suspend-account" : "restore-account", target.email || userId, reason);
 	}
 	return jsonResponse({ ok: true });
 }
@@ -251,8 +258,9 @@ export async function handleAdminUpdateUser(request, env, userId) {
 // Terminate = block the account permanently and (optionally) erase its videos.
 // The Supabase login itself is not deleted (that needs a service-role key the
 // Worker deliberately does not hold); a suspended account can no longer use Reelo.
-export async function handleAdminTerminateUser(request, env, userId, deleteVideo) {
-	if (!(await userExists(env, userId))) return errorResponse("User not found", 404);
+export async function handleAdminTerminateUser(request, env, userId, deleteVideo, actor = null) {
+	const target = await userExists(env, userId);
+	if (!target) return errorResponse("User not found", 404);
 	const body = await limitedJson(request, 4096);
 	const reason =
 		typeof body.reason === "string" && body.reason.trim()
@@ -265,10 +273,11 @@ export async function handleAdminTerminateUser(request, env, userId, deleteVideo
 			.bind(userId)
 			.all();
 		for (const video of videos.results || []) {
-			await deleteVideo(env, video.share_code, userId);
+			await deleteVideo(env, video.share_code, userId, actor);
 			deleted++;
 		}
 	}
+	await audit(env, actor, "terminate-account", target.email || userId, `${reason}; ${deleted} recordings removed`);
 	return jsonResponse({ ok: true, deletedVideos: deleted });
 }
 
@@ -362,10 +371,11 @@ export async function handleAdminListComments(env, request) {
 	});
 }
 
-export async function handleAdminDeleteComment(env, id) {
+export async function handleAdminDeleteComment(env, id, actor = null) {
 	const result = await env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(id).run();
 	if (!result.meta?.changes) return errorResponse("Comment not found", 404);
 	await recordModeration(env, "delete-comment", String(id), "Removed by admin");
+	await audit(env, actor, "delete-comment", `comment ${id}`, "Removed by admin");
 	return jsonResponse({ ok: true });
 }
 
@@ -398,13 +408,13 @@ export async function handleAdminListVideos(env, request) {
 }
 
 // Uploads that started but never finished (failed or cancelled) free their space here.
-export async function handleAdminPurgeStuck(env, deleteVideo) {
+export async function handleAdminPurgeStuck(env, deleteVideo, actor = null) {
 	const stuck = await env.DB.prepare(
 		"SELECT share_code FROM videos WHERE upload_completed = 0 AND datetime(created_at) <= datetime('now', '-2 hours')",
 	).all();
 	let purged = 0;
 	for (const row of stuck.results || []) {
-		await deleteVideo(env, row.share_code, null);
+		await deleteVideo(env, row.share_code, null, actor);
 		purged++;
 	}
 	return jsonResponse({ ok: true, purged });

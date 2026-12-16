@@ -344,6 +344,7 @@
 	font-size: 20px;
 	background: rgb(91 103 214 / 0.14);
 	margin-bottom: 14px;
+	color: #5b67d6;
 }
 .card h3 {
 	margin: 0 0 6px;
@@ -647,3 +648,30 @@ table.users tr:last-child td {
 .chart-head strong { font-size: 15px; }
 .chart-axis { display: flex; justify-content: space-between; font-size: 11px; opacity: .55; margin-top: 2px; }
 .toprow { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid rgba(128,128,140,.15); font-size: 14px; }
+
+/* Library: usage meter, transcript matches, apps panel */
+.usage-meter { margin: 16px 4px 0; font-size: 12px; color: var(--muted, #6b7280); }
+.usage-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.usage-bar { height: 6px; border-radius: 99px; background: rgba(91,103,214,.15); overflow: hidden; }
+.usage-bar i { display: block; height: 100%; border-radius: 99px; background: #5b67d6; transition: width .4s; }
+.usage-bar i.hot { background: #d6455b; }
+.tmatches { margin: 0 0 28px; }
+.tmatches h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; opacity: .7; }
+.tmatches ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tmatches a { display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; border-radius: 10px; background: rgba(91,103,214,.07); text-decoration: none; color: inherit; }
+.tmatches a:hover { background: rgba(91,103,214,.14); }
+.tm-time { font: 600 12px ui-monospace, monospace; color: #5b67d6; min-width: 40px; }
+.tm-body { display: grid; gap: 2px; font-size: 13px; min-width: 0; }
+.tm-body b { font-weight: 600; }
+.tm-body mark { background: rgba(91,103,214,.25); color: inherit; border-radius: 3px; padding: 0 2px; }
+.apps-panel { padding: 36px 0 40px; max-width: 980px; }
+.apps-panel h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.apps-sub { opacity: .7; margin: 0 0 24px; }
+.apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.app-card { border: 1px solid rgba(127,127,127,.2); border-radius: 16px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+.app-card > svg { color: #5b67d6; }
+.app-card h2 { font-size: 16px; margin: 0; font-weight: 650; }
+.app-card h2 small { font-weight: 500; opacity: .6; margin-left: 6px; }
+.app-card p { margin: 0; font-size: 13.5px; line-height: 1.5; opacity: .8; }
+.app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.app-note { font-style: italic; }

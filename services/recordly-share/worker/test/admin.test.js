@@ -283,4 +283,23 @@ describe("recording-count limit and admin analytics", () => {
 		expect((await call("t-admin", "/api/admin/comments")).status).toBe(200);
 		expect((await call("t-admin", "/api/admin/comments/99999", { method: "DELETE" })).status).toBe(404);
 	});
+
+	it("records who deleted a recording in the audit log, for admins only", async () => {
+		const up = await upload("t-frank", 10);
+		const code = up.body.shareCode || up.body.share_code || up.body.code;
+		const del = await call("t-frank", `/api/delete/${code}`, { method: "DELETE" });
+		expect(del.status).toBe(200);
+		await call("t-admin", "/api/admin/users/hank-id", send("PATCH", { quotaMb: 50 }));
+		expect((await call("t-carol", "/api/admin/audit")).status).toBe(403);
+		expect((await call(null, "/api/admin/audit")).status).toBe(401);
+		const log = await (await call("t-admin", "/api/admin/audit")).json();
+		const rec = log.entries.find((e) => e.action === "delete-recording" && e.target === code);
+		expect(rec).toBeTruthy();
+		expect(rec.actor).toBe(USERS["t-frank"].email);
+		expect(rec.role).toBe("user");
+		const quota = log.entries.find((e) => e.action === "set-quota");
+		expect(quota.actor).toBe(USERS["t-admin"].email);
+		const filtered = await (await call("t-admin", "/api/admin/audit?action=set-quota")).json();
+		expect(filtered.entries.every((e) => e.action === "set-quota")).toBe(true);
+	});
 });

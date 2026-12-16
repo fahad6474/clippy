@@ -84,6 +84,11 @@ export function LibraryCard({
 					>
 						{formatDuration(video.duration)}
 					</span>
+					{video.has_transcript ? (
+						<span className="absolute bottom-2 left-2 rounded-md bg-black/75 px-2 py-1 text-[11px] font-semibold tracking-wide text-white">
+							CC
+						</span>
+					) : null}
 				</div>
 				{selecting && (
 					<span

@@ -29,7 +29,15 @@ import {
 	handleReact,
 } from "./feedback.js";
 import { errorResponse, jsonResponse } from "./http.js";
-import { handleCheckViews, handleDelete, handleListVideos, handleRenew } from "./library.js";
+import { actorOf, handleAdminAudit } from "./audit.js";
+import {
+	handleCheckViews,
+	handleDelete,
+	handleDesktopRelease,
+	handleLibrarySearch,
+	handleListVideos,
+	handleRenew,
+} from "./library.js";
 import {
 	handleOGImage,
 	handleOGPage,
@@ -189,6 +197,9 @@ export async function handleRequest(request, env) {
 			});
 		}
 
+		if (path === "/api/desktop-release" && request.method === "GET")
+			return handleDesktopRelease(env);
+
 		// Signed-in users act only on their own recordings (ownerId); the API
 		// secret / library password act as admin (ownerId === null, no filter).
 		const principal = await resolveApiPrincipal(request, env);
@@ -210,6 +221,9 @@ export async function handleRequest(request, env) {
 				);
 			}
 		}
+
+		if (path === "/api/library/search" && request.method === "GET")
+			return handleLibrarySearch(env, ownerId, request);
 
 		// Connection check used by the desktop app to validate a worker URL + secret.
 		if (path === "/api/health" && request.method === "GET") {
@@ -240,32 +254,34 @@ export async function handleRequest(request, env) {
 			if (path === "/api/admin/overview" && request.method === "GET")
 				return handleAdminOverview(env);
 			if (path === "/api/admin/purge-stuck" && request.method === "POST")
-				return handleAdminPurgeStuck(env, handleDelete);
+				return handleAdminPurgeStuck(env, handleDelete, actorOf(principal));
+			if (path === "/api/admin/audit" && request.method === "GET")
+				return handleAdminAudit(env, request);
 			if (path === "/api/admin/stats" && request.method === "GET")
 				return handleAdminStats(env, request);
 			if (path === "/api/admin/comments" && request.method === "GET")
 				return handleAdminListComments(env, request);
 			const adminComment = path.match(/^\/api\/admin\/comments\/(\d{1,12})$/);
 			if (adminComment && request.method === "DELETE")
-				return handleAdminDeleteComment(env, Number(adminComment[1]));
+				return handleAdminDeleteComment(env, Number(adminComment[1]), actorOf(principal));
 			if (path === "/api/admin/videos" && request.method === "GET")
 				return handleAdminListVideos(env, request);
 			if (path === "/api/admin/users" && request.method === "GET")
 				return handleAdminListUsers(env, request);
 			const adminUser = path.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})$/);
 			if (adminUser && request.method === "PATCH")
-				return handleAdminUpdateUser(request, env, adminUser[1]);
+				return handleAdminUpdateUser(request, env, adminUser[1], actorOf(principal));
 			const adminTerminate = path.match(
 				/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})\/terminate$/,
 			);
 			if (adminTerminate && request.method === "POST")
-				return handleAdminTerminateUser(request, env, adminTerminate[1], handleDelete);
+				return handleAdminTerminateUser(request, env, adminTerminate[1], handleDelete, actorOf(principal));
 			const adminVideos = path.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})\/videos$/);
 			if (adminVideos && request.method === "GET")
 				return handleListVideos(env, adminVideos[1], request);
 			const adminDelete = path.match(/^\/api\/admin\/videos\/([a-z0-9]+)$/);
 			if (adminDelete && request.method === "DELETE")
-				return handleDelete(env, adminDelete[1], null);
+				return handleDelete(env, adminDelete[1], null, actorOf(principal));
 			return errorResponse("Not found", 404);
 		}
 
@@ -344,7 +360,7 @@ export async function handleRequest(request, env) {
 
 		const deleteMatch = path.match(/^\/api\/delete\/([a-z0-9]+)$/);
 		if (deleteMatch && request.method === "DELETE") {
-			return handleDelete(env, deleteMatch[1], ownerId);
+			return handleDelete(env, deleteMatch[1], ownerId, actorOf(principal));
 		}
 
 		if (path === "/api/check-views" && request.method === "POST") {

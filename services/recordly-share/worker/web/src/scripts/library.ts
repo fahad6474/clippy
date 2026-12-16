@@ -12,6 +12,7 @@ export interface LibraryVideo {
 	summary: string | null;
 	upload_completed?: number;
 	is_protected: number;
+	has_transcript?: number;
 }
 
 export class LibrarySignInRedirectError extends Error {

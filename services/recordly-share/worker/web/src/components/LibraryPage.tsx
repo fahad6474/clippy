@@ -260,6 +260,13 @@ export default function LibraryPage({
 							● New recording
 						</Button>
 					)}
+					<a
+						href="/reelo-extension.zip"
+						download
+						className="mb-3 block px-1 text-xs text-muted underline"
+					>
+						Get the Chrome extension
+					</a>
 					<nav className="space-y-1">
 						<Button
 							variant="ghost"

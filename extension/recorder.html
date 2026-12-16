@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Reelo recorder</title>
+<style>
+	:root { color-scheme: dark; }
+	* { box-sizing: border-box; }
+	body { margin: 0; min-height: 100vh; font: 14px system-ui, sans-serif; background: #12131a; color: #f4f4f8; display: grid; place-items: center; padding: 24px; }
+	.card { width: min(760px, 100%); background: #181921; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+	h1 { margin: 0 0 6px; font-size: 20px; }
+	p { margin: 0 0 16px; opacity: .7; line-height: 1.5; }
+	label.check { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+	button { height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #fff; font: 600 13px system-ui; cursor: pointer; }
+	button.primary { background: #5b67d6; border: 0; }
+	button.danger { background: #e5484d; border: 0; }
+	button:disabled { opacity: .5; cursor: default; }
+	.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	video { width: 100%; border-radius: 12px; background: #000; display: block; margin-bottom: 14px; max-height: 60vh; }
+	.timer { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 8px; }
+	.dot { width: 11px; height: 11px; border-radius: 99px; background: #e5484d; display: inline-block; margin-right: 8px; }
+	.dot.paused { background: #888; }
+	input[type=text] { width: 100%; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: #101117; color: #fff; padding: 0 12px; margin-bottom: 12px; font: inherit; }
+	.msg { margin-top: 12px; font-size: 13px; }
+	.err { color: #ff8a8e; }
+	.ok a { color: #a7b0ff; }
+	[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+	<section id="setup">
+		<h1>Record with Reelo</h1>
+		<p>Pick a tab, window or your whole screen. For the best auto-zoom, choose the <b>tab</b> you opened this from — Reelo records your cursor there. You can pause, restart and watch a live preview here, and control it from the extension icon.</p>
+		<label class="check"><input type="checkbox" id="mic" checked /> Record microphone</label>
+		<div class="row"><button class="primary" id="start">Choose what to record &amp; start</button></div>
+		<div class="msg err" id="setup-error"></div>
+	</section>
+
+	<section id="live" hidden>
+		<video id="preview" autoplay muted playsinline></video>
+		<div class="row">
+			<span class="dot" id="dot"></span><span class="timer" id="timer">00:00</span>
+			<button id="pause">Pause</button><button id="restart">Restart</button><button id="discard">Discard</button>
+			<button class="danger" id="stop">Stop</button>
+		</div>
+		<p class="msg" id="cursor-note"></p>
+	</section>
+
+	<section id="review" hidden>
+		<video id="playback" controls playsinline></video>
+		<input type="text" id="title" placeholder="Title" />
+		<div class="row">
+			<button class="primary" id="studio">Edit in Studio</button>
+			<button id="upload">Upload &amp; copy link</button>
+			<button id="download">Download</button>
+			<button id="again">Record again</button>
+		</div>
+		<div class="msg" id="review-msg"></div>
+	</section>
+</div>
+<script type="module" src="recorder.js"></script>
+</body>
+</html>

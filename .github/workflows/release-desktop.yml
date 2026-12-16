@@ -1,0 +1,39 @@
+name: Publish desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of a successful 'Build Electron App' run"
+        required: true
+      tag:
+        description: "Release tag"
+        required: true
+        default: "desktop-v1"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installers from the build run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl
+          for n in windows-x64-release linux-x64-release macos-arm64-release macos-x64-release; do
+            gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n "$n" -D "dl/$n" || echo "skip $n"
+          done
+          mkdir -p out
+          find dl -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) ! -name '*.blockmap' -exec cp -v {} out/ \;
+          ls -la out
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" out/* -R "${{ github.repository }}" \
+            --title "Reelo desktop ${{ inputs.tag }}" \
+            --notes "Unsigned desktop builds of Reelo (built on Recordly, AGPL-3.0). Sign in with your Reelo account; Publish sends recordings to your library."

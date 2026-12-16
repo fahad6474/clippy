@@ -3,6 +3,9 @@ import { useScopedT } from "@/contexts/I18nContext";
 import { useBilling } from "./BillingProvider";
 import { getDiscountPercent, getPlusPrice } from "./pricingOffer";
 
+const REELO_HAS_NO_PAID_PLANS =
+	import.meta.env.VITE_REELO === "1" || import.meta.env.VITE_REELO_WEB === "1";
+
 export function UpgradeButton({
 	className,
 	label,
@@ -24,7 +27,7 @@ export function UpgradeButton({
 	const discount =
 		!showDiscount || percent === null ? null : t("discount", "{{percent}}% off", { percent });
 	// Reelo has no paid plans.
-	if (status?.billing.plan === "pro" || import.meta.env.VITE_REELO_WEB === "1") return null;
+	if (REELO_HAS_NO_PAID_PLANS || status?.billing.plan === "pro") return null;
 	const text = label ?? t("upgradeButtonLabel", "Upgrade");
 
 	return (

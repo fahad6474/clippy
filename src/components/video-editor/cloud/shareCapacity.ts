@@ -69,13 +69,17 @@ export async function checkShareCapacity(
 	}
 }
 
+const reeloUnlimited = (): boolean =>
+	import.meta.env.VITE_REELO === "1" || import.meta.env.VITE_REELO_WEB === "1";
+
 async function readShareCapacity(
 	endpoint: string,
 	token: string,
 	fresh: boolean,
 ): Promise<ShareCapacity> {
 	// Reelo's worker enforces each account's storage quota when the upload starts.
-	if (import.meta.env.VITE_REELO_WEB === "1") return { available: true };
+	// Reelo has no paid plans or recording-count cap; the server enforces per-user storage quotas.
+	if (reeloUnlimited()) return { available: true };
 	const selfHosted = isSelfHostedShareEndpoint(endpoint);
 	let result: CloudBillingResult;
 	try {

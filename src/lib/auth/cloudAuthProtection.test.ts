@@ -4,8 +4,8 @@ import { challengeEnabled, challengeToken, cloudAuthConfigUrl } from "./cloudAut
 afterEach(() => vi.unstubAllGlobals());
 it("uses cloud configuration without accepting executable or credential-bearing URLs", () => {
 	vi.stubGlobal("window", { location: { href: "http://127.0.0.1:5173/" } });
-	expect(cloudAuthConfigUrl("https://videos.recordly.dev/api/upload")).toBe(
-		"https://videos.recordly.dev/cloud/config",
+	expect(cloudAuthConfigUrl("https://reelo.fahadmansoor6474.workers.dev/api/upload")).toBe(
+		"https://reelo.fahadmansoor6474.workers.dev/cloud/config",
 	);
 	expect(cloudAuthConfigUrl("/cloud/config")).toBe("http://127.0.0.1:5173/cloud/config");
 	for (const endpoint of [
@@ -26,7 +26,7 @@ it("supports existing deployments while rejecting malformed protection flags", (
 });
 it("accepts tokens only from the current cloud frame, origin and unpredictable request", () => {
 	const source = {} as Window;
-	const origin = "https://videos.recordly.dev";
+	const origin = "https://reelo.fahadmansoor6474.workers.dev";
 	const requestId = "a".repeat(32);
 	const data = {
 		type: "recordly-auth-challenge",
@@ -37,7 +37,7 @@ it("accepts tokens only from the current cloud frame, origin and unpredictable r
 	const event = { source, origin, data } as MessageEvent;
 	expect(challengeToken(event, source, origin, requestId)).toBe(data.token);
 	for (const bad of [
-		{ ...event, origin: "https://videos.recordly.dev.evil.test" },
+		{ ...event, origin: "https://reelo.fahadmansoor6474.workers.dev.evil.test" },
 		{ ...event, source: {} },
 		{ ...event, data: { ...data, requestId: "stale-request" } },
 		{ ...event, data: { ...data, status: "expired" } },

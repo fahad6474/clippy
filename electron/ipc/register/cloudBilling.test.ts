@@ -12,7 +12,7 @@ vi.mock("electron", () => ({
 import { parseCloudBillingStatus } from "../../../src/types/cloudBilling";
 import { parseStripeBillingUrl, registerCloudBillingHandlers } from "./cloudBilling";
 
-const endpoint = "https://videos.recordly.dev/api/upload";
+const endpoint = "https://reelo.fahadmansoor6474.workers.dev/api/upload";
 const input = { endpoint, token: "signed-access-token", action: "status" };
 const free = {
 	billing: {
@@ -70,7 +70,7 @@ it("loads public verified pricing without sending an account token or opening a 
 	fetchMock.mockResolvedValue(Response.json(catalog));
 	expect(await call({ endpoint, action: "catalog" })).toEqual({ success: true, ...catalog });
 	expect(String(fetchMock.mock.calls[0][0])).toBe(
-		"https://videos.recordly.dev/api/billing/catalog",
+		"https://reelo.fahadmansoor6474.workers.dev/api/billing/catalog",
 	);
 	expect(fetchMock.mock.calls[0][1].headers).not.toHaveProperty("authorization");
 	expect(mocks.openExternal).not.toHaveBeenCalled();
@@ -163,7 +163,7 @@ it("fetches verified status without opening a browser or forwarding client plan 
 		...free,
 	});
 	const [url, options] = fetchMock.mock.calls[0];
-	expect(String(url)).toBe("https://videos.recordly.dev/api/billing");
+	expect(String(url)).toBe("https://reelo.fahadmansoor6474.workers.dev/api/billing");
 	expect(options).toMatchObject({
 		method: "GET",
 		redirect: "error",

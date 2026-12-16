@@ -23,7 +23,7 @@ function rendererContentSecurityPolicy(mode: string): Plugin {
 		}
 	});
 	const loopback = "http://127.0.0.1:* http://localhost:*";
-	const cloud = [...new Set(["https://videos.recordly.dev", ...origins])].join(" ");
+	const cloud = [...new Set(["https://reelo.fahadmansoor6474.workers.dev", "https://nbnaqgiaxbbxpchbycyk.supabase.co", ...origins])].join(" ");
 	return {
 		name: "recordly-renderer-content-security-policy",
 		apply: "build",

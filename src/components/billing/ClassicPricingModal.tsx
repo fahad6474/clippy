@@ -86,10 +86,7 @@ export function ClassicPricingModal({ onSignIn }: { onSignIn: () => void }) {
 		<Modal isOpen={pricingOpen} onOpenChange={setPricingOpen}>
 			<Modal.Backdrop variant="blur">
 				<Modal.Container size="lg" scroll="inside">
-					<Modal.Dialog
-						aria-label="Reelo Plus"
-						className="pricing-modal upgrade-modal"
-					>
+					<Modal.Dialog aria-label="Reelo Plus" className="pricing-modal upgrade-modal">
 						<Modal.CloseTrigger
 							className="pricing-close"
 							aria-label={appT("common.actions.close", "Close")}

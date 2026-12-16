@@ -2,6 +2,11 @@
 name: Build Electron App
 
 on:
+  push:
+    branches: [claude/sleepy-maxwell-anwscl]
+    paths:
+      - '.github/workflows/build.yml'
+      - '.env.production'
   workflow_dispatch:
     inputs:
       release_profile:
@@ -13,7 +18,7 @@ on:
           - official
 
 env:
-  RECORDLY_RELEASE_PROFILE: ${{ inputs.release_profile }}
+  RECORDLY_RELEASE_PROFILE: ${{ inputs.release_profile || 'agpl' }}
 
 permissions:
   contents: read
@@ -82,13 +87,13 @@ jobs:
         run: |
           $env:RECORDLY_RELEASE_DIR = 'release/zip-smoke'
           New-Item -ItemType Directory -Path $env:RECORDLY_RELEASE_DIR -Force | Out-Null
-          tar -xf release/Recordly-windows-x64.zip -C $env:RECORDLY_RELEASE_DIR
+          tar -xf release/Reelo-windows-x64.zip -C $env:RECORDLY_RELEASE_DIR
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run smoke:packaged-binaries
 
 
       - name: Archive corresponding FFmpeg source
-        run: tar -a -cf release/Recordly-windows-x64-ffmpeg-source.zip -C node_modules/ffmpeg-static/ffmpeg.exe.sources .
+        run: tar -a -cf release/Reelo-windows-x64-ffmpeg-source.zip -C node_modules/ffmpeg-static/ffmpeg.exe.sources .
 
       - name: Generate Windows artifact checksums
         run: npm run checksums:release -- SHA256SUMS-windows.txt
@@ -106,7 +111,7 @@ jobs:
             release/*.exe
             release/*.blockmap
             release/latest*.yml
-            release/Recordly-windows-x64.zip
+            release/Reelo-windows-x64.zip
             release/*-ffmpeg-source.zip
             release/SHA256SUMS*.txt
           if-no-files-found: error
@@ -163,7 +168,7 @@ jobs:
           npm run smoke:electron-main-cjs
           # Refresh the app's signature after Electron Builder patches the Electron fuses.
           npx electron-builder --config electron-builder.release.cjs --mac dir dmg zip --${{ matrix.arch }} --publish never -c.mac.identity=-
-          codesign --verify --deep --strict release/mac*/Recordly.app
+          codesign --verify --deep --strict release/mac*/Reelo.app
 
       - name: Smoke test packaged macOS paths
         env:
@@ -241,7 +246,7 @@ jobs:
           npm run normalize:electron-main-cjs
           npm run smoke:electron-main-cjs
           npx electron-builder --config electron-builder.release.cjs --linux dir AppImage --x64 --publish never
-          test -s release/Recordly-linux-x64.AppImage.zsync
+          test -s release/Reelo-linux-x64.AppImage.zsync
 
       - name: Smoke test packaged Linux paths
         run: npm run smoke:packaged-binaries
@@ -249,7 +254,7 @@ jobs:
 
       - name: Archive corresponding FFmpeg source
         working-directory: node_modules/ffmpeg-static/ffmpeg.sources
-        run: zip -qr ../../../release/Recordly-linux-x64-ffmpeg-source.zip .
+        run: zip -qr ../../../release/Reelo-linux-x64-ffmpeg-source.zip .
 
       - name: Generate Linux artifact checksums
         run: npm run checksums:release -- SHA256SUMS-linux.txt

@@ -8,13 +8,8 @@ import {
 describe("cloud share contract", () => {
 	it("accepts only Reelo production, isolated staging, and local development endpoints", () => {
 		expect(
-			normalizeCloudEndpoint(
-				"https://recordly-share-staging.youngchen3442.workers.dev/api/upload",
-			),
-		).toBe("https://recordly-share-staging.youngchen3442.workers.dev/api/upload");
-		expect(normalizeCloudEndpoint("https://videos.recordly.dev/api/upload#ignored")).toBe(
-			"https://videos.recordly.dev/api/upload",
-		);
+			normalizeCloudEndpoint("https://reelo.fahadmansoor6474.workers.dev/api/upload#ignored"),
+		).toBe("https://reelo.fahadmansoor6474.workers.dev/api/upload");
 		expect(normalizeCloudEndpoint("http://localhost:8787/api/upload")).toBe(
 			"http://localhost:8787/api/upload",
 		);
@@ -50,7 +45,9 @@ describe("cloud share contract", () => {
 			"only allowed through the Reelo service",
 		);
 		expect(() =>
-			normalizeCloudEndpoint("https://videos.recordly.dev.attacker.example/api/upload"),
+			normalizeCloudEndpoint(
+				"https://reelo.fahadmansoor6474.workers.dev.attacker.example/api/upload",
+			),
 		).toThrow("only allowed through the Reelo service");
 		expect(() => normalizeCloudEndpoint("http://share.example.com/api/shares")).toThrow(
 			"only allowed through the Reelo service",
@@ -58,9 +55,9 @@ describe("cloud share contract", () => {
 		expect(() => normalizeCloudEndpoint("https://share.example.com/api/upload")).toThrow(
 			"only allowed through the Reelo service",
 		);
-		expect(() => normalizeCloudEndpoint("https://videos.recordly.dev/api/other")).toThrow(
-			"endpoint is invalid",
-		);
+		expect(() =>
+			normalizeCloudEndpoint("https://reelo.fahadmansoor6474.workers.dev/api/other"),
+		).toThrow("endpoint is invalid");
 	});
 
 	it("normalizes a presigned PUT ticket", () => {
@@ -124,7 +121,7 @@ describe("cloud recording library responses", () => {
 		{ videos: null },
 	])("rejects malformed lists (%j)", (data) => {
 		expect(() =>
-			parseCloudRecordingList(data, "https://videos.recordly.dev/api/upload"),
+			parseCloudRecordingList(data, "https://reelo.fahadmansoor6474.workers.dev/api/upload"),
 		).toThrow("Invalid recordings response.");
 	});
 	it.each([
@@ -136,7 +133,10 @@ describe("cloud recording library responses", () => {
 		{ share_code: "abc", title: 1 },
 	])("rejects malformed rows (%j)", (row) => {
 		expect(() =>
-			parseCloudRecordingList({ videos: [row] }, "https://videos.recordly.dev/api/upload"),
+			parseCloudRecordingList(
+				{ videos: [row] },
+				"https://reelo.fahadmansoor6474.workers.dev/api/upload",
+			),
 		).toThrow("Invalid recording response.");
 	});
 	it("uses the validated endpoint for links and normalizes readiness and size", () => {
@@ -153,7 +153,7 @@ describe("cloud recording library responses", () => {
 						},
 					],
 				},
-				"https://videos.recordly.dev/api/upload",
+				"https://reelo.fahadmansoor6474.workers.dev/api/upload",
 			),
 		).toEqual([
 			{
@@ -162,7 +162,7 @@ describe("cloud recording library responses", () => {
 				size: 8,
 				ready: true,
 				createdAt: "2026-01-01",
-				url: "https://videos.recordly.dev/s/abc123",
+				url: "https://reelo.fahadmansoor6474.workers.dev/s/abc123",
 			},
 		]);
 	});

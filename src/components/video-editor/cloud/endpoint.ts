@@ -1,4 +1,4 @@
-export const PUBLIC_BILLING_ENDPOINT = "https://videos.recordly.dev/api/upload";
+export const PUBLIC_BILLING_ENDPOINT = "https://reelo.fahadmansoor6474.workers.dev/api/upload";
 
 const PUBLIC_BILLING_HOST = new URL(PUBLIC_BILLING_ENDPOINT).hostname;
 
@@ -13,4 +13,4 @@ export function isSelfHostedShareEndpoint(endpoint: string): boolean {
 
 export const CLOUD_SHARE_ENDPOINT =
 	import.meta.env.VITE_CLOUD_SHARE_ENDPOINT?.trim() ||
-	(import.meta.env.DEV ? "http://localhost:8787/api/upload" : "");
+	(import.meta.env.DEV ? "http://localhost:8787/api/upload" : PUBLIC_BILLING_ENDPOINT);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { releaseCloudConfigErrors } from "../scripts/check-release-cloud-config.mjs";
 
 const valid = {
-	VITE_CLOUD_SHARE_ENDPOINT: "https://videos.recordly.dev/api/upload",
+	VITE_CLOUD_SHARE_ENDPOINT: "https://reelo.fahadmansoor6474.workers.dev/api/upload",
 	VITE_SUPABASE_URL: "https://project.supabase.co",
 	VITE_SUPABASE_PUBLISHABLE_KEY: `sb_publishable_${"a".repeat(24)}`,
 };
@@ -16,9 +16,9 @@ describe("production release cloud configuration", () => {
 		"",
 		"http://localhost:8787/api/upload",
 		"https://recordly-share-staging.youngchen3442.workers.dev/api/upload",
-		"https://videos.recordly.dev.evil.test/api/upload",
-		"https://videos.recordly.dev/api/upload?token=private",
-		"https://user:secret@videos.recordly.dev/api/upload",
+		"https://reelo.fahadmansoor6474.workers.dev.evil.test/api/upload",
+		"https://reelo.fahadmansoor6474.workers.dev/api/upload?token=private",
+		"https://user:secret@reelo.fahadmansoor6474.workers.dev/api/upload",
 	])("rejects a missing, staging or unsafe endpoint: %s", (endpoint) => {
 		expect(
 			releaseCloudConfigErrors({ ...valid, VITE_CLOUD_SHARE_ENDPOINT: endpoint }),

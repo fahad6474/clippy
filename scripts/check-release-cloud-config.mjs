@@ -25,7 +25,7 @@ export function releaseCloudConfigErrors(env) {
 		}
 	};
 	const endpoint = httpsUrl("VITE_CLOUD_SHARE_ENDPOINT");
-	if (endpoint && endpoint.href !== "https://videos.recordly.dev/api/upload") {
+	if (endpoint && endpoint.href !== "https://reelo.fahadmansoor6474.workers.dev/api/upload") {
 		errors.push(
 			"VITE_CLOUD_SHARE_ENDPOINT must target the production Recordly upload service.",
 		);

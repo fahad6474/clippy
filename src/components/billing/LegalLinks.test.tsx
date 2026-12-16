@@ -23,11 +23,11 @@ describe("legal links remain available independently of cloud configuration", ()
 	])("uses the published policies for invalid endpoint %s", (endpoint) => {
 		state.endpoint = endpoint;
 		const consent = renderToStaticMarkup(<LegalLinks consent />);
-		expect(consent).toContain('href="https://videos.recordly.dev/terms"');
-		expect(consent).toContain('href="https://videos.recordly.dev/privacy"');
+		expect(consent).toContain('href="https://reelo.fahadmansoor6474.workers.dev/terms"');
+		expect(consent).toContain('href="https://reelo.fahadmansoor6474.workers.dev/privacy"');
 		const footer = renderToStaticMarkup(<LegalLinks />);
-		expect(footer).toContain('href="https://videos.recordly.dev/billing"');
-		expect(footer).toContain('href="https://videos.recordly.dev/contact"');
+		expect(footer).toContain('href="https://reelo.fahadmansoor6474.workers.dev/billing"');
+		expect(footer).toContain('href="https://reelo.fahadmansoor6474.workers.dev/contact"');
 	});
 	it.each([
 		"https://self-host.test/api/upload",

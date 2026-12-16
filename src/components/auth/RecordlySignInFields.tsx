@@ -29,7 +29,7 @@ export function RecordlySignInFields({
 	providers,
 	providersKnown,
 	configured,
-	codeLength = 6,
+	codeLength = import.meta.env.VITE_REELO === "1" ? 8 : 6,
 	busy,
 	compact = false,
 	hoverHighlight,

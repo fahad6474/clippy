@@ -55,9 +55,7 @@ beforeEach(() => {
 
 describe("catalog-driven pricing and promotions", () => {
 	it("preserves a custom label in the visible and accessible names, including its discount", () => {
-		const markup = renderToStaticMarkup(
-			<UpgradeButton label="Get Reelo Plus" truncateLabel />,
-		);
+		const markup = renderToStaticMarkup(<UpgradeButton label="Get Reelo Plus" truncateLabel />);
 		expect(markup).toContain('aria-label="Get Reelo Plus"');
 		expect(markup).toContain('title="Get Reelo Plus"');
 		expect(markup).toContain(">Get Reelo Plus</span>");

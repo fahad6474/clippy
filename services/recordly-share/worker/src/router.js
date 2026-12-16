@@ -59,6 +59,10 @@ import {
 	ownerUsageBytes,
 	quotaBytesFor,
 	registerUser,
+	handleAdminStats,
+	handleAdminListComments,
+	handleAdminDeleteComment,
+	handleAdminListVideos,
 } from "./users.js";
 
 export async function handleRequest(request, env) {
@@ -234,6 +238,15 @@ export async function handleRequest(request, env) {
 			if (!principal.isSuperAdmin) return errorResponse("Forbidden", 403);
 			if (path === "/api/admin/overview" && request.method === "GET")
 				return handleAdminOverview(env);
+			if (path === "/api/admin/stats" && request.method === "GET")
+				return handleAdminStats(env, request);
+			if (path === "/api/admin/comments" && request.method === "GET")
+				return handleAdminListComments(env, request);
+			const adminComment = path.match(/^\/api\/admin\/comments\/(\d{1,12})$/);
+			if (adminComment && request.method === "DELETE")
+				return handleAdminDeleteComment(env, Number(adminComment[1]));
+			if (path === "/api/admin/videos" && request.method === "GET")
+				return handleAdminListVideos(env, request);
 			if (path === "/api/admin/users" && request.method === "GET")
 				return handleAdminListUsers(env, request);
 			const adminUser = path.match(/^\/api\/admin\/users\/([A-Za-z0-9_-]{1,128})$/);

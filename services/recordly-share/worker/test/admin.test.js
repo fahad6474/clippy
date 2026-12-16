@@ -10,6 +10,7 @@ const USERS = {
 	"t-carol": { id: "carol-id", email: "carol@example.test", email_confirmed_at: verified },
 	"t-dave": { id: "dave-id", email: "dave@example.test", email_confirmed_at: verified },
 	"t-frank": { id: "frank-id", email: "frank@example.test", email_confirmed_at: verified },
+	"t-hank": { id: "hank-id", email: "hank@example.test", email_confirmed_at: verified },
 	"t-gina": { id: "gina-id", email: "gina@example.test", email_confirmed_at: verified },
 	"t-unverified": { id: "eve-id", email: "eve@example.test" },
 };
@@ -248,5 +249,38 @@ describe("abandoned uploads", () => {
 				.bind(body.shareCode)
 				.first(),
 		).toBeNull();
+	});
+});
+
+describe("recording-count limit and admin analytics", () => {
+	it("blocks uploads past a user's recording limit and lets the admin change it", async () => {
+		expect((await upload("t-hank", 10, { USER_MAX_VIDEOS: "1" })).res.status).toBe(200);
+		const blocked = await upload("t-hank", 10, { USER_MAX_VIDEOS: "1" });
+		expect(blocked.res.status).toBe(413);
+		expect(blocked.body.code).toBe("VIDEO_LIMIT");
+		const patch = await call(
+			"t-admin",
+			"/api/admin/users/hank-id",
+			send("PATCH", { maxVideos: 5 }),
+			{ USER_MAX_VIDEOS: "1" },
+		);
+		expect(patch.status).toBe(200);
+		expect((await upload("t-hank", 10, { USER_MAX_VIDEOS: "1" })).res.status).toBe(200);
+		const bad = await call("t-admin", "/api/admin/users/hank-id", send("PATCH", { maxVideos: -2 }));
+		expect(bad.status).toBe(400);
+	});
+
+	it("serves stats, comments and recordings only to the super admin", async () => {
+		await upload("t-frank", 10);
+		for (const path of ["/api/admin/stats?days=7", "/api/admin/comments", "/api/admin/videos"]) {
+			expect((await call("t-carol", path)).status).toBe(403);
+			expect((await call(null, path)).status).toBe(401);
+		}
+		const stats = await (await call("t-admin", "/api/admin/stats?days=7")).json();
+		expect(stats.series).toHaveLength(7);
+		expect(stats.series.at(-1).uploads).toBeGreaterThanOrEqual(1);
+		expect((await (await call("t-admin", "/api/admin/videos")).json()).videos.length).toBeGreaterThan(0);
+		expect((await call("t-admin", "/api/admin/comments")).status).toBe(200);
+		expect((await call("t-admin", "/api/admin/comments/99999", { method: "DELETE" })).status).toBe(404);
 	});
 });

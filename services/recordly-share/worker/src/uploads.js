@@ -4,7 +4,14 @@
 import { generateSalt, hashRecordingPassword } from "./crypto.js";
 import { errorResponse, jsonResponse } from "./http.js";
 import { limitedJson } from "./requestBody.js";
-import { globalCapBytes, ownerUsageBytes, quotaBytesFor, totalUsageBytes } from "./users.js";
+import {
+	globalCapBytes,
+	maxVideosFor,
+	ownerUsageBytes,
+	ownerVideoCount,
+	quotaBytesFor,
+	totalUsageBytes,
+} from "./users.js";
 import { EXPIRY_DAYS, finiteNonnegative } from "./video.js";
 
 export function generateShareCode() {
@@ -77,6 +84,16 @@ export async function handleUpload(request, env, ownerId = null) {
 	if (cta_url && !/^https?:\/\//i.test(cta_url))
 		return errorResponse("cta_url must be an http(s) URL");
 	if (ownerId !== null) {
+		const maxVideos = await maxVideosFor(env, ownerId);
+		if (maxVideos > 0 && (await ownerVideoCount(env, ownerId)) >= maxVideos)
+			return jsonResponse(
+				{
+					error: `Recording limit reached (${maxVideos}). Delete a recording to add a new one.`,
+					code: "VIDEO_LIMIT",
+					maxVideos,
+				},
+				413,
+			);
 		const quota = await quotaBytesFor(env, ownerId);
 		if (quota > 0) {
 			const used = await ownerUsageBytes(env, ownerId);

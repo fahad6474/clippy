@@ -1,6 +1,7 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ReeloAuthForm } from "../../../../../../src/components/auth/ReeloAuthForm";
+import { Analytics, AllComments, AllRecordings } from "./AdminPanels";
 import ThemeToggle from "./ThemeToggle";
 
 type AdminUser = {
@@ -12,6 +13,8 @@ type AdminUser = {
 	videos: number;
 	quotaBytes: number;
 	customQuota: boolean;
+	maxVideos?: number;
+	customMaxVideos?: boolean;
 	suspended: boolean;
 	suspendedReason: string;
 	createdAt: string;
@@ -61,6 +64,8 @@ export default function AdminPage() {
 	const [query, setQuery] = useState("");
 	const [busy, setBusy] = useState<string | null>(null);
 	const [quotaDraft, setQuotaDraft] = useState<Record<string, string>>({});
+	const [tab, setTab] = useState<"overview" | "users" | "recordings" | "comments">("overview");
+	const [videoDraft, setVideoDraft] = useState<Record<string, string>>({});
 	const [openVideos, setOpenVideos] = useState<string | null>(null);
 	const [videos, setVideos] = useState<AdminVideo[]>([]);
 	const [terminate, setTerminate] = useState<AdminUser | null>(null);
@@ -316,6 +321,18 @@ export default function AdminPage() {
 				</div>
 			)}
 
+			<div className="admin-tabs" role="tablist">
+				{(["overview", "users", "recordings", "comments"] as const).map((name) => (
+					<button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "on" : ""} onClick={() => setTab(name)}>
+						{name[0].toUpperCase() + name.slice(1)}
+					</button>
+				))}
+			</div>
+			{tab === "overview" && <Analytics api={api} />}
+			{tab === "recordings" && <AllRecordings api={api} onDeleted={() => void loadAll(query)} />}
+			{tab === "comments" && <AllComments api={api} />}
+			{tab === "users" && (
+			<>
 			<div className="tools">
 				<input
 					type="search"
@@ -333,7 +350,7 @@ export default function AdminPage() {
 							<th>User</th>
 							<th>Recordings / views</th>
 							<th>Storage</th>
-							<th>Quota (MB)</th>
+							<th>Limits (MB / recordings)</th>
 							<th>Status</th>
 							<th>Last seen</th>
 							<th>Actions</th>
@@ -430,6 +447,58 @@ export default function AdminPage() {
 											<div className="muted" style={{ fontSize: 12 }}>
 												0 = unlimited{user.customQuota ? " · custom" : ""}
 											</div>
+											<div className="quota-edit" style={{ marginTop: 8 }}>
+												<input
+													type="number"
+													min={0}
+													value={videoDraft[user.id] ?? String(user.maxVideos ?? 0)}
+													onChange={(event) =>
+														setVideoDraft((current) => ({ ...current, [user.id]: event.target.value }))
+													}
+													aria-label={`Maximum recordings for ${user.email}`}
+												/>
+												<button
+													type="button"
+													className="rbtn rbtn-ghost rbtn-sm"
+													onClick={() =>
+														void act(`m${user.id}`, async () => {
+															await api(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+																method: "PATCH",
+																body: JSON.stringify({
+																	maxVideos: Math.max(0, Math.floor(Number(videoDraft[user.id] ?? user.maxVideos ?? 0))),
+																}),
+															});
+															setVideoDraft((current) => {
+																const next = { ...current };
+																delete next[user.id];
+																return next;
+															});
+														})
+													}
+												>
+													Save
+												</button>
+												{user.customMaxVideos && (
+													<button
+														type="button"
+														className="rbtn rbtn-ghost rbtn-sm"
+														title="Back to the default"
+														onClick={() =>
+															void act(`m${user.id}`, () =>
+																api(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+																	method: "PATCH",
+																	body: JSON.stringify({ maxVideos: null }),
+																}),
+															)
+														}
+													>
+														Reset
+													</button>
+												)}
+											</div>
+											<div className="muted" style={{ fontSize: 12 }}>
+												max recordings ({user.videos} used){user.customMaxVideos ? " · custom" : ""}
+											</div>
 										</td>
 										<td>
 											{user.suspended ? (
@@ -523,6 +592,8 @@ export default function AdminPage() {
 					</tbody>
 				</table>
 			</div>
+			</>
+			)}
 
 			{terminate && (
 				<div className="dialog-backdrop" role="presentation">

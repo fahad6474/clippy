@@ -25,6 +25,28 @@ export function globalCapBytes(env) {
 	return Math.floor(megabytes(env.GLOBAL_STORAGE_CAP_MB, DEFAULT_GLOBAL_CAP_MB) * MB);
 }
 
+// Default cap on how many recordings a user may keep. 0 = unlimited.
+export function defaultMaxVideos(env) {
+	const value = env.USER_MAX_VIDEOS === undefined || env.USER_MAX_VIDEOS === "" ? 100 : Number(env.USER_MAX_VIDEOS);
+	return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 100;
+}
+
+export async function maxVideosFor(env, ownerId) {
+	const row = await env.DB.prepare("SELECT max_videos FROM users WHERE user_id = ?")
+		.bind(ownerId)
+		.first();
+	return row && row.max_videos !== null && row.max_videos !== undefined
+		? Number(row.max_videos)
+		: defaultMaxVideos(env);
+}
+
+export async function ownerVideoCount(env, ownerId) {
+	const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id = ?")
+		.bind(ownerId)
+		.first();
+	return Number(row?.n || 0);
+}
+
 export async function quotaBytesFor(env, ownerId) {
 	const row = await env.DB.prepare("SELECT quota_bytes FROM users WHERE user_id = ?")
 		.bind(ownerId)
@@ -90,6 +112,8 @@ export async function handleMe(env, principal) {
 		usedBytes: await ownerUsageBytes(env, principal.ownerId),
 		quotaBytes,
 		unlimited: quotaBytes === 0,
+		maxVideos: await maxVideosFor(env, principal.ownerId),
+		videoCount: await ownerVideoCount(env, principal.ownerId),
 	});
 }
 
@@ -116,6 +140,7 @@ export async function handleAdminOverview(env) {
 		totalBytes: await totalUsageBytes(env),
 		globalCapBytes: globalCapBytes(env),
 		defaultQuotaBytes: defaultQuotaBytes(env),
+		defaultMaxVideos: defaultMaxVideos(env),
 	});
 }
 
@@ -125,7 +150,7 @@ export async function handleAdminListUsers(env, request) {
 	const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 100, 1), 200);
 	const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
 	const rows = await env.DB.prepare(
-		`SELECT u.user_id, u.email, cp.display_name AS name, u.quota_bytes,
+		`SELECT u.user_id, u.email, cp.display_name AS name, u.quota_bytes, u.max_videos,
 		        COALESCE(v.views, 0) AS views, u.created_at, u.last_seen_at,
 		        COALESCE(v.used, 0) AS used_bytes, COALESCE(v.n, 0) AS videos,
 		        COALESCE(ar.suspended, 0) AS suspended, COALESCE(ar.reason, '') AS suspended_reason
@@ -151,6 +176,8 @@ export async function handleAdminListUsers(env, request) {
 			videos: Number(row.videos),
 			quotaBytes: row.quota_bytes === null ? fallback : Number(row.quota_bytes),
 			customQuota: row.quota_bytes !== null,
+			maxVideos: row.max_videos === null || row.max_videos === undefined ? defaultMaxVideos(env) : Number(row.max_videos),
+			customMaxVideos: row.max_videos !== null && row.max_videos !== undefined,
 			suspended: row.suspended === 1,
 			suspendedReason: row.suspended_reason,
 			createdAt: row.created_at,
@@ -191,6 +218,23 @@ export async function handleAdminUpdateUser(request, env, userId) {
 			return errorResponse("quotaMb must be a non-negative number or null");
 		}
 	}
+	if ("maxVideos" in body) {
+		if (body.maxVideos === null) {
+			await env.DB.prepare("UPDATE users SET max_videos = NULL WHERE user_id = ?")
+				.bind(userId)
+				.run();
+		} else if (
+			Number.isInteger(body.maxVideos) &&
+			body.maxVideos >= 0 &&
+			body.maxVideos <= 1000000
+		) {
+			await env.DB.prepare("UPDATE users SET max_videos = ? WHERE user_id = ?")
+				.bind(body.maxVideos, userId)
+				.run();
+		} else {
+			return errorResponse("maxVideos must be a whole number or null");
+		}
+	}
 	if ("suspended" in body) {
 		if (typeof body.suspended !== "boolean")
 			return errorResponse("suspended must be a boolean");
@@ -226,4 +270,128 @@ export async function handleAdminTerminateUser(request, env, userId, deleteVideo
 		}
 	}
 	return jsonResponse({ ok: true, deletedVideos: deleted });
+}
+
+// ---------- Admin analytics & moderation ----------
+
+function dayList(days) {
+	const out = [];
+	const now = Date.now();
+	for (let i = days - 1; i >= 0; i--) out.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+	return out;
+}
+
+export async function handleAdminStats(env, request) {
+	const url = new URL(request.url);
+	const days = [7, 30, 90].includes(Number(url.searchParams.get("days")))
+		? Number(url.searchParams.get("days"))
+		: 30;
+	const since = `-${days - 1} days`;
+	const [signups, uploads, comments, before, top, transcripts, withViews] = await Promise.all([
+		env.DB.prepare(
+			"SELECT date(created_at) AS d, COUNT(*) AS n FROM users WHERE date(created_at) >= date('now', ?) GROUP BY d",
+		).bind(since).all(),
+		env.DB.prepare(
+			"SELECT date(created_at) AS d, COUNT(*) AS n, COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE date(created_at) >= date('now', ?) GROUP BY d",
+		).bind(since).all(),
+		env.DB.prepare(
+			"SELECT date(created_at) AS d, COUNT(*) AS n FROM comments WHERE date(created_at) >= date('now', ?) GROUP BY d",
+		).bind(since).all(),
+		env.DB.prepare(
+			"SELECT COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE date(created_at) < date('now', ?)",
+		).bind(since).first(),
+		env.DB.prepare(
+			`SELECT u.email, COALESCE(cp.display_name, '') AS name, COUNT(v.id) AS videos, COALESCE(SUM(v.file_size), 0) AS bytes
+			 FROM users u JOIN videos v ON v.owner_id = u.user_id LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id
+			 GROUP BY u.user_id ORDER BY bytes DESC LIMIT 5`,
+		).all(),
+		env.DB.prepare("SELECT COUNT(DISTINCT video_id) AS n FROM transcript_segments").first(),
+		env.DB.prepare("SELECT COALESCE(SUM(duration), 0) AS secs, COUNT(*) AS n FROM videos").first(),
+	]);
+	const map = (res, key) => Object.fromEntries((res.results || []).map((r) => [r.d, Number(r[key])]));
+	const su = map(signups, "n");
+	const up = map(uploads, "n");
+	const ub = map(uploads, "bytes");
+	const cm = map(comments, "n");
+	let running = Number(before?.bytes || 0);
+	const series = dayList(days).map((day) => {
+		running += ub[day] || 0;
+		return {
+			day,
+			signups: su[day] || 0,
+			uploads: up[day] || 0,
+			uploadedBytes: ub[day] || 0,
+			comments: cm[day] || 0,
+			storageBytes: running,
+		};
+	});
+	return jsonResponse({
+		days,
+		series,
+		topUsers: (top.results || []).map((r) => ({
+			email: r.email,
+			name: r.name || null,
+			videos: Number(r.videos),
+			bytes: Number(r.bytes),
+		})),
+		videosWithTranscript: Number(transcripts?.n || 0),
+		totalVideos: Number(withViews?.n || 0),
+		totalMinutes: Math.round(Number(withViews?.secs || 0) / 60),
+	});
+}
+
+export async function handleAdminListComments(env, request) {
+	const url = new URL(request.url);
+	const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 50, 1), 200);
+	const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
+	const rows = await env.DB.prepare(
+		`SELECT c.id, c.text, c.author_name, c.created_at, c.timestamp, v.share_code, v.title
+		 FROM comments c JOIN videos v ON v.id = c.video_id
+		 ORDER BY c.id DESC LIMIT ? OFFSET ?`,
+	).bind(limit, offset).all();
+	return jsonResponse({
+		comments: (rows.results || []).map((r) => ({
+			id: r.id,
+			text: r.text,
+			author: r.author_name,
+			createdAt: r.created_at,
+			timestamp: r.timestamp,
+			shareCode: r.share_code,
+			videoTitle: r.title,
+		})),
+	});
+}
+
+export async function handleAdminDeleteComment(env, id) {
+	const result = await env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(id).run();
+	if (!result.meta?.changes) return errorResponse("Comment not found", 404);
+	await recordModeration(env, "delete-comment", String(id), "Removed by admin");
+	return jsonResponse({ ok: true });
+}
+
+// All recordings across the service (admin view).
+export async function handleAdminListVideos(env, request) {
+	const url = new URL(request.url);
+	const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 50, 1), 200);
+	const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
+	const rows = await env.DB.prepare(
+		`SELECT v.share_code, v.title, v.file_size, v.duration, v.created_at, v.view_count, u.email,
+		        (SELECT COUNT(*) FROM comments c WHERE c.video_id = v.id) AS comments,
+		        (SELECT COUNT(*) FROM transcript_segments t WHERE t.video_id = v.id) AS segments
+		 FROM videos v LEFT JOIN users u ON u.user_id = v.owner_id
+		 ORDER BY v.id DESC LIMIT ? OFFSET ?`,
+	).bind(limit, offset).all();
+	return jsonResponse({
+		videos: (rows.results || []).map((r) => ({
+			shareCode: r.share_code,
+			title: r.title,
+			bytes: Number(r.file_size),
+			duration: Number(r.duration),
+			createdAt: r.created_at,
+			views: Number(r.view_count),
+			owner: r.email,
+			comments: Number(r.comments),
+			hasTranscript: Number(r.segments) > 0,
+		})),
+	});
 }

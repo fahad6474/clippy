@@ -8,7 +8,7 @@
 
 import { ABUSE_SCHEMA } from "./abuseSchema.js";
 
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
 const ABUSE_REPORT_IP_CLEANUP_INDEX = `CREATE INDEX IF NOT EXISTS idx_abuse_reports_ip_cleanup ON abuse_reports(created_at) WHERE client_ip <> ''`;
 const COMPLETED_LIBRARY_INDEX = `CREATE INDEX IF NOT EXISTS idx_videos_completed_created ON videos(datetime(created_at) DESC, id DESC) WHERE upload_completed = 1`;
 const FEEDBACK_INDEXES = [
@@ -18,7 +18,7 @@ const FEEDBACK_INDEXES = [
 	`CREATE INDEX IF NOT EXISTS idx_reactions_rate_window ON reactions(video_id, client_ip, created_at)`,
 ];
 const USERS_SCHEMA = `CREATE TABLE IF NOT EXISTS users (
- user_id TEXT PRIMARY KEY, email TEXT, quota_bytes INTEGER,
+ user_id TEXT PRIMARY KEY, email TEXT, quota_bytes INTEGER, max_videos INTEGER,
  created_at TEXT NOT NULL DEFAULT (datetime('now')), last_seen_at TEXT)`;
 const CREATOR_SCHEMA = `CREATE TABLE IF NOT EXISTS creator_profiles (owner_id TEXT PRIMARY KEY, display_name TEXT)`;
 
@@ -129,6 +129,7 @@ const SCHEMA_STATEMENTS = [
 // cannot add columns to existing tables), so any change that ALTERs an
 // existing table MUST appear here under a bumped SCHEMA_VERSION.
 const SCHEMA_MIGRATIONS = {
+	16: [`ALTER TABLE users ADD COLUMN max_videos INTEGER`],
 	15: [USERS_SCHEMA],
 	14: [ABUSE_REPORT_IP_CLEANUP_INDEX],
 	13: [COMPLETED_LIBRARY_INDEX],

@@ -453,7 +453,8 @@ export function RecordlySignInDialog({
 						</Button>
 					) : (
 						<>
-							{import.meta.env.VITE_REELO_WEB === "1" && recordlyAuth ? (
+							{(import.meta.env.VITE_REELO_WEB === "1" || import.meta.env.VITE_REELO === "1") &&
+							recordlyAuth ? (
 								<ReeloAuthForm
 									client={recordlyAuth}
 									providers={providers}
@@ -471,7 +472,7 @@ export function RecordlySignInDialog({
 									signupMetadata={() => ({
 										signup_consent: {
 											recorded_at: new Date().toISOString(),
-											source: "web-studio",
+											source: import.meta.env.VITE_REELO_WEB === "1" ? "web-studio" : "desktop-app",
 											legal_accepted: true,
 										},
 									})}

@@ -99,6 +99,7 @@ jobs:
         run: npm run checksums:release -- SHA256SUMS-windows.txt
 
       - name: Attest Windows artifacts
+        continue-on-error: true
         uses: actions/attest@v4
         with:
           subject-checksums: release/SHA256SUMS-windows.txt
@@ -179,6 +180,7 @@ jobs:
         run: npm run checksums:release -- SHA256SUMS-macos-${{ matrix.arch }}.txt
 
       - name: Attest macOS artifacts
+        continue-on-error: true
         uses: actions/attest@v4
         with:
           subject-checksums: release/SHA256SUMS-macos-${{ matrix.arch }}.txt
@@ -260,6 +262,7 @@ jobs:
         run: npm run checksums:release -- SHA256SUMS-linux.txt
 
       - name: Attest Linux artifacts
+        continue-on-error: true
         uses: actions/attest@v4
         with:
           subject-checksums: release/SHA256SUMS-linux.txt

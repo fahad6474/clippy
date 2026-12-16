@@ -8,7 +8,12 @@ import {
 } from "react";
 import { toast } from "@/components/ui/toast";
 import { useScopedT } from "@/contexts/I18nContext";
-import { type CaptionModelId, getCaptionModel, isCaptionModelId } from "@/shared/captionModels";
+import {
+	CAPTION_MODELS,
+	type CaptionModelId,
+	getCaptionModel,
+	isCaptionModelId,
+} from "@/shared/captionModels";
 import { resolveAutoCaptionSourcePath } from "../autoCaptionSource";
 import { type CaptionEditTarget, updateCaptionCuesForEditedTarget } from "../captionEditing";
 import { resolveVideoUrl } from "../projectPersistence";
@@ -76,7 +81,7 @@ export function useAutoCaptionController({
 
 	const [captionModelId, setCaptionModelId] = useState<CaptionModelId>(() => {
 		const saved = window.electronAPI.getAppSetting?.("recordly.captions.model");
-		return isCaptionModelId(saved) ? saved : "parakeet-v3";
+		return isCaptionModelId(saved) ? saved : CAPTION_MODELS[0].id;
 	});
 	const selectedModelRef = useRef(captionModelId);
 	selectedModelRef.current = captionModelId;

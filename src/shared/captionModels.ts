@@ -1,4 +1,4 @@
-export const CAPTION_MODELS = [
+const ALL_CAPTION_MODELS = [
 	{
 		id: "parakeet-v3",
 		label: "Parakeet v3",
@@ -24,6 +24,12 @@ export const CAPTION_MODELS = [
 		wordTimestamps: true,
 	},
 ] as const;
+
+// Reelo Studio (browser) only runs Whisper Base, in the page itself.
+export const CAPTION_MODELS = ((import.meta as { env?: Record<string, string> }).env
+	?.VITE_REELO_WEB === "1"
+	? ALL_CAPTION_MODELS.filter((model) => model.id === "whisper-base")
+	: ALL_CAPTION_MODELS) as unknown as typeof ALL_CAPTION_MODELS;
 
 export type CaptionModelId = (typeof CAPTION_MODELS)[number]["id"];
 export type CaptionModelDownloadProgress = {

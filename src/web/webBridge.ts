@@ -2,6 +2,7 @@
 // web. Only the pieces the editor needs for "open a recording, edit it, export or
 // share it" are implemented; everything else resolves to a harmless "unavailable".
 
+import { isWhisperReady, loadWhisper, transcribeUrl } from "./webWhisper";
 const DB = "reelo-studio";
 const STORE = "pending";
 
@@ -114,7 +115,7 @@ export async function installWebBridge() {
 	}
 
 	const pending = await loadPendingRecording();
-	const videoUrl = pending ? URL.createObjectURL(pending.blob) : null;
+	let videoUrl: string | null = pending ? URL.createObjectURL(pending.blob) : null;
 	// Exports live in memory under virtual paths, standing in for the desktop temp folder.
 	const streams = new Map<
 		string,
@@ -122,6 +123,8 @@ export async function installWebBridge() {
 	>();
 	const exportsByPath = new Map<string, Blob>();
 	const progressListeners = new Set<(progress: unknown) => void>();
+	const captionListeners = new Set<(state: unknown) => void>();
+	let lastCaptionCues: { startMs: number; endMs: number; text: string }[] = [];
 	const uploads = new Map<string, AbortController>();
 	const ok = async () => ({ success: true });
 	const unsubscribe = () => () => undefined;
@@ -171,7 +174,50 @@ export async function installWebBridge() {
 		getProjectsDirectory: async () => ({ success: true, path: "" }),
 		listProjectFiles: async () => ({ success: true, projects: [], entries: [] }),
 		loadCurrentProjectFile: async () => ({ success: false }),
-		getCaptionModelStatus: async () => ({ success: true, exists: false, path: null }),
+		getCaptionModelStatus: async () =>
+			isWhisperReady()
+				? { success: true, exists: true, path: "browser-whisper" }
+				: { success: true, exists: false, path: null },
+		downloadCaptionModel: async (modelId: string) => {
+			const emit = (status: string, progress: number) => {
+				for (const listener of captionListeners)
+					listener({
+						modelId,
+						status,
+						progress,
+						path: status === "downloaded" ? "browser-whisper" : null,
+					});
+			};
+			try {
+				emit("downloading", 0);
+				await loadWhisper((percent) => emit("downloading", percent));
+				emit("downloaded", 100);
+				return { success: true, path: "browser-whisper" };
+			} catch (error) {
+				emit("error", 0);
+				return {
+					success: false,
+					error: `Could not download the speech model: ${error instanceof Error ? error.message : error}`,
+				};
+			}
+		},
+		onCaptionModelDownloadProgress: (callback: (state: unknown) => void) => {
+			captionListeners.add(callback);
+			return () => captionListeners.delete(callback);
+		},
+		deleteCaptionModel: ok,
+		generateAutoCaptions: async (input: { videoPath: string }) => {
+			try {
+				const cues = await transcribeUrl(input.videoPath);
+				lastCaptionCues = cues;
+				return { success: true, cues };
+			} catch (error) {
+				return {
+					success: false,
+					error: error instanceof Error ? error.message : String(error),
+				};
+			}
+		},
 		getWhisperSmallModelStatus: async () => ({ success: true, exists: false }),
 		getParakeetModelStatus: async () => ({ success: true, exists: false }),
 		getAnnouncements: async () => ({ success: true, announcements: [] }),
@@ -215,7 +261,13 @@ export async function installWebBridge() {
 				input.click();
 			}),
 		setHasUnsavedChanges: ok,
-		setCurrentVideoPath: ok,
+		setCurrentVideoPath: async (path: string) => {
+			if (typeof path === "string" && path.startsWith("blob:") && path !== videoUrl) {
+				videoUrl = path;
+				lastCaptionCues = [];
+			}
+			return { success: true };
+		},
 		setCurrentRecordingSession: ok,
 		finishRecordingImport: ok,
 		openExternalUrl: async (url: string) => {
@@ -404,7 +456,15 @@ export async function installWebBridge() {
 					{
 						method: "POST",
 						headers: { ...headers, "Content-Type": "application/json" },
-						body: JSON.stringify({ title: input.title || undefined }),
+						body: JSON.stringify({
+							title: input.title || undefined,
+							// Share the transcript made in Studio so the share page can show it.
+							segments: lastCaptionCues.map((cue) => ({
+								startTime: cue.startMs / 1000,
+								endTime: cue.endMs / 1000,
+								text: cue.text,
+							})),
+						}),
 					},
 				);
 				if (!done.ok) throw new Error("Could not finish the upload");

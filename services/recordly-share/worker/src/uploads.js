@@ -244,7 +244,25 @@ export async function handleMetadata(request, env, shareCode, ownerId = null) {
 	if (!video) return errorResponse("Video not found", 404);
 
 	const body = await request.json();
-	const { segments, title, summary, chapters, isMeeting } = body;
+	const { title, summary, chapters, isMeeting } = body;
+	// Bound what a client can store, and let a re-publish replace the old transcript.
+	const segments = Array.isArray(body.segments)
+		? body.segments
+				.slice(0, 5000)
+				.filter(
+					(seg) =>
+						seg &&
+						Number.isFinite(seg.startTime) &&
+						Number.isFinite(seg.endTime) &&
+						typeof seg.text === "string",
+				)
+				.map((seg) => ({ ...seg, text: seg.text.slice(0, 2000) }))
+		: body.segments;
+	if (Array.isArray(segments) && segments.length > 0) {
+		await env.DB.prepare("DELETE FROM transcript_segments WHERE video_id = ?")
+			.bind(video.id)
+			.run();
+	}
 
 	// Chunk inserts so a multi-hour transcript can't exceed D1 batch limits.
 	const BATCH_CHUNK = 100;

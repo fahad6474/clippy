@@ -146,7 +146,19 @@ export function AllRecordings({ api, onDeleted }: { api: Api; onDeleted: () => v
 	useEffect(() => void load(), [load]);
 	if (error) return <div className="admin-note">{error}</div>;
 	if (!rows) return <p className="muted">Loading…</p>;
+	const stuck = rows.filter((v) => v.complete === false).length;
 	return (
+		<>
+		{stuck > 0 && (
+			<div className="admin-note">
+				{stuck} unfinished upload{stuck === 1 ? "" : "s"} (failed or cancelled) still count toward storage for 2 hours.{" "}
+				<button type="button" className="rbtn rbtn-primary rbtn-sm" onClick={async () => {
+					await api("/api/admin/purge-stuck", { method: "POST" }).catch((e) => setError(e.message));
+					await load();
+					onDeleted();
+				}}>Clean up now</button>
+			</div>
+		)}
 		<div className="table-wrap">
 			<table className="users">
 				<thead><tr><th>Recording</th><th>Owner</th><th>Size</th><th>Views</th><th>Comments</th><th>Transcript</th><th>Created</th><th /></tr></thead>
@@ -154,7 +166,7 @@ export function AllRecordings({ api, onDeleted }: { api: Api; onDeleted: () => v
 					{rows.length === 0 && <tr><td colSpan={8} className="muted">No recordings yet.</td></tr>}
 					{rows.map((v) => (
 						<tr key={v.shareCode}>
-							<td><a href={`/s/${v.shareCode}`} target="_blank" rel="noreferrer">{v.title}</a></td>
+							<td><a href={`/s/${v.shareCode}`} target="_blank" rel="noreferrer">{v.title}</a>{v.complete === false && <span className="pill bad" style={{ marginLeft: 8 }}>Unfinished</span>}</td>
 							<td className="muted">{v.owner || "—"}</td>
 							<td>{fmtBytes(v.bytes)}</td>
 							<td>{v.views}</td>
@@ -174,6 +186,7 @@ export function AllRecordings({ api, onDeleted }: { api: Api; onDeleted: () => v
 				</tbody>
 			</table>
 		</div>
+		</>
 	);
 }
 

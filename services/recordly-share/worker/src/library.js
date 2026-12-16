@@ -76,7 +76,7 @@ export async function cleanupExpired(env) {
 	// Abandoned uploads (started but never finished) would otherwise keep their
 	// declared size counted against a user's quota until the 30-day expiry.
 	const abandoned = await env.DB.prepare(
-		"SELECT id, share_code FROM videos WHERE upload_completed = 0 AND datetime(created_at) <= datetime('now', '-1 day')",
+		"SELECT id, share_code FROM videos WHERE upload_completed = 0 AND datetime(created_at) <= datetime('now', '-6 hours')",
 	).all();
 	for (const video of abandoned.results || []) {
 		await Promise.all([

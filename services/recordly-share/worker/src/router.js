@@ -60,6 +60,7 @@ import {
 	quotaBytesFor,
 	registerUser,
 	handleAdminStats,
+	handleAdminPurgeStuck,
 	handleAdminListComments,
 	handleAdminDeleteComment,
 	handleAdminListVideos,
@@ -238,6 +239,8 @@ export async function handleRequest(request, env) {
 			if (!principal.isSuperAdmin) return errorResponse("Forbidden", 403);
 			if (path === "/api/admin/overview" && request.method === "GET")
 				return handleAdminOverview(env);
+			if (path === "/api/admin/purge-stuck" && request.method === "POST")
+				return handleAdminPurgeStuck(env, handleDelete);
 			if (path === "/api/admin/stats" && request.method === "GET")
 				return handleAdminStats(env, request);
 			if (path === "/api/admin/comments" && request.method === "GET")

@@ -149,7 +149,7 @@ export function StudioRecorder() {
 		].find((type) => MediaRecorder.isTypeSupported(type));
 		const next = new MediaRecorder(source, {
 			...(mime ? { mimeType: mime } : {}),
-			videoBitsPerSecond: 6_000_000,
+			videoBitsPerSecond: 5_000_000,
 		});
 		next.ondataavailable = (event) => {
 			if (event.data.size) chunks.current.push(event.data);

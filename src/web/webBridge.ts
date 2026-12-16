@@ -2,6 +2,7 @@
 // web. Only the pieces the editor needs for "open a recording, edit it, export or
 // share it" are implemented; everything else resolves to a harmless "unavailable".
 
+import { estimateCursorActivity } from "./activityTelemetry";
 import { isWhisperReady, loadWhisper, transcribeUrl } from "./webWhisper";
 const DB = "reelo-studio";
 const STORE = "pending";
@@ -197,10 +198,16 @@ export async function installWebBridge() {
 		getCurrentVideoPath: async () =>
 			videoUrl ? { success: true, path: videoUrl } : { success: false },
 		getLocalMediaUrl: async (path: string) => ({ success: true, url: path }),
-		getCursorTelemetry: async () => ({
-			success: true,
-			samples: (pending?.cursorSamples as unknown[]) ?? [],
-		}),
+		getCursorTelemetry: async (path?: string) => {
+			const real = (pending?.cursorSamples as unknown[]) ?? [];
+			if (real.length) return { success: true, samples: real };
+			// No recorded cursor path (Studio recorder / imported file): estimate from the picture.
+			const source = typeof path === "string" && path ? path : videoUrl;
+			return {
+				success: true,
+				samples: source ? await estimateCursorActivity(source) : [],
+			};
+		},
 		getVideoAudioFallbackPaths: async () => ({ success: true, paths: [] }),
 		getRecordingsDirectory: async () => ({ success: true, path: "" }),
 		getProjectsDirectory: async () => ({ success: true, path: "" }),
@@ -429,6 +436,7 @@ export async function installWebBridge() {
 			const controller = new AbortController();
 			if (input.uploadId) uploads.set(input.uploadId, controller);
 			const headers = { Authorization: `Bearer ${input.token}` };
+			let createdCode: string | null = null;
 			try {
 				const info = await probeVideo(blob);
 				const create = await fetch(input.endpoint, {
@@ -446,33 +454,90 @@ export async function installWebBridge() {
 				});
 				const ticket = await create.json().catch(() => ({}));
 				if (!create.ok) throw new Error(ticket.error || "Could not start the upload");
-				await new Promise<void>((resolve, reject) => {
-					const xhr = new XMLHttpRequest();
-					xhr.open("PUT", ticket.uploadURL);
-					xhr.setRequestHeader("Authorization", headers.Authorization);
-					xhr.setRequestHeader("Content-Type", blob.type || "video/mp4");
-					xhr.upload.onprogress = (event) => {
-						for (const listener of progressListeners)
-							listener({
-								uploadId: input.uploadId,
-								uploadedBytes: event.loaded,
-								totalBytes: blob.size,
-							});
-					};
-					xhr.onload = () =>
-						xhr.status >= 200 && xhr.status < 300
-							? resolve()
-							: reject(
-									new Error(
-										JSON.parse(xhr.responseText || "{}").error ||
-											"Upload failed",
-									),
-								);
-					xhr.onerror = () => reject(new Error("Upload failed. Check your connection."));
-					xhr.onabort = () => reject(new DOMException("Canceled", "AbortError"));
-					controller.signal.addEventListener("abort", () => xhr.abort());
-					xhr.send(blob);
-				});
+				createdCode = ticket.shareCode;
+				const origin = new URL(input.endpoint).origin;
+				const progress = (loaded: number) => {
+					for (const listener of progressListeners)
+						listener({
+							uploadId: input.uploadId,
+							uploadedBytes: loaded,
+							totalBytes: blob.size,
+						});
+				};
+				const putBody = (url: string, body: Blob, type: string, base: number) =>
+					new Promise<string | null>((resolve, reject) => {
+						const xhr = new XMLHttpRequest();
+						xhr.open("PUT", url);
+						xhr.setRequestHeader("Authorization", headers.Authorization);
+						xhr.setRequestHeader("Content-Type", type);
+						xhr.upload.onprogress = (event) => progress(base + event.loaded);
+						xhr.onload = () =>
+							xhr.status >= 200 && xhr.status < 300
+								? resolve(xhr.responseText)
+								: reject(
+										new Error(
+											(() => {
+												try {
+													return JSON.parse(xhr.responseText || "{}").error;
+												} catch {
+													return null;
+												}
+											})() || `Upload failed (${xhr.status})`,
+										),
+									);
+						xhr.onerror = () =>
+							reject(new Error("Upload failed. Check your connection."));
+						xhr.onabort = () => reject(new DOMException("Canceled", "AbortError"));
+						controller.signal.addEventListener("abort", () => xhr.abort());
+						xhr.send(body);
+					});
+				// Cloudflare's free plan rejects request bodies over 100 MB, so big videos go up in parts.
+				const PART = 32 * 1024 * 1024;
+				if (blob.size <= 64 * 1024 * 1024) {
+					await putBody(ticket.uploadURL, blob, blob.type || "video/mp4", 0);
+				} else {
+					const started = await fetch(`${origin}/api/upload-multipart/${ticket.shareCode}`, {
+						method: "POST",
+						headers,
+						signal: controller.signal,
+					});
+					const { uploadId: multipartId } = await started.json().catch(() => ({}));
+					if (!started.ok || !multipartId) throw new Error("Could not start the upload");
+					const encoded = encodeURIComponent(multipartId);
+					const parts: { partNumber: number; etag: string }[] = [];
+					try {
+						for (let offset = 0, n = 1; offset < blob.size; offset += PART, n++) {
+							const text = await putBody(
+								`${origin}/api/upload-part/${ticket.shareCode}/${encoded}/${n}`,
+								blob.slice(offset, offset + PART),
+								"application/octet-stream",
+								offset,
+							);
+							const part = JSON.parse(text || "{}");
+							if (!part.etag) throw new Error("Upload failed");
+							parts.push({ partNumber: part.partNumber, etag: part.etag });
+						}
+						const finished = await fetch(
+							`${origin}/api/upload-complete/${ticket.shareCode}/${encoded}`,
+							{
+								method: "POST",
+								headers: { ...headers, "Content-Type": "application/json" },
+								body: JSON.stringify({ parts }),
+								signal: controller.signal,
+							},
+						);
+						if (!finished.ok) {
+							const failure = await finished.json().catch(() => ({}));
+							throw new Error(failure.error || "Could not finish the upload");
+						}
+					} catch (error) {
+						await fetch(`${origin}/api/upload-abort/${ticket.shareCode}/${encoded}`, {
+							method: "POST",
+							headers,
+						}).catch(() => undefined);
+						throw error;
+					}
+				}
 				const thumb = await videoThumbnail(blob);
 				if (thumb)
 					await fetch(
@@ -502,6 +567,12 @@ export async function installWebBridge() {
 				if (!done.ok) throw new Error("Could not finish the upload");
 				return { success: true, shareUrl: ticket.shareURL };
 			} catch (cause) {
+				// Don't leave a half-finished recording counting against the user's storage.
+				if (createdCode)
+					await fetch(`${new URL(input.endpoint).origin}/api/delete/${createdCode}`, {
+						method: "DELETE",
+						headers,
+					}).catch(() => undefined);
 				if (cause instanceof DOMException && cause.name === "AbortError")
 					return { success: false, canceled: true };
 				return {

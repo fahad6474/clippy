@@ -41,7 +41,7 @@ export async function maxVideosFor(env, ownerId) {
 }
 
 export async function ownerVideoCount(env, ownerId) {
-	const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id = ?")
+	const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id = ? AND (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))")
 		.bind(ownerId)
 		.first();
 	return Number(row?.n || 0);
@@ -58,7 +58,7 @@ export async function quotaBytesFor(env, ownerId) {
 
 export async function ownerUsageBytes(env, ownerId) {
 	const row = await env.DB.prepare(
-		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE owner_id = ?",
+		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE owner_id = ? AND (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
 	)
 		.bind(ownerId)
 		.first();
@@ -67,7 +67,7 @@ export async function ownerUsageBytes(env, ownerId) {
 
 export async function totalUsageBytes(env) {
 	const row = await env.DB.prepare(
-		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos",
+		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
 	).first();
 	return Number(row?.used || 0);
 }
@@ -122,7 +122,7 @@ export async function handleMe(env, principal) {
 export async function handleAdminOverview(env) {
 	const [users, videos, suspended, recent, views] = await Promise.all([
 		env.DB.prepare("SELECT COUNT(*) AS n FROM users").first(),
-		env.DB.prepare("SELECT COUNT(*) AS n FROM videos").first(),
+		env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE upload_completed = 1").first(),
 		env.DB.prepare(
 			"SELECT COUNT(*) AS n FROM account_restrictions WHERE suspended = 1",
 		).first(),
@@ -155,7 +155,7 @@ export async function handleAdminListUsers(env, request) {
 		        COALESCE(v.used, 0) AS used_bytes, COALESCE(v.n, 0) AS videos,
 		        COALESCE(ar.suspended, 0) AS suspended, COALESCE(ar.reason, '') AS suspended_reason
 		 FROM users u
-		 LEFT JOIN (SELECT owner_id, SUM(file_size) AS used, COUNT(*) AS n, SUM(view_count) AS views FROM videos GROUP BY owner_id) v
+		 LEFT JOIN (SELECT owner_id, SUM(file_size) AS used, COUNT(*) AS n, SUM(view_count) AS views FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours')) GROUP BY owner_id) v
 		   ON v.owner_id = u.user_id
 		 LEFT JOIN account_restrictions ar ON ar.owner_id = u.user_id
 		 LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id
@@ -292,21 +292,21 @@ export async function handleAdminStats(env, request) {
 			"SELECT date(created_at) AS d, COUNT(*) AS n FROM users WHERE date(created_at) >= date('now', ?) GROUP BY d",
 		).bind(since).all(),
 		env.DB.prepare(
-			"SELECT date(created_at) AS d, COUNT(*) AS n, COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE date(created_at) >= date('now', ?) GROUP BY d",
+			"SELECT date(created_at) AS d, COUNT(*) AS n, COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE upload_completed = 1 AND date(created_at) >= date('now', ?) GROUP BY d",
 		).bind(since).all(),
 		env.DB.prepare(
 			"SELECT date(created_at) AS d, COUNT(*) AS n FROM comments WHERE date(created_at) >= date('now', ?) GROUP BY d",
 		).bind(since).all(),
 		env.DB.prepare(
-			"SELECT COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE date(created_at) < date('now', ?)",
+			"SELECT COALESCE(SUM(file_size), 0) AS bytes FROM videos WHERE upload_completed = 1 AND date(created_at) < date('now', ?)",
 		).bind(since).first(),
 		env.DB.prepare(
 			`SELECT u.email, COALESCE(cp.display_name, '') AS name, COUNT(v.id) AS videos, COALESCE(SUM(v.file_size), 0) AS bytes
-			 FROM users u JOIN videos v ON v.owner_id = u.user_id LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id
+			 FROM users u JOIN videos v ON v.owner_id = u.user_id AND v.upload_completed = 1 LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id
 			 GROUP BY u.user_id ORDER BY bytes DESC LIMIT 5`,
 		).all(),
 		env.DB.prepare("SELECT COUNT(DISTINCT video_id) AS n FROM transcript_segments").first(),
-		env.DB.prepare("SELECT COALESCE(SUM(duration), 0) AS secs, COUNT(*) AS n FROM videos").first(),
+		env.DB.prepare("SELECT COALESCE(SUM(duration), 0) AS secs, COUNT(*) AS n FROM videos WHERE upload_completed = 1").first(),
 	]);
 	const map = (res, key) => Object.fromEntries((res.results || []).map((r) => [r.d, Number(r[key])]));
 	const su = map(signups, "n");
@@ -375,7 +375,7 @@ export async function handleAdminListVideos(env, request) {
 	const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 50, 1), 200);
 	const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
 	const rows = await env.DB.prepare(
-		`SELECT v.share_code, v.title, v.file_size, v.duration, v.created_at, v.view_count, u.email,
+		`SELECT v.share_code, v.title, v.upload_completed, v.file_size, v.duration, v.created_at, v.view_count, u.email,
 		        (SELECT COUNT(*) FROM comments c WHERE c.video_id = v.id) AS comments,
 		        (SELECT COUNT(*) FROM transcript_segments t WHERE t.video_id = v.id) AS segments
 		 FROM videos v LEFT JOIN users u ON u.user_id = v.owner_id
@@ -385,6 +385,7 @@ export async function handleAdminListVideos(env, request) {
 		videos: (rows.results || []).map((r) => ({
 			shareCode: r.share_code,
 			title: r.title,
+			complete: r.upload_completed === 1,
 			bytes: Number(r.file_size),
 			duration: Number(r.duration),
 			createdAt: r.created_at,
@@ -394,4 +395,17 @@ export async function handleAdminListVideos(env, request) {
 			hasTranscript: Number(r.segments) > 0,
 		})),
 	});
+}
+
+// Uploads that started but never finished (failed or cancelled) free their space here.
+export async function handleAdminPurgeStuck(env, deleteVideo) {
+	const stuck = await env.DB.prepare(
+		"SELECT share_code FROM videos WHERE upload_completed = 0 AND datetime(created_at) <= datetime('now', '-2 hours')",
+	).all();
+	let purged = 0;
+	for (const row of stuck.results || []) {
+		await deleteVideo(env, row.share_code, null);
+		purged++;
+	}
+	return jsonResponse({ ok: true, purged });
 }

@@ -63,19 +63,54 @@ export async function uploadRecording({ blob, title, duration, width, height, th
 	});
 	const ticket = await create.json().catch(() => ({}));
 	if (!create.ok) throw new Error(ticket.error || "Could not start the upload.");
-	await new Promise((resolve, reject) => {
-		const xhr = new XMLHttpRequest();
-		xhr.open("PUT", ticket.uploadURL);
-		xhr.setRequestHeader("Authorization", headers.Authorization);
-		xhr.setRequestHeader("Content-Type", blob.type || "video/webm");
-		xhr.upload.onprogress = (event) => onProgress?.(event.loaded / blob.size);
-		xhr.onload = () =>
-			xhr.status >= 200 && xhr.status < 300
-				? resolve()
-				: reject(new Error(JSON.parse(xhr.responseText || "{}").error || "Upload failed."));
-		xhr.onerror = () => reject(new Error("Upload failed. Check your connection."));
-		xhr.send(blob);
-	});
+	const put = (url, body, type, base) =>
+		new Promise((resolve, reject) => {
+			const xhr = new XMLHttpRequest();
+			xhr.open("PUT", url);
+			xhr.setRequestHeader("Authorization", headers.Authorization);
+			xhr.setRequestHeader("Content-Type", type);
+			xhr.upload.onprogress = (event) => onProgress?.((base + event.loaded) / blob.size);
+			xhr.onload = () =>
+				xhr.status >= 200 && xhr.status < 300
+					? resolve(xhr.responseText)
+					: reject(new Error((() => { try { return JSON.parse(xhr.responseText).error; } catch { return null; } })() || "Upload failed."));
+			xhr.onerror = () => reject(new Error("Upload failed. Check your connection."));
+			xhr.send(body);
+		});
+	try {
+		// Cloudflare's free plan rejects request bodies over 100 MB, so long recordings go up in parts.
+		if (blob.size <= 64 * 1024 * 1024) {
+			await put(ticket.uploadURL, blob, blob.type || "video/webm", 0);
+		} else {
+			const PART = 32 * 1024 * 1024;
+			const started = await fetch(`${REELO_ORIGIN}/api/upload-multipart/${ticket.shareCode}`, { method: "POST", headers });
+			const { uploadId } = await started.json().catch(() => ({}));
+			if (!started.ok || !uploadId) throw new Error("Could not start the upload.");
+			const encoded = encodeURIComponent(uploadId);
+			const parts = [];
+			try {
+				for (let offset = 0, n = 1; offset < blob.size; offset += PART, n++) {
+					const part = JSON.parse(
+						await put(`${REELO_ORIGIN}/api/upload-part/${ticket.shareCode}/${encoded}/${n}`, blob.slice(offset, offset + PART), "application/octet-stream", offset),
+					);
+					parts.push({ partNumber: part.partNumber, etag: part.etag });
+				}
+				const finished = await fetch(`${REELO_ORIGIN}/api/upload-complete/${ticket.shareCode}/${encoded}`, {
+					method: "POST",
+					headers: { ...headers, "Content-Type": "application/json" },
+					body: JSON.stringify({ parts }),
+				});
+				if (!finished.ok) throw new Error((await finished.json().catch(() => ({}))).error || "Could not finish the upload.");
+			} catch (error) {
+				await fetch(`${REELO_ORIGIN}/api/upload-abort/${ticket.shareCode}/${encoded}`, { method: "POST", headers }).catch(() => undefined);
+				throw error;
+			}
+		}
+	} catch (error) {
+		// Don't leave a half-finished recording counting against the user's storage.
+		await fetch(`${REELO_ORIGIN}/api/delete/${ticket.shareCode}`, { method: "DELETE", headers }).catch(() => undefined);
+		throw error;
+	}
 	if (thumbnail)
 		await fetch(`${REELO_ORIGIN}/api/upload-thumbnail/${ticket.shareCode}`, {
 			method: "PUT",

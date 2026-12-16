@@ -1,6 +1,6 @@
 import type { ExportEncodingMode, ExportMp4FrameRate, ExportQuality } from "./types";
 
-const MIN_MP4_BITRATE = 2_000_000;
+const MIN_MP4_BITRATE = import.meta.env.VITE_REELO_WEB === "1" ? 1_500_000 : 2_000_000;
 const REFERENCE_FRAME_RATE = 30;
 const HD_PIXELS = 1280 * 720;
 const FULL_HD_PIXELS = 1920 * 1080;
@@ -78,8 +78,11 @@ export function getMp4ExportBitrate(options: {
 	encodingMode: ExportEncodingMode;
 	useModernNativeStaticLayout?: boolean;
 }): number {
+	// Reelo Studio shares over the web: screen content stays sharp at roughly half the desktop budget.
+	const webFactor = import.meta.env.VITE_REELO_WEB === "1" && options.quality !== "source" ? 0.55 : 1;
 	const requestedBitrate = Math.round(
 		getBaseMp4ExportBitrate(options.width, options.height, options.quality) *
+			webFactor *
 			getFrameRateBitrateMultiplier(options.frameRate) *
 			getEncodingModeBitrateMultiplier(options.encodingMode),
 	);

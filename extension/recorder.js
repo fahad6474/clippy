@@ -51,7 +51,7 @@ function beginTake() {
 	const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((type) =>
 		MediaRecorder.isTypeSupported(type),
 	);
-	recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 6_000_000 });
+	recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 5_000_000 });
 	recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
 	recorder.start(1000);
 	Object.assign(clock, { startedAt: Date.now(), accumulated: 0, paused: false, active: true });
@@ -222,6 +222,8 @@ $("start").onclick = async () => {
 		if (mode === "screen") videoTrack = screen.getVideoTracks()[0];
 		else if (mode === "camera") videoTrack = cam.getVideoTracks()[0];
 		else videoTrack = await composeScreenAndCamera(screen.getVideoTracks()[0], cam.getVideoTracks()[0]);
+		// Tell the encoder this is sharp screen/text content so it keeps edges clean at a lower bitrate.
+		if (mode !== "camera") videoTrack.contentHint = "detail";
 		stream = new MediaStream([videoTrack, ...destination.stream.getAudioTracks()]);
 		(screen ? screen.getVideoTracks()[0] : cam.getVideoTracks()[0]).addEventListener("ended", () => void finish());
 		$("preview").srcObject = stream;

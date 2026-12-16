@@ -36,37 +36,62 @@ export function loadWhisper(onProgress?: WhisperProgress) {
 			const { pipeline, env } = await import("@huggingface/transformers");
 			env.allowLocalModels = false;
 			const files = new Map<string, { loaded: number; total: number }>();
-			const gpu = Boolean((navigator as Navigator & { gpu?: unknown }).gpu);
-			const asr = await pipeline("automatic-speech-recognition", MODEL, {
-				device: gpu ? "webgpu" : "wasm",
-				dtype: gpu
-					? { encoder_model: "fp32", decoder_model_merged: "q4" }
-					: { encoder_model: "q8", decoder_model_merged: "q8" },
-				progress_callback: (event: {
-					status: string;
-					file?: string;
-					loaded?: number;
-					total?: number;
-				}) => {
-					if (event.status === "progress" && event.file && event.total) {
-						files.set(event.file, { loaded: event.loaded ?? 0, total: event.total });
-						let loaded = 0;
-						let total = 0;
-						for (const file of files.values()) {
-							loaded += file.loaded;
-							total += file.total;
-						}
-						onProgress?.(total ? Math.min(99, Math.round((loaded / total) * 100)) : 0);
+			const progress_callback = (event: {
+				status: string;
+				file?: string;
+				loaded?: number;
+				total?: number;
+			}) => {
+				if (event.status === "progress" && event.file && event.total) {
+					files.set(event.file, { loaded: event.loaded ?? 0, total: event.total });
+					let loaded = 0;
+					let total = 0;
+					for (const file of files.values()) {
+						loaded += file.loaded;
+						total += file.total;
 					}
-				},
-			});
+					onProgress?.(total ? Math.min(99, Math.round((loaded / total) * 100)) : 0);
+				}
+			};
+			// WebGPU is faster but only usable when the browser can really hand out a GPU adapter.
+			let gpuUsable = false;
+			try {
+				const gpu = (
+					navigator as Navigator & {
+						gpu?: { requestAdapter: () => Promise<unknown> };
+					}
+				).gpu;
+				gpuUsable = Boolean(gpu && (await gpu.requestAdapter()));
+			} catch {
+				gpuUsable = false;
+			}
+			let asr: unknown = null;
+			let lastError: unknown = null;
+			for (const device of gpuUsable ? (["webgpu", "wasm"] as const) : (["wasm"] as const)) {
+				try {
+					files.clear();
+					asr = await pipeline("automatic-speech-recognition", MODEL, {
+						device,
+						dtype:
+							device === "webgpu"
+								? { encoder_model: "fp32", decoder_model_merged: "q4" }
+								: { encoder_model: "q8", decoder_model_merged: "q8" },
+						progress_callback,
+					});
+					break;
+				} catch (error) {
+					lastError = error;
+				}
+			}
+			if (!asr) throw lastError ?? new Error("The speech model could not be started.");
 			try {
 				localStorage.setItem(READY_KEY, "1");
 			} catch {
 				// Private mode: the model is simply re-checked next time.
 			}
 			onProgress?.(100);
-			return asr;
+			// biome-ignore lint/suspicious/noExplicitAny: pipeline type is broad.
+			return asr as any;
 		})().catch((error) => {
 			pipelinePromise = null;
 			throw error;

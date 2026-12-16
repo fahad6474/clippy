@@ -3,6 +3,7 @@
 @import "./brand.css";
 @source "../../../../../../src/components/auth/RecordlySignInFields.tsx";
 @source "../../../../../../src/components/auth/RecordlyPasswordForm.tsx";
+@source "../../../../../../src/components/auth/ReeloAuthForm.tsx";
 
 @font-face {
 	font-family: "DM Sans";

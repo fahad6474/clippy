@@ -11,6 +11,7 @@ let chunks = [];
 let micStream = null;
 let audioCtx = null;
 let tabSurface = false;
+let extraStreams = [];
 let samples = [];
 const clock = { startedAt: 0, accumulated: 0, paused: false, active: false };
 let result = null; // { blob, durationMs, samples }
@@ -34,6 +35,10 @@ const publishState = () =>
 	});
 
 function stopTracks() {
+	tickWorker?.terminate();
+	tickWorker = compositor = null;
+	extraStreams.forEach((s) => s.getTracks().forEach((track) => track.stop()));
+	extraStreams = [];
 	stream?.getTracks().forEach((track) => track.stop());
 	micStream?.getTracks().forEach((track) => track.stop());
 	void audioCtx?.close().catch(() => undefined);
@@ -53,40 +58,205 @@ function beginTake() {
 	publishState();
 }
 
+const ICONS = {
+	pause: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',
+	play: '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>',
+	restart: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',
+	mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+	micOff: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.9-.8M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></svg>',
+	cam: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+	camOff: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 4l16 16"/></svg>',
+	trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+	stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+};
+const setIcon = (id, name) => ($(id).innerHTML = ICONS[name]);
+setIcon("pause", "pause");
+setIcon("restart", "restart");
+setIcon("mute", "mic");
+setIcon("bubble", "cam");
+setIcon("discard", "trash");
+setIcon("stop", "stop");
+
+let mode = new URLSearchParams(location.search).get("mode") || "screen";
+if (!["screen", "camera", "both"].includes(mode)) mode = "screen";
+let camStream = null; // live camera used for the setup preview and for recording
+let bubbleOn = true;
+let tickWorker = null;
+let compositor = null;
+
+function selectMode(next) {
+	mode = next;
+	for (const button of document.querySelectorAll(".mode")) button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+	$("camwrap").hidden = mode === "screen";
+	if (mode === "screen") stopCamPreview();
+	else void startCamPreview();
+	$("setup-error").textContent = "";
+}
+for (const button of document.querySelectorAll(".mode")) button.onclick = () => selectMode(button.dataset.mode);
+
+async function fillDevices() {
+	const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+	const fill = (id, kind, none) => {
+		const select = $(id);
+		const previous = select.value;
+		select.innerHTML = "";
+		if (none) select.add(new Option(none, ""));
+		for (const device of devices.filter((d) => d.kind === kind && d.deviceId))
+			select.add(new Option(device.label || `${kind === "videoinput" ? "Camera" : "Microphone"} ${select.length + 1}`, device.deviceId));
+		if ([...select.options].some((o) => o.value === previous)) select.value = previous;
+	};
+	fill("camera", "videoinput");
+	const micWas = $("mic").value;
+	fill("mic", "audioinput", "Default microphone");
+	$("mic").add(new Option("No microphone", "none"));
+	if ([...$("mic").options].some((o) => o.value === micWas)) $("mic").value = micWas;
+}
+async function startCamPreview() {
+	try {
+		stopCamPreview();
+		camStream = await navigator.mediaDevices.getUserMedia({
+			video: { ...($("camera").value ? { deviceId: { exact: $("camera").value } } : {}), width: { ideal: 1280 }, height: { ideal: 720 } },
+			audio: false,
+		});
+		$("campreview").srcObject = camStream;
+		$("campreview").hidden = false;
+		await fillDevices();
+	} catch {
+		$("setup-error").textContent = "Camera permission is needed for this mode.";
+	}
+}
+function stopCamPreview() {
+	camStream?.getTracks().forEach((track) => track.stop());
+	camStream = null;
+	$("campreview").hidden = true;
+	$("campreview").srcObject = null;
+}
+$("camera").onchange = () => void startCamPreview();
+
+// Screen + camera: draw the screen and a round camera bubble onto a canvas and record that.
+async function composeScreenAndCamera(screenTrack, camTrack) {
+	const screenVideo = document.createElement("video");
+	screenVideo.muted = true;
+	screenVideo.srcObject = new MediaStream([screenTrack]);
+	const camVideo = document.createElement("video");
+	camVideo.muted = true;
+	camVideo.srcObject = new MediaStream([camTrack]);
+	await Promise.all([screenVideo.play(), camVideo.play()]);
+	const canvas = document.createElement("canvas");
+	const settings = screenTrack.getSettings();
+	canvas.width = settings.width || screenVideo.videoWidth || 1920;
+	canvas.height = settings.height || screenVideo.videoHeight || 1080;
+	const ctx = canvas.getContext("2d");
+	const draw = () => {
+		if (screenVideo.videoWidth && (canvas.width !== screenVideo.videoWidth || canvas.height !== screenVideo.videoHeight)) {
+			canvas.width = screenVideo.videoWidth;
+			canvas.height = screenVideo.videoHeight;
+		}
+		ctx.drawImage(screenVideo, 0, 0, canvas.width, canvas.height);
+		if (bubbleOn && camVideo.videoWidth) {
+			const d = Math.round(canvas.height * 0.26);
+			const x = Math.round(canvas.height * 0.04);
+			const y = canvas.height - d - x;
+			const side = Math.min(camVideo.videoWidth, camVideo.videoHeight);
+			ctx.save();
+			ctx.beginPath();
+			ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
+			ctx.clip();
+			ctx.translate(x + d, y); // mirror like a mirror
+			ctx.scale(-1, 1);
+			ctx.drawImage(camVideo, (camVideo.videoWidth - side) / 2, (camVideo.videoHeight - side) / 2, side, side, 0, 0, d, d);
+			ctx.restore();
+			ctx.lineWidth = Math.max(3, d * 0.025);
+			ctx.strokeStyle = "rgba(255,255,255,.9)";
+			ctx.beginPath();
+			ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
+			ctx.stroke();
+		}
+	};
+	draw();
+	tickWorker = new Worker("ticker.js");
+	tickWorker.onmessage = draw;
+	compositor = { screenVideo, camVideo };
+	return canvas.captureStream(30).getVideoTracks()[0];
+}
+
 $("start").onclick = async () => {
 	$("setup-error").textContent = "";
 	try {
-		const screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
-		tabSurface = screen.getVideoTracks()[0].getSettings().displaySurface === "browser";
+		let screen = null;
+		if (mode !== "camera") {
+			screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+			tabSurface = screen.getVideoTracks()[0].getSettings().displaySurface === "browser";
+		} else {
+			tabSurface = false;
+		}
+		let cam = null;
+		if (mode !== "screen") {
+			cam =
+				camStream ||
+				(await navigator.mediaDevices.getUserMedia({
+					video: { ...($("camera").value ? { deviceId: { exact: $("camera").value } } : {}), width: { ideal: 1280 }, height: { ideal: 720 } },
+					audio: false,
+				}));
+			camStream = null; // ownership moves to the recording
+		}
 		let mic = null;
-		if ($("mic").checked) {
+		const micId = $("mic").value;
+		if (micId !== "none") {
 			try {
-				mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+				mic = await navigator.mediaDevices.getUserMedia({
+					audio: { ...(micId ? { deviceId: { exact: micId } } : {}), echoCancellation: true, noiseSuppression: true },
+				});
 			} catch {
 				$("setup-error").textContent = "Microphone unavailable; recording without it.";
 			}
 		}
 		audioCtx = new AudioContext();
 		const destination = audioCtx.createMediaStreamDestination();
-		if (screen.getAudioTracks().length)
+		if (screen?.getAudioTracks().length)
 			audioCtx.createMediaStreamSource(new MediaStream(screen.getAudioTracks())).connect(destination);
 		if (mic) audioCtx.createMediaStreamSource(mic).connect(destination);
 		micStream = mic;
-		stream = new MediaStream([...screen.getVideoTracks(), ...destination.stream.getAudioTracks()]);
-		screen.getVideoTracks()[0].addEventListener("ended", () => void finish());
+		let videoTrack;
+		extraStreams = [screen, cam].filter(Boolean);
+		if (mode === "screen") videoTrack = screen.getVideoTracks()[0];
+		else if (mode === "camera") videoTrack = cam.getVideoTracks()[0];
+		else videoTrack = await composeScreenAndCamera(screen.getVideoTracks()[0], cam.getVideoTracks()[0]);
+		stream = new MediaStream([videoTrack, ...destination.stream.getAudioTracks()]);
+		(screen ? screen.getVideoTracks()[0] : cam.getVideoTracks()[0]).addEventListener("ended", () => void finish());
 		$("preview").srcObject = stream;
-		$("cursor-note").textContent = tabSurface
-			? sourceTabId
-				? "Recording a tab: your cursor is tracked there so Studio can auto-zoom."
-				: "Recording a tab."
-			: "Recording a window or screen: cursor tracking for auto-zoom is only available when you record a browser tab.";
+		$("cursor-note").textContent =
+			mode !== "screen" && mode !== "both"
+				? ""
+				: tabSurface
+					? sourceTabId
+						? "Recording a tab: your cursor is tracked there so Studio can auto-zoom."
+						: "Recording a tab."
+					: "Cursor tracking for auto-zoom works when you record a browser tab.";
+		$("bubble").hidden = mode !== "both";
+		$("mute").hidden = !mic;
 		beginTake();
 		section("live");
 	} catch (error) {
 		stopTracks();
 		$("setup-error").textContent =
-			error?.name === "NotAllowedError" ? "Screen sharing was cancelled." : "Could not start recording.";
+			error?.name === "NotAllowedError" ? "Permission was denied or cancelled." : "Could not start recording.";
 	}
+};
+
+$("mute").onclick = () => {
+	const track = micStream?.getAudioTracks()[0];
+	if (!track) return;
+	track.enabled = !track.enabled;
+	$("mute").setAttribute("aria-pressed", String(!track.enabled));
+	$("mute").dataset.tip = track.enabled ? "Mute microphone" : "Unmute microphone";
+	setIcon("mute", track.enabled ? "mic" : "micOff");
+};
+$("bubble").onclick = () => {
+	bubbleOn = !bubbleOn;
+	$("bubble").setAttribute("aria-pressed", String(!bubbleOn));
+	$("bubble").dataset.tip = bubbleOn ? "Hide camera" : "Show camera";
+	setIcon("bubble", bubbleOn ? "cam" : "camOff");
 };
 
 function pauseResume() {
@@ -117,6 +287,7 @@ function discard() {
 	Object.assign(clock, { active: false, paused: false });
 	publishState();
 	section("setup");
+	selectMode(mode);
 }
 async function finish() {
 	if (!recorder || !clock.active) return;
@@ -146,6 +317,7 @@ $("stop").onclick = () => void finish();
 $("again").onclick = () => {
 	result = null;
 	section("setup");
+	selectMode(mode);
 };
 
 // Controls from the extension popup, and cursor data from the recorded tab.
@@ -171,7 +343,12 @@ setInterval(() => {
 	if (clock.active) {
 		$("timer").textContent = format(elapsed());
 		$("dot").className = clock.paused ? "dot paused" : "dot";
-		$("pause").textContent = clock.paused ? "Resume" : "Pause";
+		const want = clock.paused ? "play" : "pause";
+		if ($("pause").dataset.icon !== want) {
+			$("pause").dataset.icon = want;
+			setIcon("pause", want);
+			$("pause").dataset.tip = clock.paused ? "Resume" : "Pause";
+		}
 	}
 }, 250);
 addEventListener("beforeunload", () => {
@@ -260,3 +437,6 @@ $("upload").onclick = async () => {
 		$("upload").disabled = false;
 	}
 };
+
+// Device lists (labels appear once permission has been granted) and the starting mode.
+void fillDevices().then(() => selectMode(mode));

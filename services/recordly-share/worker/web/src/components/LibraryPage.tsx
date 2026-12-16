@@ -142,6 +142,15 @@ export default function LibraryPage({
 	const [editingFolder, setEditingFolder] = useState<string | null>(null);
 	const [folderName, setFolderName] = useState("");
 	const [help, setHelp] = useState(false);
+	const [isAdmin, setIsAdmin] = useState(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: check once per session.
+	useEffect(() => {
+		if (!accessToken) return;
+		fetch("/api/me", { headers: { Authorization: `Bearer ${accessToken}` } })
+			.then((response) => (response.ok ? response.json() : null))
+			.then((me) => setIsAdmin(Boolean(me?.isAdmin)))
+			.catch(() => undefined);
+	}, [accessToken]);
 	const [selecting, setSelecting] = useState(false);
 	const [selected, setSelected] = useState<string[]>([]);
 	const [deleting, setDeleting] = useState(false);
@@ -267,6 +276,14 @@ export default function LibraryPage({
 					>
 						Get the Chrome extension
 					</a>
+					{isAdmin && (
+						<a
+							href="/admin"
+							className="mb-3 block rounded-lg bg-[#5b67d6]/10 px-3 py-2 text-sm font-semibold text-[#5b67d6]"
+						>
+							Admin console
+						</a>
+					)}
 					<nav className="space-y-1">
 						<Button
 							variant="ghost"

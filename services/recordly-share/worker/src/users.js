@@ -65,6 +65,15 @@ export async function registerUser(env, principal) {
 	)
 		.bind(id, email)
 		.run();
+	if (principal.name) {
+		await env.DB.prepare(
+			`INSERT INTO creator_profiles (owner_id, display_name) VALUES (?, ?)
+			 ON CONFLICT(owner_id) DO UPDATE SET display_name = excluded.display_name
+			 WHERE creator_profiles.display_name IS NOT excluded.display_name`,
+		)
+			.bind(id, principal.name)
+			.run();
+	}
 	const restriction = await env.DB.prepare(
 		"SELECT suspended, reason FROM account_restrictions WHERE owner_id = ?",
 	)
@@ -87,14 +96,20 @@ export async function handleMe(env, principal) {
 // ---------- Super-admin ----------
 
 export async function handleAdminOverview(env) {
-	const [users, videos, suspended] = await Promise.all([
+	const [users, videos, suspended, recent, views] = await Promise.all([
 		env.DB.prepare("SELECT COUNT(*) AS n FROM users").first(),
 		env.DB.prepare("SELECT COUNT(*) AS n FROM videos").first(),
 		env.DB.prepare(
 			"SELECT COUNT(*) AS n FROM account_restrictions WHERE suspended = 1",
 		).first(),
+		env.DB.prepare(
+			"SELECT COUNT(*) AS n FROM users WHERE created_at >= datetime('now', '-7 days')",
+		).first(),
+		env.DB.prepare("SELECT COALESCE(SUM(view_count), 0) AS n FROM videos").first(),
 	]);
 	return jsonResponse({
+		newUsers7d: recent.n,
+		totalViews: Number(views.n || 0),
 		users: users.n,
 		videos: videos.n,
 		suspendedUsers: suspended.n,
@@ -110,24 +125,28 @@ export async function handleAdminListUsers(env, request) {
 	const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 100, 1), 200);
 	const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
 	const rows = await env.DB.prepare(
-		`SELECT u.user_id, u.email, u.quota_bytes, u.created_at, u.last_seen_at,
+		`SELECT u.user_id, u.email, cp.display_name AS name, u.quota_bytes,
+		        COALESCE(v.views, 0) AS views, u.created_at, u.last_seen_at,
 		        COALESCE(v.used, 0) AS used_bytes, COALESCE(v.n, 0) AS videos,
 		        COALESCE(ar.suspended, 0) AS suspended, COALESCE(ar.reason, '') AS suspended_reason
 		 FROM users u
-		 LEFT JOIN (SELECT owner_id, SUM(file_size) AS used, COUNT(*) AS n FROM videos GROUP BY owner_id) v
+		 LEFT JOIN (SELECT owner_id, SUM(file_size) AS used, COUNT(*) AS n, SUM(view_count) AS views FROM videos GROUP BY owner_id) v
 		   ON v.owner_id = u.user_id
 		 LEFT JOIN account_restrictions ar ON ar.owner_id = u.user_id
-		 WHERE (? = '' OR lower(COALESCE(u.email, '')) LIKE '%' || ? || '%')
+		 LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id
+		 WHERE (? = '' OR (lower(COALESCE(u.email, '')) LIKE '%' || ? || '%' OR lower(COALESCE(cp.display_name, '')) LIKE '%' || ? || '%'))
 		 ORDER BY used_bytes DESC, u.created_at DESC
 		 LIMIT ? OFFSET ?`,
 	)
-		.bind(search, search, limit, offset)
+		.bind(search, search, search, limit, offset)
 		.all();
 	const fallback = defaultQuotaBytes(env);
 	return jsonResponse({
 		users: (rows.results || []).map((row) => ({
 			id: row.user_id,
 			email: row.email,
+			name: row.name || null,
+			views: Number(row.views || 0),
 			usedBytes: Number(row.used_bytes),
 			videos: Number(row.videos),
 			quotaBytes: row.quota_bytes === null ? fallback : Number(row.quota_bytes),

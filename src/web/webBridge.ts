@@ -43,6 +43,17 @@ async function loadPendingRecording(): Promise<PendingRecording | null> {
 	return value;
 }
 
+function describeError(error: unknown) {
+	if (error instanceof Error) return error.message;
+	if (typeof error === "string") return error;
+	if (typeof error === "number") return "the browser ran out of memory or could not start the speech engine";
+	try {
+		return JSON.stringify(error);
+	} catch {
+		return "unknown error";
+	}
+}
+
 const SETTINGS_PREFIX = "reelo.setting.";
 
 function downloadBlob(blob: Blob, name: string) {
@@ -129,6 +140,27 @@ export async function installWebBridge() {
 	const ok = async () => ({ success: true });
 	const unsubscribe = () => () => undefined;
 
+	// One-time: earlier Studio builds saved 0% padding, which hides the wallpaper behind the video.
+	try {
+		if (localStorage.getItem("reelo.padding-reset.v1") === null) {
+			for (const key of ["recordly.editor.preferences.v2"]) {
+				for (const prefix of [SETTINGS_PREFIX, ""]) {
+					const raw = localStorage.getItem(prefix + key);
+					if (!raw) continue;
+					const parsed = JSON.parse(raw);
+					if (parsed && typeof parsed === "object") {
+						delete parsed.padding;
+						delete parsed.screenPadding;
+						localStorage.setItem(prefix + key, JSON.stringify(parsed));
+					}
+				}
+			}
+			localStorage.setItem("reelo.padding-reset.v1", "1");
+		}
+	} catch {
+		// Preferences are optional.
+	}
+
 	const api: Record<string, unknown> = {
 		getPlatform: async () => "web",
 		getAppVersion: async () => "web",
@@ -197,7 +229,7 @@ export async function installWebBridge() {
 				emit("error", 0);
 				return {
 					success: false,
-					error: `Could not download the speech model: ${error instanceof Error ? error.message : error}`,
+					error: `Could not download the speech model: ${describeError(error)}`,
 				};
 			}
 		},

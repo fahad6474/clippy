@@ -118,6 +118,10 @@ export async function resolveApiPrincipal(request, env) {
 					isSuperAdmin: isSuperAdminUser(user, env),
 					ownerId: user.id,
 					email: user.email || null,
+					name:
+						String(user.user_metadata?.full_name || user.user_metadata?.name || "")
+							.trim()
+							.slice(0, 100) || null,
 				};
 				if (principalCache.size > 500) principalCache.clear();
 				principalCache.set(cacheKey, {

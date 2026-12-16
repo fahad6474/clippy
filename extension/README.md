@@ -11,8 +11,8 @@ recording to **your** Reelo account. Not published to the Chrome Web Store — l
    that same account automatically (the popup shows "Connected as …").
 
 ## Use
-- Click the icon → **Record screen or tab**. In the recorder tab choose what to share and start.
-- Pause / restart / stop from the recorder tab or from the extension icon while recording.
+- Click the icon → pick **Screen**, **Camera** or **Screen + cam**. In the recorder tab choose devices and start.
+- A glass control bar on the left has icon buttons for pause, restart, mute, camera on/off, discard and stop; the extension icon controls it too.
 - When you stop: **Edit in Studio**, **Upload & copy link**, or **Download**.
 - Cursor tracking for auto-zoom works when you record a *browser tab* (pick the tab you started from).
 

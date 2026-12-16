@@ -692,11 +692,13 @@ export interface Padding {
 	linked?: boolean;
 }
 
+// Reelo Studio frames recordings on the wallpaper by default so the background is visible.
+const DEFAULT_PADDING_PERCENT = import.meta.env.VITE_REELO_WEB === "1" ? 25 : 0;
 export const DEFAULT_PADDING: Padding = {
-	top: 0,
-	bottom: 0,
-	left: 0,
-	right: 0,
+	top: DEFAULT_PADDING_PERCENT,
+	bottom: DEFAULT_PADDING_PERCENT,
+	left: DEFAULT_PADDING_PERCENT,
+	right: DEFAULT_PADDING_PERCENT,
 	linked: true,
 };
 

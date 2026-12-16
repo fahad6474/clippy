@@ -1,10 +1,13 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ReeloAuthForm } from "../../../../../../src/components/auth/ReeloAuthForm";
 import ThemeToggle from "./ThemeToggle";
 
 type AdminUser = {
 	id: string;
 	email: string | null;
+	name?: string | null;
+	views?: number;
 	usedBytes: number;
 	videos: number;
 	quotaBytes: number;
@@ -18,6 +21,8 @@ type Overview = {
 	users: number;
 	videos: number;
 	suspendedUsers: number;
+	newUsers7d?: number;
+	totalViews?: number;
 	totalBytes: number;
 	globalCapBytes: number;
 	defaultQuotaBytes: number;
@@ -226,9 +231,16 @@ export default function AdminPage() {
 				{head}
 				<div className="admin-note">
 					<p>Sign in with your Reelo admin account to continue.</p>
-					<a className="rbtn rbtn-primary" href="/library">
-						Sign in
-					</a>
+					{error && <p role="alert">{error}</p>}
+					<div style={{ maxWidth: 380, margin: "16px auto 0", textAlign: "left" }}>
+						<ReeloAuthForm
+							client={client}
+							providers={[]}
+							onProvider={() => {}}
+							onError={setError}
+							signupMetadata={() => ({ source: "admin" })}
+						/>
+					</div>
 				</div>
 			</main>
 		);
@@ -270,6 +282,14 @@ export default function AdminPage() {
 						<strong>{overview.videos}</strong>
 					</div>
 					<div className="stat">
+						<small>New users (7 days)</small>
+						<strong>{overview.newUsers7d ?? 0}</strong>
+					</div>
+					<div className="stat">
+						<small>Total views</small>
+						<strong>{overview.totalViews ?? 0}</strong>
+					</div>
+					<div className="stat">
 						<small>Suspended</small>
 						<strong>{overview.suspendedUsers}</strong>
 					</div>
@@ -299,7 +319,7 @@ export default function AdminPage() {
 			<div className="tools">
 				<input
 					type="search"
-					placeholder="Search by email…"
+					placeholder="Search by name or email…"
 					value={query}
 					onChange={(event) => setQuery(event.target.value)}
 					aria-label="Search users by email"
@@ -311,7 +331,7 @@ export default function AdminPage() {
 					<thead>
 						<tr>
 							<th>User</th>
-							<th>Recordings</th>
+							<th>Recordings / views</th>
 							<th>Storage</th>
 							<th>Quota (MB)</th>
 							<th>Status</th>
@@ -335,12 +355,16 @@ export default function AdminPage() {
 								<>
 									<tr key={user.id}>
 										<td>
-											{user.email || <span className="muted">(no email)</span>}
+											{user.name && <strong>{user.name}</strong>}
+											<div>{user.email || <span className="muted">(no email)</span>}</div>
 											<div className="muted" style={{ fontSize: 12 }}>
 												Joined {user.createdAt?.slice(0, 10)}
 											</div>
 										</td>
-										<td>{user.videos}</td>
+										<td>
+											{user.videos}
+											<div className="muted" style={{ fontSize: 12 }}>{user.views ?? 0} views</div>
+										</td>
 										<td style={{ minWidth: 150 }}>
 											{formatBytes(user.usedBytes)}
 											<div className={barClass(user.usedBytes, user.quotaBytes)}>

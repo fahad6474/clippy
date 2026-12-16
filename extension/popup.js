@@ -18,7 +18,10 @@ async function render() {
 		show("recording");
 		const elapsed = rec.accumulated + (rec.paused ? 0 : Date.now() - rec.startedAt);
 		$("time").textContent = format(elapsed);
-		$("pause").textContent = rec.paused ? "Resume" : "Pause";
+		$("pause").title = rec.paused ? "Resume" : "Pause";
+		$("pause").innerHTML = rec.paused
+			? '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>'
+			: '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';
 		return;
 	}
 	const token = await getAccessToken();
@@ -39,11 +42,14 @@ $("disconnect").onclick = async () => {
 };
 $("studio").onclick = () => open("/studio/");
 $("library").onclick = () => open("/library");
-$("record").onclick = async () => {
-	const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-	await chrome.tabs.create({ url: chrome.runtime.getURL(`recorder.html?tab=${tab?.id ?? ""}`) });
-	window.close();
-};
+for (const button of document.querySelectorAll(".mode"))
+	button.onclick = async () => {
+		const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+		await chrome.tabs.create({
+			url: chrome.runtime.getURL(`recorder.html?mode=${button.dataset.mode}&tab=${tab?.id ?? ""}`),
+		});
+		window.close();
+	};
 for (const action of ["pause", "restart", "stop"])
 	$(action).onclick = () => chrome.runtime.sendMessage({ type: "reelo-control", action });
 $("focus").onclick = async () => {

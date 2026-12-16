@@ -12,6 +12,7 @@ import { useI18n, useScopedT } from "@/contexts/I18nContext";
 import { captureAuthFailure, recordAuthEvent, type SignInAction } from "@/lib/auth/authDiagnostics";
 import {
 	getEnabledSignInProviders,
+	recordlyAuth,
 	type RecordlyOAuthProvider,
 	SignInBrowserError,
 	sendSignInCode,
@@ -34,6 +35,7 @@ import {
 } from "./OnboardingLayout";
 import { OnboardingPermissions } from "./OnboardingPermissions";
 import { OnboardingSoundtrack } from "./OnboardingSoundtrack";
+import { ReeloAuthForm } from "./ReeloAuthForm";
 import { RecordlySignInFields, SIGN_IN_PROVIDER_CHECK_TIMEOUT_MS } from "./RecordlySignInFields";
 
 const MotionDialog = motion.create(Modal.Dialog);
@@ -451,82 +453,108 @@ export function RecordlySignInDialog({
 						</Button>
 					) : (
 						<>
+							{import.meta.env.VITE_REELO_WEB === "1" && recordlyAuth ? (
+								<ReeloAuthForm
+									client={recordlyAuth}
+									providers={providers}
+									onProvider={(provider) =>
+										void run(
+											provider,
+											() =>
+												signInWithSocial(provider, consent, {
+													selectAccount: switchingAccount,
+												}),
+											(url) => setBrowserSignIn({ url, openFailed: false }),
+										)
+									}
+									onError={(text) => setMessage(text || undefined)}
+									signupMetadata={() => ({
+										signup_consent: {
+											recorded_at: new Date().toISOString(),
+											source: "web-studio",
+											legal_accepted: true,
+										},
+									})}
+									onSignedIn={() => setDirectSignInComplete(true)}
+								/>
+							) : (
 							<RecordlySignInFields
-								email={email}
-								onEmailChange={(value) => {
-									setEmail(value);
-									setLinkSent(false);
-									setMessage(undefined);
-								}}
-								onRequestCode={(captchaToken) =>
-									run("code", () =>
-										sendSignInCode(email.trim(), consent, captchaToken),
-									)
-								}
-								onVerifyCode={(targetEmail, code) =>
-									run("verify", async () => {
-										await verifySignInCode(targetEmail, code);
-										setDirectSignInComplete(true);
-									})
-								}
-								onPasswordSignIn={(password, captchaToken) =>
-									run("password", async () => {
-										await signInWithEmail(email.trim(), password, captchaToken);
-										setDirectSignInComplete(true);
-									})
-								}
-								onProvider={(provider) =>
-									void run(
-										provider,
-										() =>
-											signInWithSocial(provider, consent, {
-												selectAccount: switchingAccount,
-											}),
-										(url) => setBrowserSignIn({ url, openFailed: false }),
-									)
-								}
-								providers={providers}
-								providersKnown={providersKnown}
-								configured={configured}
-								busy={busy}
-								compact={onboarding}
-								hoverHighlight={
-									onboarding ? (
-										<SlidingHighlight items="button.button--ghost" />
-									) : undefined
-								}
-								revealCodeButtonOnEmailInteraction={!onboarding}
-								assetBase={import.meta.env.BASE_URL}
-								labels={{
-									checkInbox: ot("checkInbox"),
-									code: ot("code"),
-									verifyCode: ot("verifyCode"),
-									verifyingCode: ot("verifyingCode"),
-									resendCode: ot("resendCode"),
-									resendIn: ot("resendIn"),
-									changeEmail: ot("changeEmail"),
-									usePassword: ot("usePassword"),
-									usePasswordLink: ot("usePasswordLink"),
-									useCode: ot("useCode"),
-									password: ot("password"),
-									signingIn: ot("signingIn"),
-									passwordHelp: ot("passwordHelp"),
-									botChecking: ot("botChecking"),
-									botFailed: ot("botFailed"),
-									botRetry: ot("botRetry"),
-									botTitle: ot("botTitle"),
-									continueWith: (provider) =>
-										ot("continueWith", undefined, { provider }),
-									providerDisabled: (provider) =>
-										ot("providerDisabled", undefined, { provider }),
-									continueEmail: ot("continueEmail"),
-									email: ot("email"),
-									emailPlaceholder: ot("emailPlaceholder"),
-									invalidEmail: t("editor.cloud.enterEmail"),
-									sendingLink: ot("sendingLink"),
-									sendLink: ot("sendLink"),
-								}}
-							/>
+									email={email}
+									onEmailChange={(value) => {
+										setEmail(value);
+										setLinkSent(false);
+										setMessage(undefined);
+									}}
+									onRequestCode={(captchaToken) =>
+										run("code", () =>
+											sendSignInCode(email.trim(), consent, captchaToken),
+										)
+									}
+									onVerifyCode={(targetEmail, code) =>
+										run("verify", async () => {
+											await verifySignInCode(targetEmail, code);
+											setDirectSignInComplete(true);
+										})
+									}
+									onPasswordSignIn={(password, captchaToken) =>
+										run("password", async () => {
+											await signInWithEmail(email.trim(), password, captchaToken);
+											setDirectSignInComplete(true);
+										})
+									}
+									onProvider={(provider) =>
+										void run(
+											provider,
+											() =>
+												signInWithSocial(provider, consent, {
+													selectAccount: switchingAccount,
+												}),
+											(url) => setBrowserSignIn({ url, openFailed: false }),
+										)
+									}
+									providers={providers}
+									providersKnown={providersKnown}
+									configured={configured}
+									busy={busy}
+									compact={onboarding}
+									hoverHighlight={
+										onboarding ? (
+											<SlidingHighlight items="button.button--ghost" />
+										) : undefined
+									}
+									revealCodeButtonOnEmailInteraction={!onboarding}
+									assetBase={import.meta.env.BASE_URL}
+									labels={{
+										checkInbox: ot("checkInbox"),
+										code: ot("code"),
+										verifyCode: ot("verifyCode"),
+										verifyingCode: ot("verifyingCode"),
+										resendCode: ot("resendCode"),
+										resendIn: ot("resendIn"),
+										changeEmail: ot("changeEmail"),
+										usePassword: ot("usePassword"),
+										usePasswordLink: ot("usePasswordLink"),
+										useCode: ot("useCode"),
+										password: ot("password"),
+										signingIn: ot("signingIn"),
+										passwordHelp: ot("passwordHelp"),
+										botChecking: ot("botChecking"),
+										botFailed: ot("botFailed"),
+										botRetry: ot("botRetry"),
+										botTitle: ot("botTitle"),
+										continueWith: (provider) =>
+											ot("continueWith", undefined, { provider }),
+										providerDisabled: (provider) =>
+											ot("providerDisabled", undefined, { provider }),
+										continueEmail: ot("continueEmail"),
+										email: ot("email"),
+										emailPlaceholder: ot("emailPlaceholder"),
+										invalidEmail: t("editor.cloud.enterEmail"),
+										sendingLink: ot("sendingLink"),
+										sendLink: ot("sendLink"),
+									}}
+								/>
+							)}
 						</>
 					)}
 					{browserSignIn && showSignInForm && (

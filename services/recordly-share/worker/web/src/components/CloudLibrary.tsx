@@ -3,7 +3,6 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 import { useEffect, useState } from "react";
 import { RecordlyPasswordForm } from "../../../../../../src/components/auth/RecordlyPasswordForm";
 import {
-	RecordlySignInFields,
 	SIGN_IN_PROVIDER_CHECK_TIMEOUT_MS,
 	type SignInProvider,
 } from "../../../../../../src/components/auth/RecordlySignInFields";
@@ -17,6 +16,7 @@ import {
 	completeCloudCallback,
 } from "../scripts/cloudAuth";
 import { commentProfileName, takeCommentReturn } from "../scripts/commentAuth";
+import { ReeloAuthForm } from "../../../../../../src/components/auth/ReeloAuthForm";
 import CommentProfileName from "./CommentProfileName";
 import LibraryPage from "./LibraryPage";
 import { CenteredCard } from "./ShareUI";
@@ -340,73 +340,12 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 											</span>
 										</p>
 									</Modal.Header>
-									<RecordlySignInFields
-										codeLength={8}
-										authProtectionConfigUrl="/cloud/config"
-										email={email}
-										onEmailChange={(value) => {
-											setEmail(value);
-
-											setError("");
-										}}
-										onRequestCode={(captchaToken) =>
-											run("code", async () => {
-												const { error } = await client!.auth.signInWithOtp({
-													email: email.trim(),
-													options: {
-														shouldCreateUser: true,
-														emailRedirectTo: `${window.location.origin}/library`,
-														data: cloudSignupMetadata(),
-														captchaToken,
-													},
-												});
-												if (error) throw error;
-											})
-										}
-										onVerifyCode={(targetEmail, token) =>
-											run("verify", async () => {
-												const { data, error } =
-													await client!.auth.verifyOtp({
-														email: targetEmail,
-														token,
-														type: "email",
-													});
-												if (error) throw error;
-												if (
-													!data.session ||
-													!data.user ||
-													data.user.is_anonymous
-												)
-													throw new Error(copy.invalidCode);
-											})
-										}
-										onPasswordSignIn={(password, captchaToken) =>
-											run("password", async () => {
-												const { error } =
-													await client!.auth.signInWithPassword({
-														email: email.trim(),
-														password,
-														options: { captchaToken },
-													});
-												if (error) throw error;
-											})
-										}
-										onProvider={(provider) => void signInWithProvider(provider)}
+									<ReeloAuthForm
+										client={client}
 										providers={providers}
-										providersKnown={providersKnown}
-										configured={Boolean(client)}
-										busy={action}
-										labels={{
-											...copy,
-											invalidEmail: "Enter a valid email address.",
-											continueWith: (provider) =>
-												copy.continueWith.replace("{{provider}}", provider),
-											providerDisabled: (provider) =>
-												copy.providerDisabled.replace(
-													"{{provider}}",
-													provider,
-												),
-										}}
+										onProvider={(provider) => void signInWithProvider(provider)}
+										onError={setError}
+										signupMetadata={cloudSignupMetadata}
 									/>
 									{error && (
 										<Alert status="danger" role="alert">

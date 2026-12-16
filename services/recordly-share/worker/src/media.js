@@ -58,7 +58,8 @@ export async function handleVideoStream(request, env, shareCode) {
 		if (!authed) return new Response("Unauthorized", { status: 401 });
 	}
 
-	const key = `videos/${shareCode}.mp4`;
+	const wantLow = new URL(request.url).searchParams.get("q") === "low" && video.low_size > 0;
+	const key = wantLow ? `videos/${shareCode}-low.mp4` : `videos/${shareCode}.mp4`;
 	const rangeHeader = request.headers.get("Range");
 
 	let object;
@@ -225,6 +226,7 @@ export async function handleShareData(request, env, shareCode) {
 			expires_at: video.never_expires === 1 ? null : video.expires_at,
 			view_count: (video.view_count || 0) + 1,
 			is_meeting: video.is_meeting,
+			has_low: video.low_size > 0,
 		},
 		segments: segments.results || [],
 		chapters: chapters.results || [],

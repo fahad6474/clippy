@@ -59,7 +59,7 @@ export async function quotaBytesFor(env, ownerId) {
 
 export async function ownerUsageBytes(env, ownerId) {
 	const row = await env.DB.prepare(
-		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE owner_id = ? AND (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
+		"SELECT COALESCE(SUM(file_size + COALESCE(low_size, 0)), 0) AS used FROM videos WHERE owner_id = ? AND (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
 	)
 		.bind(ownerId)
 		.first();
@@ -68,7 +68,7 @@ export async function ownerUsageBytes(env, ownerId) {
 
 export async function totalUsageBytes(env) {
 	const row = await env.DB.prepare(
-		"SELECT COALESCE(SUM(file_size), 0) AS used FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
+		"SELECT COALESCE(SUM(file_size + COALESCE(low_size, 0)), 0) AS used FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours'))",
 	).first();
 	return Number(row?.used || 0);
 }
@@ -156,7 +156,7 @@ export async function handleAdminListUsers(env, request) {
 		        COALESCE(v.used, 0) AS used_bytes, COALESCE(v.n, 0) AS videos,
 		        COALESCE(ar.suspended, 0) AS suspended, COALESCE(ar.reason, '') AS suspended_reason
 		 FROM users u
-		 LEFT JOIN (SELECT owner_id, SUM(file_size) AS used, COUNT(*) AS n, SUM(view_count) AS views FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours')) GROUP BY owner_id) v
+		 LEFT JOIN (SELECT owner_id, SUM(file_size + COALESCE(low_size, 0)) AS used, COUNT(*) AS n, SUM(view_count) AS views FROM videos WHERE (upload_completed = 1 OR datetime(created_at) >= datetime('now', '-2 hours')) GROUP BY owner_id) v
 		   ON v.owner_id = u.user_id
 		 LEFT JOIN account_restrictions ar ON ar.owner_id = u.user_id
 		 LEFT JOIN creator_profiles cp ON cp.owner_id = u.user_id

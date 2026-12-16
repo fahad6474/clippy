@@ -56,6 +56,7 @@ import {
 	handleMultipartStart,
 	handleUpload,
 	handleUploadData,
+	handleUploadLow,
 	handleUploadThumbnail,
 } from "./uploads.js";
 import {
@@ -298,6 +299,9 @@ export async function handleRequest(request, env) {
 			return handleUploadData(request, env, uploadDataMatch[1], ownerId);
 		}
 
+		const lowMatch = path.match(/^\/api\/upload-low\/([a-z0-9]+)$/);
+		if (lowMatch && request.method === "PUT")
+			return handleUploadLow(request, env, lowMatch[1], ownerId);
 		const thumbnailMatch = path.match(/^\/api\/upload-thumbnail\/([a-z0-9]+)$/);
 		if (thumbnailMatch && request.method === "PUT") {
 			return handleUploadThumbnail(request, env, thumbnailMatch[1], ownerId);

@@ -107,6 +107,19 @@ export default function SharePlayer({
 	const [volume, setVolume] = useState(1);
 	const [muted, setMuted] = useState(false);
 	const [speed, setSpeed] = useState(1);
+	const [quality, setQuality] = useState<"auto" | "high" | "low">("auto");
+	const slowLink = (() => {
+		const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+		return !!c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "") || (c.downlink !== undefined && c.downlink < 1.5));
+	})();
+	const useLow = !!data.video.has_low && (quality === "low" || (quality === "auto" && slowLink));
+	const videoSrc = `/v/${data.shareCode}${useLow ? "?q=low" : ""}`;
+	const resume = useRef<{ time: number; play: boolean } | null>(null);
+	function pickQuality(next: "auto" | "high" | "low") {
+		const v = videoRef.current;
+		if (v) resume.current = { time: v.currentTime, play: !v.paused };
+		setQuality(next);
+	}
 	const [captions, setCaptions] = useState(true);
 	const [pip, setPip] = useState(false);
 	const [error, setError] = useState(false);
@@ -316,7 +329,7 @@ export default function SharePlayer({
 			<div className="video-stage">
 				<video
 					ref={videoRef}
-					src={`/v/${data.shareCode}`}
+					src={videoSrc}
 					poster={poster}
 					preload="metadata"
 					playsInline
@@ -325,6 +338,14 @@ export default function SharePlayer({
 							revealOnly.current = false;
 							revealControls();
 						} else void togglePlay();
+					}}
+					onLoadedMetadata={(e) => {
+						const r = resume.current;
+						if (!r) return;
+						resume.current = null;
+						e.currentTarget.currentTime = r.time;
+						e.currentTarget.playbackRate = speed;
+						if (r.play) void e.currentTarget.play();
 					}}
 					onPlay={() => {
 						setPlaying(true);
@@ -661,6 +682,36 @@ export default function SharePlayer({
 								</Dropdown.Menu>
 							</Dropdown.Popover>
 						</Dropdown>
+						{data.video.has_low && (
+							<Dropdown onOpenChange={setSpeedMenuOpen}>
+								<Button size="sm" variant="ghost" aria-label="Video quality">
+									{useLow ? "Low" : "HD"}
+								</Button>
+								<Dropdown.Popover
+									UNSTABLE_portalContainer={
+										isFullscreen ? (shell.current ?? undefined) : undefined
+									}
+								>
+									<Dropdown.Menu
+										aria-label="Video quality"
+										selectionMode="single"
+										selectedKeys={new Set([quality])}
+										onAction={(key) => pickQuality(key as "auto" | "high" | "low")}
+									>
+										{[
+											["auto", "Auto (saves data on slow links)"],
+											["high", "High quality"],
+											["low", "Low data"],
+										].map(([id, label]) => (
+											<Dropdown.Item key={id} id={id} textValue={label}>
+												<Label>{label}</Label>
+												<Dropdown.ItemIndicator />
+											</Dropdown.Item>
+										))}
+									</Dropdown.Menu>
+								</Dropdown.Popover>
+							</Dropdown>
+						)}
 						{pip && (
 							<Button
 								isIconOnly

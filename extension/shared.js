@@ -117,6 +117,13 @@ export async function uploadRecording({ blob, title, duration, width, height, th
 			headers: { ...headers, "Content-Type": "image/jpeg" },
 			body: thumbnail,
 		}).catch(() => undefined);
+	// A smaller copy lets viewers on slow connections switch to "Low data". Never blocks publishing.
+	try {
+		const { uploadLowRendition } = await import("./lowrender.js");
+		await uploadLowRendition(REELO_ORIGIN, ticket.shareCode, (await getAccessToken()) || token, blob, height);
+	} catch {
+		/* optional */
+	}
 	const done = await fetch(`${REELO_ORIGIN}/api/metadata/${ticket.shareCode}`, {
 		method: "POST",
 		headers: { ...headers, "Content-Type": "application/json" },

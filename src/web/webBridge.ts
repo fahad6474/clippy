@@ -2,6 +2,7 @@
 // web. Only the pieces the editor needs for "open a recording, edit it, export or
 // share it" are implemented; everything else resolves to a harmless "unavailable".
 
+import { uploadLowRendition } from "./lowRendition";
 import { estimateCursorActivity } from "./activityTelemetry";
 import { isWhisperReady, loadWhisper, transcribeUrl } from "./webWhisper";
 const DB = "reelo-studio";
@@ -538,6 +539,14 @@ export async function installWebBridge() {
 						throw error;
 					}
 				}
+				// Smaller copy for viewers on slow connections; failure never blocks publishing.
+				await uploadLowRendition(
+					origin,
+					ticket.shareCode,
+					String(input.token),
+					blob,
+					info.height,
+				).catch(() => false);
 				const thumb = await videoThumbnail(blob);
 				if (thumb)
 					await fetch(

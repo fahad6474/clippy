@@ -5,6 +5,7 @@ export interface VideoInfo {
 	height: number;
 	summary: string | null;
 	has_webcam: number;
+	has_low?: boolean;
 	cta_url: string | null;
 	cta_text: string | null;
 	created_at: string;

@@ -9,7 +9,7 @@
 import { ABUSE_SCHEMA } from "./abuseSchema.js";
 import { AUDIT_SCHEMA } from "./audit.js";
 
-const SCHEMA_VERSION = 17;
+const SCHEMA_VERSION = 18;
 const ABUSE_REPORT_IP_CLEANUP_INDEX = `CREATE INDEX IF NOT EXISTS idx_abuse_reports_ip_cleanup ON abuse_reports(created_at) WHERE client_ip <> ''`;
 const COMPLETED_LIBRARY_INDEX = `CREATE INDEX IF NOT EXISTS idx_videos_completed_created ON videos(datetime(created_at) DESC, id DESC) WHERE upload_completed = 1`;
 const FEEDBACK_INDEXES = [
@@ -45,6 +45,7 @@ const SCHEMA_STATEMENTS = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     expires_at TEXT NOT NULL,
     never_expires INTEGER NOT NULL DEFAULT 0 CHECK (never_expires IN (0, 1)),
+    low_size INTEGER,
     upload_completed INTEGER NOT NULL DEFAULT 0,
     view_count INTEGER NOT NULL DEFAULT 0,
     password_hash TEXT,
@@ -131,6 +132,7 @@ const SCHEMA_STATEMENTS = [
 // cannot add columns to existing tables), so any change that ALTERs an
 // existing table MUST appear here under a bumped SCHEMA_VERSION.
 const SCHEMA_MIGRATIONS = {
+	18: [`ALTER TABLE videos ADD COLUMN low_size INTEGER`],
 	17: AUDIT_SCHEMA,
 	16: [`ALTER TABLE users ADD COLUMN max_videos INTEGER`],
 	15: [USERS_SCHEMA],

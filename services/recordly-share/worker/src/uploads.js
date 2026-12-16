@@ -168,6 +168,26 @@ export async function handleUploadThumbnail(request, env, shareCode, ownerId = n
 	return jsonResponse({ ok: true });
 }
 
+// Optional smaller copy for slow connections, made by the recorder.
+export async function handleUploadLow(request, env, shareCode, ownerId = null) {
+	const video = await env.DB.prepare(
+		"SELECT file_size FROM videos WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+	)
+		.bind(shareCode, ownerId, ownerId)
+		.first();
+	if (!video) return errorResponse("Video not found", 404);
+	const declared = Number(request.headers.get("Content-Length") || 0);
+	const cap = Math.min(95 * 1024 * 1024, Math.max(1, Number(video.file_size) || 0));
+	if (!declared || declared > cap) return errorResponse("Low-quality copy is too large", 413);
+	const object = await env.VIDEOS_BUCKET.put(`videos/${shareCode}-low.mp4`, request.body, {
+		httpMetadata: { contentType: request.headers.get("Content-Type") || "video/mp4" },
+	});
+	await env.DB.prepare("UPDATE videos SET low_size = ? WHERE share_code = ?")
+		.bind(object.size, shareCode)
+		.run();
+	return jsonResponse({ ok: true });
+}
+
 export async function handleMultipartStart(request, env, shareCode, ownerId = null) {
 	const video = await findVideo(env, shareCode, ownerId);
 	if (!video) return errorResponse("Video not found", 404);

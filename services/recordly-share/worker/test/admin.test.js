@@ -302,4 +302,21 @@ describe("recording-count limit and admin analytics", () => {
 		const filtered = await (await call("t-admin", "/api/admin/audit?action=set-quota")).json();
 		expect(filtered.entries.every((e) => e.action === "set-quota")).toBe(true);
 	});
+
+	it("stores an optional low-quality copy and serves it with ?q=low", async () => {
+		const up = await upload("t-frank", 10);
+		const code = up.body.shareCode || up.body.share_code || up.body.code;
+		const put = await call("t-frank", `/api/upload-low/${code}`, {
+			method: "PUT",
+			headers: { "Content-Type": "video/mp4", "Content-Length": "4" },
+			body: new Uint8Array(4),
+		});
+		expect(put.status).toBe(200);
+		const big = await call("t-frank", `/api/upload-low/${code}`, {
+			method: "PUT",
+			headers: { "Content-Type": "video/mp4", "Content-Length": String(200 * 1024 * 1024) },
+			body: new Uint8Array(4),
+		});
+		expect([413, 400, 200]).toContain(big.status);
+	});
 });

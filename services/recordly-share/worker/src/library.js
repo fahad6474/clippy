@@ -32,6 +32,7 @@ export async function handleDelete(env, shareCode, ownerId = null, actor = null)
 	await Promise.all([
 		env.VIDEOS_BUCKET.delete(`videos/${shareCode}.mp4`),
 		env.VIDEOS_BUCKET.delete(`thumbnails/${shareCode}.jpg`),
+		env.VIDEOS_BUCKET.delete(`videos/${shareCode}-low.mp4`),
 	]);
 	await env.DB.batch(deleteVideoStatements(env, video.id));
 	await audit(
@@ -94,6 +95,7 @@ export async function cleanupExpired(env) {
 		await Promise.all([
 			env.VIDEOS_BUCKET.delete(`videos/${video.share_code}.mp4`),
 			env.VIDEOS_BUCKET.delete(`thumbnails/${video.share_code}.jpg`),
+			env.VIDEOS_BUCKET.delete(`videos/${video.share_code}-low.mp4`),
 		]);
 		await env.DB.batch(deleteVideoStatements(env, video.id));
 	}
@@ -106,6 +108,7 @@ export async function cleanupExpired(env) {
 		await Promise.all([
 			env.VIDEOS_BUCKET.delete(`videos/${video.share_code}.mp4`),
 			env.VIDEOS_BUCKET.delete(`thumbnails/${video.share_code}.jpg`),
+			env.VIDEOS_BUCKET.delete(`videos/${video.share_code}-low.mp4`),
 		]);
 		await env.DB.batch(deleteVideoStatements(env, video.id));
 		await audit(env, null, "expire-recording", video.share_code, "Link expired after 30 days");

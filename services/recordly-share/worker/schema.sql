@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS videos (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     expires_at TEXT NOT NULL,
     never_expires INTEGER NOT NULL DEFAULT 0 CHECK (never_expires IN (0, 1)),
+    low_size INTEGER,
     upload_completed INTEGER NOT NULL DEFAULT 0,
     view_count INTEGER NOT NULL DEFAULT 0,
     password_hash TEXT,

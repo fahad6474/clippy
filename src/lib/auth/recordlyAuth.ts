@@ -324,7 +324,7 @@ export async function sendSignInCode(
 
 /** Email OTPs work even when the inbox is opened on a different device. */
 export async function verifySignInCode(email: string, token: string): Promise<User> {
-	if (!/^[0-9]{6}$/.test(token)) throw new Error(translate("onboarding.invalidCode"));
+	if (!/^[0-9]{6,8}$/.test(token)) throw new Error(translate("onboarding.invalidCode"));
 	const { data, error } = await requireAuth().auth.verifyOtp({
 		email: email.trim(),
 		token,

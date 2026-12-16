@@ -341,6 +341,7 @@ export default function CloudLibrary({ authConfig, commentAccount }: Props = {})
 										</p>
 									</Modal.Header>
 									<ReeloAuthForm
+									initialMode={typeof location !== "undefined" && new URLSearchParams(location.search).has("signup") ? "signup" : "signin"}
 										client={client}
 										providers={providers}
 										onProvider={(provider) => void signInWithProvider(provider)}

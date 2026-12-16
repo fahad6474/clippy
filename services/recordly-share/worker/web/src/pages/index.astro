@@ -11,7 +11,9 @@ import Base from "../layouts/Base.astro";
       <nav>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
+        <a href="#tour">Tour</a>
         <a href="#plan">Pricing</a>
+        <a href="#faq">FAQ</a>
         <a class="rbtn rbtn-ghost rbtn-sm" href="/library" data-auth-cta="nav">Sign in</a>
       </nav>
     </header>
@@ -71,6 +73,91 @@ import Base from "../layouts/Base.astro";
         </div>
       </section>
 
+      <section class="section strip reveal" aria-label="Highlights">
+        <div><b>3</b><span>ways to record: browser, Chrome extension, desktop app</span></div>
+        <div><b>0</b><span>watermarks, ever</span></div>
+        <div><b>10×</b><span>playback speeds from 0.5× to 3×</span></div>
+        <div><b>1</b><span>link to share with anyone</span></div>
+      </section>
+
+      <section class="section reveal" id="tour">
+        <h2>See how it works</h2>
+        <p class="sub">Pick a step to explore what Reelo does for you.</p>
+        <div class="tour" data-tour>
+          <div class="tour-tabs" role="tablist">
+            <button type="button" role="tab" class="on" data-tab="record">1 · Record</button>
+            <button type="button" role="tab" data-tab="polish">2 · Polish</button>
+            <button type="button" role="tab" data-tab="share">3 · Share</button>
+            <button type="button" role="tab" data-tab="learn">4 · Follow up</button>
+          </div>
+          <div class="tour-panels">
+            <div class="tour-panel on" data-panel="record">
+              <h3>Record from anywhere</h3>
+              <p>Capture a tab, your whole screen, your camera, or screen and camera together. Use Reelo Studio in the browser, the Chrome extension for one-click recording, or the desktop app for everything on your computer.</p>
+              <ul><li>Mic and camera controls while you record</li><li>Pause, restart or discard at any time</li><li>Nothing to install for browser recording</li></ul>
+            </div>
+            <div class="tour-panel" data-panel="polish">
+              <h3>It looks produced without the editing</h3>
+              <p>Auto-zoom follows your clicks, the cursor is smoothed and enlarged, and wallpapers, padding and rounded corners make a plain screen capture look designed. Fine-tune anything in the Studio editor.</p>
+              <ul><li>Auto and manual zoom regions</li><li>Beautiful backgrounds and layouts</li><li>Captions generated in your browser, privately</li></ul>
+            </div>
+            <div class="tour-panel" data-panel="share">
+              <h3>One link, full control</h3>
+              <p>Publish and send a link. Add a password, set an expiry, or renew it with a click. Viewers get speed control, keyboard shortcuts and a Low data mode for slow connections.</p>
+              <ul><li>Password protection and link expiry</li><li>Speeds from 0.5× to 3×</li><li>Switch to low quality on a weak connection</li></ul>
+            </div>
+            <div class="tour-panel" data-panel="learn">
+              <h3>Comments, reactions and transcripts</h3>
+              <p>Viewers react and comment at an exact moment. Search across everything you have recorded, including what was said, and jump straight to the right second.</p>
+              <ul><li>Timestamped comments and reactions</li><li>Transcript search in your library</li><li>View counts for every recording</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="usecases">
+        <h2>Made for the way teams actually work</h2>
+        <div class="feature-grid">
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg></div><h3>Product demos</h3><p>Walk a customer through a feature once and send the link instead of scheduling another call.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><h3>Bug reports</h3><p>Show exactly what happened. Developers see the steps, your cursor and your narration.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg></div><h3>Async updates</h3><p>Replace a long meeting with a five minute recording your team can watch at 2×.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM6 10.5V16c0 1.5 3 3 6 3s6-1.500 6-3v-5.500"/></svg></div><h3>Tutorials and training</h3><p>Record how-tos with captions and a searchable transcript, and keep them in one library.</p></div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="compare">
+        <h2>Why Reelo</h2>
+        <div class="cmp-wrap"><table class="cmp">
+          <thead><tr><th></th><th>Reelo</th><th>Typical screen recorders</th></tr></thead>
+          <tbody>
+            <tr><td>Auto-zoom and smooth cursor</td><td class="yes">Included</td><td>Usually paid or missing</td></tr>
+            <tr><td>Watermark</td><td class="yes">None</td><td>On free plans</td></tr>
+            <tr><td>Captions</td><td class="yes">Free, made in your browser</td><td>Paid add-on</td></tr>
+            <tr><td>Recording limit</td><td class="yes">Up to 100 recordings, 500 MB</td><td>Often 5 videos</td></tr>
+            <tr><td>Open source</td><td class="yes">Yes (AGPL-3.0)</td><td>Rarely</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section reveal" id="download">
+        <h2>Get Reelo on your computer</h2>
+        <p class="sub">The desktop app records your whole screen and publishes straight to your library.</p>
+        <div class="dl-row" data-downloads><span class="muted-note">Loading the latest release…</span></div>
+        <p class="hero-note">Or add the <a href="/reelo-extension.zip" download>Chrome extension</a>, or <a href="/studio/?record=1">record in your browser</a>. These builds are not code-signed yet, so your system may ask you to confirm the first launch.</p>
+      </section>
+
+      <section class="section reveal" id="faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details><summary>Is Reelo really free?</summary><p>Yes. Every account includes 500 MB of storage and up to 100 recordings at no cost. If you need more room, ask and your allowance can be raised.</p></details>
+          <details><summary>Who can see my recordings?</summary><p>Only people with your link. You can add a password or an expiry date, and delete a recording at any time.</p></details>
+          <details><summary>Do I need to install anything?</summary><p>No. You can record and edit in your browser. The Chrome extension and desktop app are optional.</p></details>
+          <details><summary>How do captions work?</summary><p>Captions are generated on your own device in the browser, so your audio is not sent to a transcription service.</p></details>
+          <details><summary>What happens when a link expires?</summary><p>Links last 30 days by default and you can renew them with one click from your library.</p></details>
+          <details><summary>Is the source code available?</summary><p>Yes. Reelo is built on the open source Recordly editor and is released under AGPL-3.0. The code is on GitHub.</p></details>
+        </div>
+      </section>
+
       <section class="section" id="plan">
         <h2>Simple, free pricing</h2>
         <p class="sub">Reelo is free while it grows. Need more room? Ask and we will raise your storage.</p>
@@ -104,6 +191,28 @@ import Base from "../layouts/Base.astro";
       </nav>
     </footer>
   </div>
+  <script is:inline>
+    (() => {
+      const nav = document.querySelector(".landing-nav");
+      const onScroll = () => nav && nav.classList.toggle("stuck", window.scrollY > 8);
+      onScroll(); addEventListener("scroll", onScroll, { passive: true });
+      const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+      document.querySelectorAll(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
+      document.querySelectorAll("[data-tour]").forEach((t) => {
+        const tabs = t.querySelectorAll("[data-tab]");
+        const show = (id) => {
+          tabs.forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
+          t.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("on", p.dataset.panel === id));
+        };
+        tabs.forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+      });
+      const dl = document.querySelector("[data-downloads]");
+      if (dl) fetch("/api/desktop-release").then((r) => r.json()).then((r) => {
+        const items = r.available ? [["Windows", r.windows], ["macOS (Apple silicon)", r.macArm], ["macOS (Intel)", r.macIntel], ["Linux", r.linux]].filter((x) => x[1]) : [];
+        dl.innerHTML = items.length ? items.map(([n, f]) => `<a class="rbtn rbtn-primary" href="${f.url}">${n}</a>`).join("") : '<span class="muted-note">Installers are being prepared.</span>';
+      }).catch(() => { dl.textContent = ""; });
+    })();
+  </script>
   <script is:inline>
     (() => {
       try {

@@ -38,6 +38,7 @@ export function ReeloAuthForm({
 	signupMetadata,
 	onSignedIn,
 	initialMode = "signin",
+	signupUrl,
 }: {
 	client: AuthClient | null;
 	providers: string[];
@@ -46,6 +47,8 @@ export function ReeloAuthForm({
 	signupMetadata: () => Record<string, unknown>;
 	onSignedIn?: () => void;
 	initialMode?: "signin" | "signup";
+	/** Desktop app: account creation happens on the website. */
+	signupUrl?: string;
 }) {
 	const [mode, setMode] = useState<Mode>(initialMode);
 	const [intent, setIntent] = useState<CodeIntent>("signin");
@@ -61,6 +64,15 @@ export function ReeloAuthForm({
 		onError(message(cause));
 	}
 	function go(next: Mode) {
+		if (next === "signup" && signupUrl) {
+			const api = (window as unknown as { electronAPI?: { openExternalUrl?: (url: string) => unknown } }).electronAPI;
+			if (api?.openExternalUrl) void api.openExternalUrl(signupUrl);
+			else window.open(signupUrl, "_blank", "noopener");
+			setMode("signin");
+			setNotice("Create your account in the browser window that just opened, then come back here and sign in.");
+			onError("");
+			return;
+		}
 		setMode(next);
 		setNotice("");
 		onError("");
@@ -312,6 +324,7 @@ export function ReeloAuthForm({
 					Sign in
 				</Button>
 			</form>
+			{notice && <p className="text-center text-sm text-muted">{notice}</p>}
 			<div className="flex justify-between text-sm">
 				<button type="button" className={link} onClick={() => void sendCode("signin")}>
 					Email me a code instead

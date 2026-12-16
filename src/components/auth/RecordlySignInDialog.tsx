@@ -457,6 +457,11 @@ export function RecordlySignInDialog({
 							recordlyAuth ? (
 								<ReeloAuthForm
 									client={recordlyAuth}
+									signupUrl={
+										import.meta.env.VITE_REELO_WEB === "1"
+											? undefined
+											: `${new URL(import.meta.env.VITE_CLOUD_SHARE_ENDPOINT).origin}/library?signup=1`
+									}
 									providers={providers}
 									onProvider={(provider) =>
 										void run(

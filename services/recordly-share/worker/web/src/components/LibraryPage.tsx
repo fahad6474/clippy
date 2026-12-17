@@ -193,6 +193,17 @@ export default function LibraryPage({
 			toast.danger("Could not copy the embed code.");
 		}
 	}
+	useEffect(() => {
+		function focusSearch(e: KeyboardEvent) {
+			const t = e.target as HTMLElement | null;
+			if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t?.tagName || "") && !t?.isContentEditable) {
+				e.preventDefault();
+				document.querySelector<HTMLInputElement>('input[aria-label="Search recordings"]')?.focus();
+			}
+		}
+		document.addEventListener("keydown", focusSearch);
+		return () => document.removeEventListener("keydown", focusSearch);
+	}, []);
 	const [selecting, setSelecting] = useState(false);
 	const [selected, setSelected] = useState<string[]>([]);
 	const [deleting, setDeleting] = useState(false);
@@ -484,7 +495,7 @@ export default function LibraryPage({
 									<MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground/60" />
 									<Input
 										aria-label="Search recordings"
-										placeholder="Search titles and what was said…"
+										placeholder="Search titles and what was said…  (press / to focus)"
 										value={query}
 										onChange={(e) => setQuery(e.target.value)}
 										className="h-11 w-full border-0 bg-default/30 pl-10 shadow-none"

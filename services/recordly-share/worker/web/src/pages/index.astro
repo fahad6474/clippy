@@ -7,14 +7,18 @@ import Base from "../layouts/Base.astro";
   <meta slot="head" property="og:description" content="Auto-zoom, smooth cursor and captions. Record, then share one link." />
   <div class="landing">
     <header class="landing-nav">
-      <a class="reelo-logo" href="/"><img src="/reelo-mark.svg" alt="" width="34" height="34" />Reelo</a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#tour">Tour</a>
-        <a href="#plan">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <a class="rbtn rbtn-ghost rbtn-sm" href="/library" data-auth-cta="nav">Sign in</a>
+      <nav class="pill" aria-label="Main">
+        <a class="reelo-logo" href="/"><img src="/reelo-mark.svg" alt="" width="26" height="26" />Reelo</a>
+        <div class="pill-links">
+          <a href="#features">Features</a>
+          <a href="#deep">Showcase</a>
+          <a href="#tour">Tour</a>
+          <a href="#platforms">Apps</a>
+          <a href="#security">Privacy</a>
+          <a href="#plan">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <a class="rbtn rbtn-primary rbtn-sm" href="/library" data-auth-cta="nav">Sign in</a>
       </nav>
     </header>
 
@@ -61,6 +65,25 @@ import Base from "../layouts/Base.astro";
           <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/></svg></div><h3>One link to share</h3><p>Send a link. Protect it with a password, set it to expire, or renew it any time.</p></div>
           <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/></svg></div><h3>Comments and reactions</h3><p>Viewers can react and leave comments at an exact moment in the video.</p></div>
           <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h12M9 7h6"/></svg></div><h3>Your own library</h3><p>Every recording lives in your private library, with search, folders and view counts.</p></div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="deep">
+        <h2>A closer look</h2>
+        <p class="sub">The details that make recordings pleasant to make and to watch.</p>
+        <div class="deep">
+          <div class="deep-row">
+            <div class="deep-text"><span class="eyebrow">Studio editor</span><h3>A real editor, right in the browser</h3><p>Open any recording in Reelo Studio to trim, add zoom regions, pick a wallpaper, round the corners and add padding. Everything previews live and exports as an MP4 you can keep or share.</p><ul><li>Timeline with trim and speed regions</li><li>Backgrounds, shadows and webcam layouts</li><li>Export locally or publish in one click</li></ul></div>
+            <div class="deep-art art-editor" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+          </div>
+          <div class="deep-row flip">
+            <div class="deep-text"><span class="eyebrow">Viewer experience</span><h3>A share page people enjoy using</h3><p>Viewers get a clean player with playback speed from 0.5× to 3×, keyboard shortcuts, captions, picture in picture and a Low data mode that switches to a smaller copy on weak connections.</p><ul><li>Jump around with J, K, L and number keys</li><li>Captions and a clickable transcript</li><li>Comments and reactions at exact moments</li></ul></div>
+            <div class="deep-art art-player" aria-hidden="true"><span class="play"></span><em>1.5×</em><i></i></div>
+          </div>
+          <div class="deep-row">
+            <div class="deep-text"><span class="eyebrow">Your library</span><h3>Find anything you ever recorded</h3><p>Your library keeps every recording with views, size and expiry at a glance. Search by title or by what was said, organise with folders and see exactly how much storage you are using.</p><ul><li>Transcript search with jump to the moment</li><li>Folders, sorting and bulk delete</li><li>Storage meter and per-link controls</li></ul></div>
+            <div class="deep-art art-library" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
       </section>
 
@@ -125,6 +148,27 @@ import Base from "../layouts/Base.astro";
         </div>
       </section>
 
+      <section class="section reveal" id="platforms">
+        <h2>Record wherever you work</h2>
+        <p class="sub">Three ways to record, one account, one library.</p>
+        <div class="feature-grid">
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 9l6 3-6 3z"/></svg></div><h3>Reelo Studio</h3><p>Record and edit in your browser. Nothing to install, works on any modern desktop browser.</p><a class="card-link" href="/studio/?record=1">Open Studio</a></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>Chrome extension</h3><p>One click to record a tab, screen or camera and get a link the moment you stop.</p><a class="card-link" href="/reelo-extension.zip" download>Download</a></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg></div><h3>Desktop app</h3><p>Windows, macOS and Linux. Records your whole screen and publishes to your library.</p><a class="card-link" href="#download">Get the app</a></div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="security">
+        <h2>Private by design</h2>
+        <p class="sub">You decide who sees a recording and for how long.</p>
+        <div class="feature-grid">
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z"/></svg></div><h3>Password and expiry</h3><p>Lock any link with a password and let it expire automatically, or renew it when you need to.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg></div><h3>Captions stay on your device</h3><p>Transcription runs in your browser, so your audio is not sent to a third-party service.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><h3>Delete means delete</h3><p>Removing a recording erases the video, thumbnail, transcript and comments. Admin actions are written to an audit log.</p></div>
+          <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l5 5L21 6"/></svg></div><h3>Open source</h3><p>The code is public under AGPL-3.0, so anyone can inspect how Reelo works.</p></div>
+        </div>
+      </section>
+
       <section class="section reveal" id="compare">
         <h2>Why Reelo</h2>
         <div class="cmp-wrap"><table class="cmp">
@@ -137,6 +181,17 @@ import Base from "../layouts/Base.astro";
             <tr><td>Open source</td><td class="yes">Yes (AGPL-3.0)</td><td>Rarely</td></tr>
           </tbody>
         </table></div>
+      </section>
+
+      <section class="section reveal" id="roadmap">
+        <h2>What is next</h2>
+        <div class="roadmap">
+          <div><span class="tag done">Shipped</span><b>Studio, extension and desktop app</b><p>Record, edit and publish from three places into one library.</p></div>
+          <div><span class="tag done">Shipped</span><b>Transcript search and Low data mode</b><p>Search what was said and watch on slow connections.</p></div>
+          <div><span class="tag soon">Soon</span><b>Audio in exports</b><p>Mixed microphone and system audio in Studio exports.</p></div>
+          <div><span class="tag soon">Soon</span><b>Teams and shared folders</b><p>Share a library with colleagues.</p></div>
+          <div><span class="tag next">Planned</span><b>Google sign-in</b><p>Sign in with one tap.</p></div>
+        </div>
       </section>
 
       <section class="section reveal" id="download">
@@ -193,6 +248,11 @@ import Base from "../layouts/Base.astro";
   </div>
   <script is:inline>
     (() => {
+      const links = [...document.querySelectorAll(".pill-links a")];
+      const spy = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+      }), { rootMargin: "-40% 0px -55% 0px" }) : null;
+      links.forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (t && spy) spy.observe(t); });
       const nav = document.querySelector(".landing-nav");
       const onScroll = () => nav && nav.classList.toggle("stuck", window.scrollY > 8);
       onScroll(); addEventListener("scroll", onScroll, { passive: true });

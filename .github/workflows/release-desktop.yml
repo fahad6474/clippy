@@ -12,7 +12,7 @@ on:
       tag:
         description: "Release tag"
         required: true
-        default: "desktop-v2"
+        default: "desktop-v3"
 
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p dl
           for n in windows-x64-release linux-x64-release macos-arm64-release macos-x64-release; do
-            gh run download "${{ inputs.run_id || '49933068906' }}" -R "${{ github.repository }}" -n "$n" -D "dl/$n" || echo "skip $n"
+            gh run download "${{ inputs.run_id || '49956919449' }}" -R "${{ github.repository }}" -n "$n" -D "dl/$n" || echo "skip $n"
           done
           mkdir -p out
           find dl -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) ! -name '*.blockmap' -exec cp -v {} out/ \;
@@ -37,6 +37,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ inputs.tag || 'desktop-v2' }}" out/* -R "${{ github.repository }}" \
-            --title "Reelo desktop ${{ inputs.tag || 'desktop-v2' }}" \
+          gh release create "${{ inputs.tag || 'desktop-v3' }}" out/* -R "${{ github.repository }}" \
+            --title "Reelo desktop ${{ inputs.tag || 'desktop-v3' }}" \
             --notes "Unsigned desktop builds of Reelo (built on Recordly, AGPL-3.0). Sign in with your Reelo account; Publish sends recordings to your library."

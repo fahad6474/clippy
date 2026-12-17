@@ -1286,6 +1286,7 @@
 	pointer-events: none;
 }
 .video-toolbar .button,
+.video-toolbar a.skip-control,
 .video-progress,
 .video-toolbar .volume-control {
 	pointer-events: auto;

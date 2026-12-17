@@ -717,6 +717,9 @@ export default function SharePlayer({
 								className="skip-control"
 								href={`/v/${data.shareCode}?download=1`}
 								download
+								onClick={(e) => e.stopPropagation()}
+								onPointerDown={(e) => e.stopPropagation()}
+								onDoubleClick={(e) => e.stopPropagation()}
 								aria-label="Download recording"
 								title="Download recording"
 								style={{ display: "inline-flex", alignItems: "center", padding: "0 8px", color: "inherit" }}

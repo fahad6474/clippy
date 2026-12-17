@@ -1,5 +1,6 @@
 import { Input, ProgressBar, TextArea } from "@heroui/react";
 import { ArrowClockwise, Export, LinkSimple } from "@phosphor-icons/react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ErrorReportButton } from "@/components/feedback/ErrorReportButton";
 import { LocalizedError } from "@/components/feedback/LocalizedError";
@@ -24,6 +25,45 @@ import {
 	STORAGE_FULL_MESSAGE,
 } from "./shareCapacity";
 import { useCloudShareController } from "./useCloudShareController";
+
+function DownloadToggle({ shareUrl, authToken }: { shareUrl: string; authToken: string }) {
+	const code = shareUrl.split("/").filter(Boolean).pop()?.split("?")[0] ?? "";
+	const origin = (() => {
+		try {
+			return new URL(shareUrl).origin;
+		} catch {
+			return "";
+		}
+	})();
+	const [on, setOn] = useState(false);
+	const [failed, setFailed] = useState(false);
+	async function toggle() {
+		const next = !on;
+		setOn(next);
+		setFailed(false);
+		const r = await fetch(`${origin}/api/download-option/${code}`, {
+			method: "POST",
+			headers: { Authorization: `Bearer ${authToken}`, "Content-Type": "application/json" },
+			body: JSON.stringify({ allowDownload: next }),
+		}).catch(() => null);
+		if (!r?.ok) {
+			setOn(!next);
+			setFailed(true);
+		}
+	}
+	return (
+		<div className="space-y-1">
+			<label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-input px-3 py-2.5 text-sm">
+				<span>
+					Let viewers download this recording
+					<span className="block text-xs text-muted-foreground">You can change this any time from your library.</span>
+				</span>
+				<input type="checkbox" role="switch" checked={on} onChange={() => void toggle()} className="size-4 accent-[#5b67d6]" />
+			</label>
+			{failed && <p className="text-xs text-destructive">Could not change this setting. Try again from your library.</p>}
+		</div>
+	);
+}
 
 export function CloudShareButton(props: Props & { inlineContainer?: HTMLElement | null }) {
 	const {
@@ -92,6 +132,13 @@ export function CloudShareButton(props: Props & { inlineContainer?: HTMLElement 
 				</ProgressBar.Track>
 				<ProgressBar.Output className="min-w-[4ch] text-end text-xs text-muted-foreground" />
 			</ProgressBar>
+			<p className="text-xs text-muted-foreground" aria-live="polite">
+				{phase !== "uploading"
+					? "Preparing your video…"
+					: progress >= 99
+						? "Almost done. Making a smaller copy for viewers on slow connections…"
+						: "Uploading. Keep this window open until the link appears."}
+			</p>
 			<div className="flex justify-end">
 				<Button type="button" variant="outline" onClick={() => void handleCancel()}>
 					{t("common.actions.cancel")}
@@ -152,6 +199,9 @@ export function CloudShareButton(props: Props & { inlineContainer?: HTMLElement 
 					)}
 				</Button>
 			</div>
+			{import.meta.env.VITE_REELO_WEB === "1" && authToken && !needsRegenerate && (
+				<DownloadToggle shareUrl={shareUrl} authToken={authToken} />
+			)}
 			{needsRegenerate && (
 				<>
 					<p className="text-xs text-muted-foreground">

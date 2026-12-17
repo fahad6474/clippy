@@ -418,3 +418,73 @@ export async function handleEditRecording(request, env, shareCode, ownerId) {
 		.run();
 	return jsonResponse({ ok: true, title });
 }
+
+// ---------- Owner moderation (Manage sharing dialog) ----------
+export async function handleOwnerModeration(request, env, shareCode, ownerId, rest) {
+	if (ownerId === null) return errorResponse("Sign in with your account", 403);
+	const video = await env.DB.prepare(
+		"SELECT id FROM videos WHERE share_code = ? AND owner_id = ?",
+	)
+		.bind(shareCode, ownerId)
+		.first();
+	if (!video) return errorResponse("Video not found", 404);
+	const readControls = async () => {
+		const c = await env.DB.prepare(
+			"SELECT feedback_disabled, sharing_disabled, operator_blocked FROM recording_controls WHERE share_code = ?",
+		)
+			.bind(shareCode)
+			.first();
+		return {
+			feedbackEnabled: c?.feedback_disabled !== 1,
+			sharingEnabled: c?.sharing_disabled !== 1,
+			sharingBlocked: c?.operator_blocked === 1,
+		};
+	};
+	if (rest === "") {
+		if (request.method === "GET") return jsonResponse(await readControls());
+		if (request.method === "PATCH") {
+			const body = await request.json().catch(() => ({}));
+			await env.DB.prepare(
+				"INSERT OR IGNORE INTO recording_controls (share_code) VALUES (?)",
+			)
+				.bind(shareCode)
+				.run();
+			if (typeof body.feedbackEnabled === "boolean")
+				await env.DB.prepare("UPDATE recording_controls SET feedback_disabled = ? WHERE share_code = ?")
+					.bind(body.feedbackEnabled ? 0 : 1, shareCode)
+					.run();
+			if (typeof body.sharingEnabled === "boolean")
+				await env.DB.prepare("UPDATE recording_controls SET sharing_disabled = ? WHERE share_code = ?")
+					.bind(body.sharingEnabled ? 0 : 1, shareCode)
+					.run();
+			return jsonResponse(await readControls());
+		}
+	}
+	if (rest === "/comments" && request.method === "GET") {
+		const url = new URL(request.url);
+		const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1);
+		const limit = Math.max(1, Math.min(100, parseInt(url.searchParams.get("limit") || "50", 10) || 50));
+		const total = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM comments WHERE video_id = ?")
+			.bind(video.id)
+			.first();
+		const rows = await env.DB.prepare(
+			"SELECT id, timestamp, author_name, text, created_at FROM comments WHERE video_id = ? ORDER BY timestamp ASC, id ASC LIMIT ? OFFSET ?",
+		)
+			.bind(video.id, limit, (page - 1) * limit)
+			.all();
+		return jsonResponse({
+			comments: (rows.results || []).map((c) => ({ ...c, can_manage: true })),
+			total: total?.cnt || 0,
+			page,
+			limit,
+		});
+	}
+	const del = rest.match(/^\/comments\/(\d{1,12})$/);
+	if (del && request.method === "DELETE") {
+		await env.DB.prepare("DELETE FROM comments WHERE id = ? AND video_id = ?")
+			.bind(Number(del[1]), video.id)
+			.run();
+		return new Response(null, { status: 204 });
+	}
+	return errorResponse("Not found", 404);
+}

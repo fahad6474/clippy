@@ -58,6 +58,7 @@ import {
 	handleUploadData,
 	handleDownloadOption,
 	handleEditRecording,
+	handleOwnerModeration,
 	handleOwnerDownload,
 	handleUploadLow,
 	handleUploadThumbnail,
@@ -303,6 +304,9 @@ export async function handleRequest(request, env) {
 		if (uploadDataMatch && request.method === "PUT") {
 			return handleUploadData(request, env, uploadDataMatch[1], ownerId);
 		}
+
+		const modMatch = path.match(/^\/api\/moderation\/([a-z0-9]+)(\/comments(?:\/\d+)?)?$/);
+		if (modMatch) return handleOwnerModeration(request, env, modMatch[1], ownerId, modMatch[2] || "");
 
 		const editRec = path.match(/^\/api\/recording\/([a-z0-9]+)$/);
 		if (editRec && (request.method === "GET" || request.method === "POST"))

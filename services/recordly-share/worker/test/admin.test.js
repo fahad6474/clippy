@@ -319,4 +319,15 @@ describe("recording-count limit and admin analytics", () => {
 		});
 		expect([413, 400, 200]).toContain(big.status);
 	});
+
+	it("lets the owner toggle downloads and blocks the download link until then", async () => {
+		const up = await upload("t-frank", 10);
+		const code = up.body.shareCode || up.body.share_code || up.body.code;
+		const get = await (await call("t-frank", `/api/download-option/${code}`)).json();
+		expect(get.allowDownload).toBe(false);
+		expect((await call("t-carol", `/api/download-option/${code}`)).status).toBe(404);
+		const on = await call("t-frank", `/api/download-option/${code}`, send("POST", { allowDownload: true }));
+		expect((await on.json()).allowDownload).toBe(true);
+		expect((await call("t-frank", `/api/download-option/${code}`, send("POST", { allowDownload: "yes" }))).status).toBe(400);
+	});
 });

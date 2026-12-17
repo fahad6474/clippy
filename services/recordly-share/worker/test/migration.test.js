@@ -266,7 +266,7 @@ describe("schema migration paths", () => {
 		expect(
 			(await env.DB.prepare("SELECT value FROM _meta WHERE key = 'schema_version'").first())
 				.value,
-		).toBe("18");
+		).toBe("19");
 	});
 
 	it("migrates a pre-versioning database (tables exist, no _meta)", async () => {
@@ -281,7 +281,7 @@ describe("schema migration paths", () => {
 		const meta = await env.DB.prepare(
 			`SELECT value FROM _meta WHERE key = 'schema_version'`,
 		).first();
-		expect(meta.value).toBe("18");
+		expect(meta.value).toBe("19");
 		expect(await videoColumns()).toContain("never_expires");
 		expect(
 			await env.DB.prepare(

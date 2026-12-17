@@ -347,3 +347,22 @@ export async function handleMetadata(request, env, shareCode, ownerId = null) {
 
 	return jsonResponse({ ok: true });
 }
+
+// Owner-controlled option: may viewers download the original file?
+export async function handleDownloadOption(request, env, shareCode, ownerId = null) {
+	const video = await env.DB.prepare(
+		"SELECT allow_download FROM videos WHERE share_code = ? AND (? IS NULL OR owner_id = ?)",
+	)
+		.bind(shareCode, ownerId, ownerId)
+		.first();
+	if (!video) return errorResponse("Video not found", 404);
+	if (request.method === "POST") {
+		const body = await request.json().catch(() => ({}));
+		if (typeof body.allowDownload !== "boolean") return errorResponse("allowDownload must be true or false");
+		await env.DB.prepare("UPDATE videos SET allow_download = ? WHERE share_code = ?")
+			.bind(body.allowDownload ? 1 : 0, shareCode)
+			.run();
+		return jsonResponse({ allowDownload: body.allowDownload });
+	}
+	return jsonResponse({ allowDownload: video.allow_download === 1 });
+}

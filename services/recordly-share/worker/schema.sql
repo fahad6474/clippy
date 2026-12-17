@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS videos (
     expires_at TEXT NOT NULL,
     never_expires INTEGER NOT NULL DEFAULT 0 CHECK (never_expires IN (0, 1)),
     low_size INTEGER,
+    allow_download INTEGER NOT NULL DEFAULT 0,
     upload_completed INTEGER NOT NULL DEFAULT 0,
     view_count INTEGER NOT NULL DEFAULT 0,
     password_hash TEXT,

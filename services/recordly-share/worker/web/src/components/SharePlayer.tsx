@@ -712,6 +712,18 @@ export default function SharePlayer({
 								</Dropdown.Popover>
 							</Dropdown>
 						)}
+						{data.video.allow_download && (
+							<a
+								className="skip-control"
+								href={`/v/${data.shareCode}?download=1`}
+								download
+								aria-label="Download recording"
+								title="Download recording"
+								style={{ display: "inline-flex", alignItems: "center", padding: "0 8px", color: "inherit" }}
+							>
+								<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+							</a>
+						)}
 						{pip && (
 							<Button
 								isIconOnly

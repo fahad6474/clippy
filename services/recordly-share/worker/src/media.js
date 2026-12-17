@@ -58,6 +58,9 @@ export async function handleVideoStream(request, env, shareCode) {
 		if (!authed) return new Response("Unauthorized", { status: 401 });
 	}
 
+	const wantDownload = new URL(request.url).searchParams.get("download") === "1";
+	if (wantDownload && video.allow_download !== 1)
+		return new Response("Downloads are turned off for this recording", { status: 403 });
 	const wantLow = new URL(request.url).searchParams.get("q") === "low" && video.low_size > 0;
 	const key = wantLow ? `videos/${shareCode}-low.mp4` : `videos/${shareCode}.mp4`;
 	const rangeHeader = request.headers.get("Range");
@@ -112,10 +115,12 @@ export async function handleVideoStream(request, env, shareCode) {
 
 	object = await env.VIDEOS_BUCKET.get(key);
 	if (!object) return new Response("Not found", { status: 404 });
+	const fileName = `${String(video.title || "recording").replace(/[^\w .-]+/g, "").trim().slice(0, 80) || "recording"}.mp4`;
 
 	return new Response(object.body, {
 		status: 200,
 		headers: {
+			...(wantDownload ? { "Content-Disposition": `attachment; filename="${fileName}"` } : {}),
 			"Content-Type": object.httpMetadata?.contentType || "video/mp4",
 			"Content-Length": String(object.size),
 			"Accept-Ranges": "bytes",
@@ -227,6 +232,7 @@ export async function handleShareData(request, env, shareCode) {
 			view_count: (video.view_count || 0) + 1,
 			is_meeting: video.is_meeting,
 			has_low: video.low_size > 0,
+			allow_download: video.allow_download === 1,
 		},
 		segments: segments.results || [],
 		chapters: chapters.results || [],

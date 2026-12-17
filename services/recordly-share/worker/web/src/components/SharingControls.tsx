@@ -22,6 +22,26 @@ export default function SharingControls({
 	onClose: () => void;
 }) {
 	const [settings, setSettings] = useState<ModerationSettings | null>(null);
+	const [allowDownload, setAllowDownload] = useState<boolean | null>(null);
+	useEffect(() => {
+		fetch(`/api/download-option/${code}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+			.then((r) => (r.ok ? r.json() : null))
+			.then((d) => setAllowDownload(d ? !!d.allowDownload : null))
+			.catch(() => undefined);
+	}, [code, accessToken]);
+	async function toggleDownload() {
+		const next = !allowDownload;
+		setAllowDownload(next);
+		const r = await fetch(`/api/download-option/${code}`, {
+			method: "POST",
+			headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+			body: JSON.stringify({ allowDownload: next }),
+		}).catch(() => null);
+		if (!r?.ok) {
+			setAllowDownload(!next);
+			setError("Could not change the download setting. Please try again.");
+		}
+	}
 	const [comments, setComments] = useState<Comment[]>([]);
 	const [page, setPage] = useState(1);
 	const [total, setTotal] = useState(0);
@@ -144,6 +164,21 @@ export default function SharingControls({
 													: "Resume sharing"}
 											</Button>
 										</div>
+										{allowDownload !== null && (
+											<div className="flex items-center justify-between gap-3">
+												<p>
+													Viewers can {allowDownload ? "" : "not "}download this recording.
+												</p>
+												<Button
+													size="sm"
+													variant="secondary"
+													aria-pressed={allowDownload}
+													onPress={() => void toggleDownload()}
+												>
+													{allowDownload ? "Turn off downloads" : "Allow downloads"}
+												</Button>
+											</div>
+										)}
 										<div className="flex items-center justify-between gap-3">
 											<p>
 												New comments and reactions are{" "}

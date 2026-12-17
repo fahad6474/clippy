@@ -57,6 +57,7 @@ import {
 	handleUpload,
 	handleUploadData,
 	handleDownloadOption,
+	handleOwnerDownload,
 	handleUploadLow,
 	handleUploadThumbnail,
 } from "./uploads.js";
@@ -199,6 +200,8 @@ export async function handleRequest(request, env) {
 			});
 		}
 
+		if (path === "/api/public-config" && request.method === "GET")
+			return jsonResponse({ googleClientId: env.GOOGLE_CLIENT_ID || null });
 		if (path === "/api/desktop-release" && request.method === "GET")
 			return handleDesktopRelease(env);
 
@@ -300,6 +303,8 @@ export async function handleRequest(request, env) {
 			return handleUploadData(request, env, uploadDataMatch[1], ownerId);
 		}
 
+		const ownDl = path.match(/^\/api\/download\/([a-z0-9]+)$/);
+		if (ownDl && request.method === "GET") return handleOwnerDownload(env, ownDl[1], ownerId);
 		const dlOpt = path.match(/^\/api\/download-option\/([a-z0-9]+)$/);
 		if (dlOpt && (request.method === "GET" || request.method === "POST"))
 			return handleDownloadOption(request, env, dlOpt[1], ownerId);

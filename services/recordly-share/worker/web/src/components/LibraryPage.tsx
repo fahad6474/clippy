@@ -33,6 +33,7 @@ import {
 	renewVideo,
 } from "../scripts/library";
 import { LibraryCard, type LibraryFolder } from "./library/LibraryCard";
+import { driveClientId, saveToDrive } from "../scripts/googleDrive";
 import { AppsPanel, TranscriptMatches, UsageMeter } from "./library/LibraryExtras";
 import { CenteredCard, Notice, Notifications } from "./ShareUI";
 import SharingControls from "./SharingControls";
@@ -153,6 +154,21 @@ export default function LibraryPage({
 			.then((me) => setIsAdmin(Boolean(me?.isAdmin)))
 			.catch(() => undefined);
 	}, [accessToken]);
+	const [driveId, setDriveId] = useState<string | null>(null);
+	useEffect(() => {
+		void driveClientId().then(setDriveId);
+	}, []);
+	async function copyToDrive(video: LibraryVideo) {
+		if (!driveId || !accessToken) return;
+		toast.success("Saving to Google Drive… this can take a minute.");
+		try {
+			const link = await saveToDrive(video.share_code, video.title, accessToken, driveId, () => undefined);
+			toast.success("Saved to your Google Drive");
+			window.open(link, "_blank", "noopener,noreferrer");
+		} catch (cause) {
+			toast.danger(cause instanceof Error ? cause.message : "Could not save to Google Drive.");
+		}
+	}
 	const [selecting, setSelecting] = useState(false);
 	const [selected, setSelected] = useState<string[]>([]);
 	const [deleting, setDeleting] = useState(false);
@@ -618,6 +634,11 @@ export default function LibraryPage({
 													}
 													busy={busy}
 													copy={() => void copy(video.share_code)}
+													saveToDrive={
+														driveId && accessToken
+															? () => void copyToDrive(video)
+															: undefined
+													}
 													manage={
 														accessToken
 															? () => setManaging(video)

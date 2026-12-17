@@ -366,3 +366,23 @@ export async function handleDownloadOption(request, env, shareCode, ownerId = nu
 	}
 	return jsonResponse({ allowDownload: video.allow_download === 1 });
 }
+
+// Owner-only original file download (used to copy a recording to the owner's own Google Drive).
+export async function handleOwnerDownload(env, shareCode, ownerId) {
+	if (ownerId === null) return errorResponse("Sign in with your account", 403);
+	const video = await env.DB.prepare(
+		"SELECT title FROM videos WHERE share_code = ? AND owner_id = ? AND upload_completed = 1",
+	)
+		.bind(shareCode, ownerId)
+		.first();
+	if (!video) return errorResponse("Video not found", 404);
+	const object = await env.VIDEOS_BUCKET.get(`videos/${shareCode}.mp4`);
+	if (!object) return errorResponse("Video not found", 404);
+	return new Response(object.body, {
+		headers: {
+			"Content-Type": object.httpMetadata?.contentType || "video/mp4",
+			"Content-Length": String(object.size),
+			"Cache-Control": "private, no-store",
+		},
+	});
+}

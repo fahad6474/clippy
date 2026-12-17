@@ -22,6 +22,7 @@ export function LibraryCard({
 	remove,
 	copy,
 	manage,
+	saveToDrive,
 }: {
 	video: LibraryVideo;
 	folders: LibraryFolder[];
@@ -34,6 +35,7 @@ export function LibraryCard({
 	remove: () => void;
 	copy: () => void;
 	manage?: () => void;
+	saveToDrive?: () => void;
 }) {
 	const [failed, setFailed] = useState(false);
 	const expires = video.expires_at ? parseUTC(video.expires_at) : null;
@@ -224,6 +226,11 @@ export function LibraryCard({
 							{manage && (
 								<Dropdown.Item id="manage" onAction={manage}>
 									Manage sharing
+								</Dropdown.Item>
+							)}
+							{saveToDrive && (
+								<Dropdown.Item id="drive" onAction={saveToDrive}>
+									Save copy to Google Drive
 								</Dropdown.Item>
 							)}
 							{renew && (

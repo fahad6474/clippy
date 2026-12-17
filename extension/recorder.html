@@ -60,6 +60,12 @@
 	input[type=text] { width: 100%; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.35); color: #fff; padding: 0 14px; margin-bottom: 14px; font: inherit; }
 	.row { display: flex; gap: 8px; flex-wrap: wrap; }
 	.msg { margin-top: 14px; font-size: 13px; }
+	.progress { margin-top: 14px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+	.progress i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #7480f0, #5b67d6); transition: width .25s; }
+	.meta { margin: 8px 0 12px; font-size: 12px; opacity: .65; }
+	.done { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(60,200,120,.12); border: 1px solid rgba(60,200,120,.35); display: grid; gap: 10px; }
+	.done b { font-size: 15px; }
+	.done input { all: unset; box-sizing: border-box; width: 100%; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.25); font: 13px ui-monospace, monospace; }
 </style>
 </head>
 <body>
@@ -111,14 +117,21 @@
 <section id="review" hidden>
 	<div class="panel glass">
 		<video id="playback" controls playsinline></video>
-		<input type="text" id="title" placeholder="Title" />
+		<input type="text" id="title" placeholder="Give your recording a title" />
+		<div class="meta" id="meta"></div>
 		<div class="row">
 			<button class="btn primary" id="studio">Edit in Studio</button>
 			<button class="btn" id="upload">Upload &amp; copy link</button>
 			<button class="btn" id="download">Download</button>
 			<button class="btn" id="again">Record again</button>
 		</div>
-		<div class="msg" id="review-msg"></div>
+		<div class="progress" id="progress" hidden><i></i></div>
+		<div class="msg" id="review-msg" aria-live="polite"></div>
+		<div class="done" id="done" hidden>
+			<b>Your recording is ready and the link is copied</b>
+			<input id="done-link" readonly />
+			<div class="row"><button class="btn primary" id="done-copy">Copy link</button><button class="btn" id="done-open">Open</button><button class="btn" id="done-again">Record another</button></div>
+		</div>
 	</div>
 </section>
 <script type="module" src="recorder.js"></script>

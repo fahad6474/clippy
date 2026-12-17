@@ -31,6 +31,9 @@ async function render() {
 	}
 	$("acct").textContent = `Connected as ${accountEmail(await getSession()) ?? "your account"}`;
 	show("idle");
+	const { reeloLast: last } = await chrome.storage.local.get("reeloLast");
+	$("last").hidden = !last;
+	if (last) $("last-title").textContent = last.title;
 }
 
 $("connect").onclick = async () => {
@@ -39,6 +42,17 @@ $("connect").onclick = async () => {
 $("disconnect").onclick = async () => {
 	await setSession(null);
 	render();
+};
+$("last-copy").onclick = async () => {
+	const { reeloLast: last } = await chrome.storage.local.get("reeloLast");
+	if (!last) return;
+	await navigator.clipboard.writeText(last.link).catch(() => undefined);
+	$("last-copy").textContent = "Copied!";
+	setTimeout(() => ($("last-copy").textContent = "Copy link"), 1400);
+};
+$("last-open").onclick = async () => {
+	const { reeloLast: last } = await chrome.storage.local.get("reeloLast");
+	if (last) chrome.tabs.create({ url: last.link }).then(() => window.close());
 };
 $("studio").onclick = () => open("/studio/");
 $("library").onclick = () => open("/library");

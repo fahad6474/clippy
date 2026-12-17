@@ -310,7 +310,12 @@ async function finish() {
 	$("playback").src = URL.createObjectURL(blob);
 	$("title").value = `Recording ${new Date().toLocaleString()}`;
 	$("review-msg").textContent = "";
+	$("done").hidden = true;
+	$("progress").hidden = true;
+	$("meta").textContent = `${format(total)} · ${(blob.size / 1048576).toFixed(1)} MB`;
 	section("review");
+	$("title").focus();
+	$("title").select();
 }
 $("pause").onclick = pauseResume;
 $("restart").onclick = restart;
@@ -418,6 +423,9 @@ $("upload").onclick = async () => {
 		return;
 	}
 	$("upload").disabled = true;
+	$("upload").textContent = "Uploading…";
+	$("progress").hidden = false;
+	$("done").hidden = true;
 	try {
 		const playback = $("playback");
 		const link = await uploadRecording({
@@ -427,18 +435,34 @@ $("upload").onclick = async () => {
 			width: playback.videoWidth,
 			height: playback.videoHeight,
 			thumbnail: await thumbnailOf(playback.src),
-			onProgress: (fraction) => (msg.textContent = `Uploading… ${Math.round(fraction * 100)}%`),
+			onProgress: (fraction) => {
+				msg.textContent = `Uploading… ${Math.round(fraction * 100)}%`;
+				$("progress").firstElementChild.style.width = `${Math.round(fraction * 100)}%`;
+			},
 		});
 		await navigator.clipboard.writeText(link).catch(() => undefined);
-		msg.className = "msg ok";
-		msg.innerHTML = `Link copied: <a href="${link}" target="_blank" rel="noreferrer">${link}</a>`;
+		msg.textContent = "";
+		$("progress").hidden = true;
+		$("done").hidden = false;
+		$("done-link").value = link;
+		await chrome.storage.local.set({ reeloLast: { link, title: $("title").value || "Untitled recording", at: Date.now() } }).catch(() => undefined);
 	} catch (error) {
 		msg.className = "msg err";
 		msg.textContent = error?.message || "Upload failed.";
+		$("progress").hidden = true;
 	} finally {
 		$("upload").disabled = false;
+		$("upload").textContent = "Upload & copy link";
 	}
 };
+$("done-copy").onclick = async () => {
+	await navigator.clipboard.writeText($("done-link").value).catch(() => undefined);
+	$("done-copy").textContent = "Copied!";
+	setTimeout(() => ($("done-copy").textContent = "Copy link"), 1500);
+};
+$("done-open").onclick = () => window.open($("done-link").value, "_blank");
+$("done-again").onclick = () => $("again").click();
+$("done-link").onfocus = (event) => event.target.select();
 
 // Device lists (labels appear once permission has been granted) and the starting mode.
 void fillDevices().then(() => selectMode(mode));

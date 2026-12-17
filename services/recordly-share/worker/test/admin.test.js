@@ -330,4 +330,15 @@ describe("recording-count limit and admin analytics", () => {
 		expect((await on.json()).allowDownload).toBe(true);
 		expect((await call("t-frank", `/api/download-option/${code}`, send("POST", { allowDownload: "yes" }))).status).toBe(400);
 	});
+
+	it("lets owners rename a recording and set a call-to-action button", async () => {
+		const up = await upload("t-frank", 10);
+		const code = up.body.shareCode || up.body.share_code || up.body.code;
+		const ok = await call("t-frank", `/api/recording/${code}`, send("POST", { title: "Renamed", ctaUrl: "https://example.com", ctaText: "Book" }));
+		expect(ok.status).toBe(200);
+		const got = await (await call("t-frank", `/api/recording/${code}`)).json();
+		expect(got).toMatchObject({ title: "Renamed", ctaUrl: "https://example.com", ctaText: "Book" });
+		expect((await call("t-frank", `/api/recording/${code}`, send("POST", { ctaUrl: "javascript:alert(1)" }))).status).toBe(400);
+		expect((await call("t-carol", `/api/recording/${code}`, send("POST", { title: "x" }))).status).toBe(404);
+	});
 });

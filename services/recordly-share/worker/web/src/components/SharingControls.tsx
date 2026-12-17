@@ -29,6 +29,24 @@ export default function SharingControls({
 			.then((d) => setAllowDownload(d ? !!d.allowDownload : null))
 			.catch(() => undefined);
 	}, [code, accessToken]);
+	const [cta, setCta] = useState<{ url: string; text: string } | null>(null);
+	const [ctaSaved, setCtaSaved] = useState(false);
+	useEffect(() => {
+		fetch(`/api/recording/${code}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+			.then((r) => (r.ok ? r.json() : null))
+			.then((d) => d && setCta({ url: d.ctaUrl, text: d.ctaText }))
+			.catch(() => undefined);
+	}, [code, accessToken]);
+	async function saveCta() {
+		if (!cta) return;
+		const r = await fetch(`/api/recording/${code}`, {
+			method: "POST",
+			headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+			body: JSON.stringify({ ctaUrl: cta.url, ctaText: cta.text }),
+		}).catch(() => null);
+		if (r?.ok) setCtaSaved(true);
+		else setError((await r?.json().catch(() => null))?.error || "Could not save the button.");
+	}
 	async function toggleDownload() {
 		const next = !allowDownload;
 		setAllowDownload(next);
@@ -164,6 +182,16 @@ export default function SharingControls({
 													: "Resume sharing"}
 											</Button>
 										</div>
+										{cta && (
+											<div className="space-y-2">
+												<p>Add a button under the video (for example &ldquo;Book a call&rdquo;). Leave the link empty to remove it.</p>
+												<div className="flex flex-wrap gap-2">
+													<input aria-label="Button text" className="rounded-lg border border-separator bg-transparent px-3 py-1.5 text-sm" placeholder="Button text" maxLength={40} value={cta.text} onChange={(e) => { setCtaSaved(false); setCta({ ...cta, text: e.target.value }); }} />
+													<input aria-label="Button link" className="min-w-0 flex-1 rounded-lg border border-separator bg-transparent px-3 py-1.5 text-sm" placeholder="https://…" value={cta.url} onChange={(e) => { setCtaSaved(false); setCta({ ...cta, url: e.target.value }); }} />
+													<Button size="sm" variant="secondary" onPress={() => void saveCta()}>{ctaSaved ? "Saved" : "Save button"}</Button>
+												</div>
+											</div>
+										)}
 										{allowDownload !== null && (
 											<div className="flex items-center justify-between gap-3">
 												<p>

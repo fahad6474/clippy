@@ -386,3 +386,35 @@ export async function handleOwnerDownload(env, shareCode, ownerId) {
 		},
 	});
 }
+
+// Owner edits: rename and call-to-action button on the share page.
+export async function handleEditRecording(request, env, shareCode, ownerId) {
+	if (ownerId === null) return errorResponse("Sign in with your account", 403);
+	const video = await env.DB.prepare(
+		"SELECT title, cta_url, cta_text FROM videos WHERE share_code = ? AND owner_id = ?",
+	)
+		.bind(shareCode, ownerId)
+		.first();
+	if (!video) return errorResponse("Video not found", 404);
+	if (request.method === "GET")
+		return jsonResponse({ title: video.title, ctaUrl: video.cta_url || "", ctaText: video.cta_text || "" });
+	const body = await request.json().catch(() => ({}));
+	let title = video.title;
+	let ctaUrl = video.cta_url;
+	let ctaText = video.cta_text;
+	if ("title" in body) {
+		const t = String(body.title || "").trim().slice(0, 200);
+		if (!t) return errorResponse("Title cannot be empty");
+		title = t;
+	}
+	if ("ctaUrl" in body) {
+		const u = String(body.ctaUrl || "").trim().slice(0, 500);
+		if (u && !/^https?:\/\//i.test(u)) return errorResponse("The button link must start with http:// or https://");
+		ctaUrl = u || null;
+	}
+	if ("ctaText" in body) ctaText = String(body.ctaText || "").trim().slice(0, 40) || null;
+	await env.DB.prepare("UPDATE videos SET title = ?, cta_url = ?, cta_text = ? WHERE share_code = ?")
+		.bind(title, ctaUrl, ctaText, shareCode)
+		.run();
+	return jsonResponse({ ok: true, title });
+}

@@ -57,6 +57,7 @@ import {
 	handleUpload,
 	handleUploadData,
 	handleDownloadOption,
+	handleEditRecording,
 	handleOwnerDownload,
 	handleUploadLow,
 	handleUploadThumbnail,
@@ -303,6 +304,9 @@ export async function handleRequest(request, env) {
 			return handleUploadData(request, env, uploadDataMatch[1], ownerId);
 		}
 
+		const editRec = path.match(/^\/api\/recording\/([a-z0-9]+)$/);
+		if (editRec && (request.method === "GET" || request.method === "POST"))
+			return handleEditRecording(request, env, editRec[1], ownerId);
 		const ownDl = path.match(/^\/api\/download\/([a-z0-9]+)$/);
 		if (ownDl && request.method === "GET") return handleOwnerDownload(env, ownDl[1], ownerId);
 		const dlOpt = path.match(/^\/api\/download-option\/([a-z0-9]+)$/);

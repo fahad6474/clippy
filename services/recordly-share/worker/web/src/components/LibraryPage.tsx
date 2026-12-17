@@ -169,6 +169,30 @@ export default function LibraryPage({
 			toast.danger(cause instanceof Error ? cause.message : "Could not save to Google Drive.");
 		}
 	}
+	const [renaming, setRenaming] = useState<LibraryVideo | null>(null);
+	const [newTitle, setNewTitle] = useState("");
+	async function saveTitle() {
+		if (!renaming || !accessToken || !newTitle.trim()) return;
+		const r = await fetch(`/api/recording/${renaming.share_code}`, {
+			method: "POST",
+			headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+			body: JSON.stringify({ title: newTitle.trim() }),
+		}).catch(() => null);
+		if (!r?.ok) return void toast.danger("Could not rename this recording.");
+		const title = newTitle.trim();
+		setVideos((cur) => cur.map((v) => (v.share_code === renaming.share_code ? { ...v, title } : v)));
+		setRenaming(null);
+		toast.success("Renamed");
+	}
+	async function copyEmbed(code: string) {
+		const html = `<iframe src="${location.origin}/embed/${code}" width="640" height="360" frameborder="0" allowfullscreen></iframe>`;
+		try {
+			await navigator.clipboard.writeText(html);
+			toast.success("Embed code copied");
+		} catch {
+			toast.danger("Could not copy the embed code.");
+		}
+	}
 	const [selecting, setSelecting] = useState(false);
 	const [selected, setSelected] = useState<string[]>([]);
 	const [deleting, setDeleting] = useState(false);
@@ -639,6 +663,15 @@ export default function LibraryPage({
 															? () => void copyToDrive(video)
 															: undefined
 													}
+													rename={
+														accessToken
+															? () => {
+																	setRenaming(video);
+																	setNewTitle(video.title);
+																}
+															: undefined
+													}
+													embed={() => void copyEmbed(video.share_code)}
 													manage={
 														accessToken
 															? () => setManaging(video)
@@ -698,6 +731,35 @@ export default function LibraryPage({
 					</main>
 				</Card>
 			</div>
+			<Modal isOpen={renaming !== null} onOpenChange={(open) => !open && setRenaming(null)}>
+				<Modal.Backdrop>
+					<Modal.Container>
+						<Modal.Dialog>
+							<Modal.Header>
+								<Modal.Heading>Rename recording</Modal.Heading>
+							</Modal.Header>
+							<Modal.Body>
+								<Input
+									aria-label="Recording title"
+									autoFocus
+									maxLength={200}
+									value={newTitle}
+									onChange={(e) => setNewTitle(e.target.value)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter") void saveTitle();
+									}}
+								/>
+							</Modal.Body>
+							<Modal.Footer>
+								<Button variant="secondary" onPress={() => setRenaming(null)}>
+									Cancel
+								</Button>
+								<Button onPress={() => void saveTitle()}>Save</Button>
+							</Modal.Footer>
+						</Modal.Dialog>
+					</Modal.Container>
+				</Modal.Backdrop>
+			</Modal>
 			<Modal isOpen={help} onOpenChange={setHelp}>
 				<Modal.Backdrop>
 					<Modal.Container>

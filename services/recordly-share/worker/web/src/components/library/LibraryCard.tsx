@@ -23,6 +23,8 @@ export function LibraryCard({
 	copy,
 	manage,
 	saveToDrive,
+	rename,
+	embed,
 }: {
 	video: LibraryVideo;
 	folders: LibraryFolder[];
@@ -36,6 +38,8 @@ export function LibraryCard({
 	copy: () => void;
 	manage?: () => void;
 	saveToDrive?: () => void;
+	rename?: () => void;
+	embed?: () => void;
 }) {
 	const [failed, setFailed] = useState(false);
 	const expires = video.expires_at ? parseUTC(video.expires_at) : null;
@@ -223,6 +227,16 @@ export function LibraryCard({
 							<Dropdown.Item id="copy" onAction={copy}>
 								Copy link
 							</Dropdown.Item>
+							{rename && (
+								<Dropdown.Item id="rename" onAction={rename}>
+									Rename
+								</Dropdown.Item>
+							)}
+							{embed && (
+								<Dropdown.Item id="embed" onAction={embed}>
+									Copy embed code
+								</Dropdown.Item>
+							)}
 							{manage && (
 								<Dropdown.Item id="manage" onAction={manage}>
 									Manage sharing
